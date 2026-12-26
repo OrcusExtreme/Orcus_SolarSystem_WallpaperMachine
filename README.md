@@ -2,7 +2,7 @@
 
 태양계의 실제 위치를 보여 주는 Windows 배경화면. 전체 설계는 [구현 계획서](docs/IMPLEMENTATION_PLAN.md)에 있다.
 
-지금은 1단계의 로컬 코어만 있다: 천체·탐사 임무·별자리 카탈로그, SQLite 저장소와 설정, JPL Horizons 클라이언트와 갱신 예약, 보간, 케플러 폴백, 시뮬레이션 시계, 로그. 화면과 상주 모드는 아직 없어서 갱신 예약과 캐시 정리는 자동으로 돌지 않는다.
+지금은 1단계의 로컬 코어와 독립 창 프리뷰가 있다. 코어는 천체·탐사 임무·별자리 카탈로그, SQLite 저장소와 설정, JPL Horizons 클라이언트와 갱신 예약, 보간, 케플러 폴백, 시뮬레이션 시계, 로그다. 바탕화면 결합과 상주 모드는 아직 없어서 갱신 예약과 캐시 정리는 자동으로 돌지 않는다.
 
 ## 구성
 
@@ -11,7 +11,10 @@
 | `src/SystemBG.Core` | 결과 형식, 데이터 경로, 이벤트 버스, 개인정보를 지우는 로그 |
 | `src/SystemBG.Ephemeris` | 시각계, 시뮬레이션 시계, 시계 변경 감지, 케플러 전파, Horizons 클라이언트, 갱신 예약, Hermite 보간, 소스 선택 |
 | `src/SystemBG.Data` | SQLite 마이그레이션, 저장소, 설정, 캐시 보존 정책, 카탈로그 검증·가져오기 |
+| `src/SystemBG.Ipc` | 화면과 주고받는 메시지의 검증과 화면 세션 |
 | `src/SystemBG.Host` | 실행 파일(현재는 진단 명령만) |
+| `src/SystemBG.Preview` | 독립 창 렌더링 프리뷰(WebView2) |
+| `src/ui` | 화면: 스케일, 투영, 궤도, 히트테스트, 툴팁, 상세 패널 |
 | `tools/PoC/DesktopProbe` | 바탕화면 결합과 전역 입력을 직접 시험하는 도구([결과와 명령](docs/PHASE0_RESULTS.md)) |
 | `tools/CatalogBuilder` | 출처 자료에서 카탈로그와 테스트 픽스처 생성 |
 | `catalog`, `contracts` | 생성된 카탈로그, 플러그인 예제, JSON 스키마 |
@@ -27,8 +30,19 @@
 
 테스트는 네트워크를 쓰지 않는다. Horizons 응답은 `tests/fixtures/horizons`에 저장된 실제 응답이다.
 
-## 위치 확인
+## 렌더링 프리뷰
 
+바탕화면에 붙이지 않는 일반 창이다. 입력은 창 안의 마우스와 키보드만 쓰고, 네트워크 요청은 보내지 않는다. 캐시에 Horizons 자료가 있으면 그것을, 없으면 케플러 근사를 보여 준다.
+
+```powershell
+$env:DOTNET_ROOT = "$PWD\.dotnet"   # .NET 10 런타임을 시스템에 설치하지 않았을 때만
+.\src\SystemBG.Preview\bin\Release\net10.0-windows\SystemBG.Preview.exe --portable
+.\src\SystemBG.Preview\bin\Release\net10.0-windows\SystemBG.Preview.exe --portable --self-test <폴더>   # 숨은 창에서 화면을 점검하고 그림과 결과를 저장
+```
+
+화면은 `src/ui`의 ES 모듈을 그대로 읽는다. 빌드 단계와 외부 라이브러리가 없으며, 계획서의 WebGL2 대신 Canvas 2D로 그린다. 계산은 `js/core`에 모여 있고 단위 테스트가 .NET 안에서 그대로 실행한다. 화면과 Host가 주고받는 메시지는 `contracts/ipc`에 있다.
+
+## 위치 확인
 ```powershell
 $env:DOTNET_ROOT = "$PWD\.dotnet"   # .NET 10 런타임을 시스템에 설치하지 않았을 때만
 $host_ = 'src\SystemBG.Host\bin\Release\net10.0-windows\SystemBG.exe'

@@ -31,7 +31,7 @@
 | V-12 | 위성·탐사선의 Horizons 제공 여부 | PENDING_MANUAL | 달(301)만 확인했다 |
 | V-13 | 전체 화면 신호 | PENDING_MANUAL | `SHQueryUserNotificationState`는 정상 응답(5, 알림 허용) |
 | V-14 | Explorer 재시작 뒤 복구 | PENDING_MANUAL | 금지 항목이라 실행하지 않았다 |
-| V-15 | 가상 호스트 로드 시간, CSP | PENDING_MANUAL | — |
+| V-15 | 가상 호스트 로드 시간, CSP | PENDING_MANUAL | 3단계 프리뷰에서 일부 확인: 새 프로필의 첫 로드에서 DOM 준비까지 219ms(기준 300ms 이하), 파일 17개, CSP 위반 0건. 프리뷰는 Three.js와 Preact를 쓰지 않으므로 두 라이브러리와 디스크 캐시 인자는 확인하지 않았다 |
 | V-16 | GTX 1050의 렌더링 예산 | PENDING_MANUAL | 이 PC의 GPU가 기준 모델인 GTX 1050이다 |
 | V-17 | 종료 뒤 잔상 | PENDING_MANUAL | — |
 | V-18 | 절전 모드 상태 읽기 | PENDING_MANUAL | 대안인 `GetSystemPowerStatus`는 정상 응답(꺼짐). 알림 GUID는 시험하지 않았다 |
@@ -105,7 +105,7 @@ $app   = '.\src\SystemBG.Host\bin\Release\net10.0-windows\SystemBG.exe'
 
 - `--send-052c`를 쓰면 Explorer가 배경용 `WorkerW`를 만든다. 배경 그림은 그대로지만 이 창은 Explorer가 다시 시작하거나 로그오프할 때까지 남는다. 도구가 되돌리는 기준은 이 분리 직후의 상태다.
 - 프로세스를 강제로 끝내면 복원 코드가 돌지 않는다. 시험 창은 Windows가 없애지만 잔상이 남을 수 있으니 `& $probe restore --interactive`를 실행한다.
-- V-15와 V-16은 3단계 렌더링 화면으로, V-19는 상주 모드가 생긴 뒤 확인한다.
+- V-15의 나머지와 V-16은 WebGL2 화면이 생긴 뒤, V-19는 상주 모드가 생긴 뒤 확인한다.
 
 ## 3단계 진행 판정
 
