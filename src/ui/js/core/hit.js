@@ -1,0 +1,105 @@
+// 천체의 표시 크기, 히트 영역, 겹침 판별(계획서 §6.5, §4.8). 단위는 CSS px.
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+/** 본체 반경. 반지름을 모르면 하한으로 그린다. */
+export function renderRadius(kind, radiusKm) {
+  if (kind === 'star') return 20;
+  if (kind === 'moon') return 2;
+  return radiusKm > 0 ? clamp(3 * Math.pow(radiusKm / 1000, 0.33), 3, 14) : 3;
+}
+
+/** 작은 천체도 지름 32px 표적을 보장한다. */
+export function hitRadius(kind, rendered) {
+  if (kind === 'star') return 24;
+  if (kind === 'moon') return 12;
+  return clamp(rendered + 8, 16, 24);
+}
+
+const KIND_ORDER = { planet: 0, star: 1, dwarf_planet: 2, dwarf_candidate: 3, asteroid: 4, comet: 4, moon: 5, spacecraft: 6 };
+const orderOf = kind => KIND_ORDER[kind] ?? 7;
+
+const COINCIDENT_PX = 12;
+const SCORE_TIE = 0.15;
+
+/**
+ * @param regions {id, kind, x, y, r}[]
+ * @param selectedId 거리가 같으면 선택된 천체가 먼저다
+ * @returns {hit, candidates, ambiguous}. candidates는 가까운 순서이고, ambiguous면 클릭할 때 목록을 띄운다.
+ */
+export function hitTest(regions, x, y, selectedId = null) {
+  const candidates = [];
+  for (const region of regions) {
+    const distance = Math.hypot(region.x - x, region.y - y);
+    if (distance <= region.r) candidates.push({ region, score: distance / region.r });
+  }
+  candidates.sort((a, b) =>
+    a.score - b.score
+    || (b.region.id === selectedId) - (a.region.id === selectedId)
+    || orderOf(a.region.kind) - orderOf(b.region.kind)
+    || (a.region.id < b.region.id ? -1 : 1));
+
+  const [first, second] = candidates;
+  const ambiguous = second !== undefined
+    && (Math.hypot(first.region.x - second.region.x, first.region.y - second.region.y) < COINCIDENT_PX
+      || second.score - first.score < SCORE_TIE);
+  return { hit: first ? first.region.id : null, candidates: candidates.map(c => c.region.id), ambiguous };
+}
+
+const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const inside = (a, bounds) => a.x >= bounds.x && a.y >= bounds.y && a.x + a.w <= bounds.x + bounds.w && a.y + a.h <= bounds.y + bounds.h;
+
+/** 우, 우상, 우하, 좌, 좌상, 좌하, 상, 하 */
+function labelSlots(item) {
+  const { x, y, r, w, h } = item, g = r + 6, d = g * 0.75;
+  return [
+    { x: x + g, y: y - h / 2 }, { x: x + d, y: y - d - h }, { x: x + d, y: y + d },
+    { x: x - g - w, y: y - h / 2 }, { x: x - d - w, y: y - d - h }, { x: x - d - w, y: y + d },
+    { x: x - w / 2, y: y - g - h }, { x: x - w / 2, y: y + g },
+  ].map(p => ({ ...p, w, h }));
+}
+
+/**
+ * 라벨을 우선순위 순서로 놓는다. 자리가 없으면 숨긴다(호버하면 툴팁이 대신한다).
+ * @param items {id, x, y, r, w, h}[] 우선순위 순서
+ * @param previous Map<id, slot> 지난 배치. 떨리지 않게 같은 자리를 먼저 시도하고, 새 배치로 갱신한다.
+ * @param showAll 겹쳐도 숨기지 않는다(layers.labels = all)
+ */
+export function placeLabels(items, bounds, previous, showAll = false) {
+  const placed = [], result = [];
+  const bodies = items.map(i => ({ id: i.id, x: i.x - i.r, y: i.y - i.r, w: i.r * 2, h: i.r * 2 }));
+  const next = new Map();
+  for (const item of items) {
+    const slots = labelSlots(item);
+    const order = [...slots.keys()];
+    const last = previous.get(item.id);
+    if (last !== undefined) order.unshift(last);
+    let slot = order.find(s =>
+      inside(slots[s], bounds)
+      && !placed.some(p => overlaps(p, slots[s]))
+      && !bodies.some(b => b.id !== item.id && overlaps(b, slots[s])));
+    if (slot === undefined && showAll) slot = last ?? 0;
+    if (slot === undefined) continue;
+    placed.push(slots[slot]);
+    next.set(item.id, slot);
+    result.push({ id: item.id, x: slots[slot].x, y: slots[slot].y });
+  }
+  previous.clear();
+  for (const [id, slot] of next) previous.set(id, slot);
+  return result;
+}
+
+/** 천체 옆 툴팁 위치. 우상 → 우하 → 좌상 → 좌하 순서로 화면 안에 들어가는 첫 자리, 없으면 화면 안으로 민다. */
+export function placeTooltip(anchor, size, bounds) {
+  const g = anchor.r + 12;
+  const options = [
+    { x: anchor.x + g, y: anchor.y - size.h - 4 }, { x: anchor.x + g, y: anchor.y + 4 },
+    { x: anchor.x - g - size.w, y: anchor.y - size.h - 4 }, { x: anchor.x - g - size.w, y: anchor.y + 4 },
+  ];
+  const fit = options.find(o => inside({ ...o, ...size }, bounds));
+  if (fit) return fit;
+  return {
+    x: clamp(options[0].x, bounds.x, Math.max(bounds.x, bounds.x + bounds.w - size.w)),
+    y: clamp(options[0].y, bounds.y, Math.max(bounds.y, bounds.y + bounds.h - size.h)),
+  };
+}

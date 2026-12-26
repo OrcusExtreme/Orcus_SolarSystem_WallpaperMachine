@@ -1,0 +1,134 @@
+// 툴팁, 상세 패널, 겹친 천체 선택 목록, 라벨. 내용은 panel-model이 만들고 여기서는 배치만 한다.
+import { placeLabels, placeTooltip } from '../core/hit.js';
+import { panelModel, tooltipModel } from '../core/panel-model.js';
+import { byId, colorDot, element, moveTo } from './dom.js';
+
+export function createTooltip() {
+  const root = byId('tooltip');
+  return {
+    hide() {
+      root.hidden = true;
+    },
+    show(region, telemetry, segment, clusterCount, bounds) {
+      const m = tooltipModel(region.body, telemetry, segment, clusterCount);
+      root.replaceChildren(
+        element('div', { className: 'names' }, colorDot(m.color), element('strong', { textContent: m.nameKo }), element('span', { textContent: m.nameEn })),
+        element('div', { className: 'chips' },
+          ...m.chips.map(c => element('span', { className: 'badge', textContent: c })),
+          m.accuracy && element('span', { className: m.accuracy === '근사' ? 'badge approx' : 'badge', textContent: m.accuracy })),
+        element('div', { textContent: region.body.kind === 'star' ? m.distance : `태양 거리  ${m.distance}` }),
+        m.badges ? element('div', { className: 'note', textContent: m.badges }) : null,
+        m.overlap ? element('div', { className: 'overlap', textContent: m.overlap }) : element('div', { className: 'note', textContent: '클릭하면 상세 정보' }));
+      root.hidden = false;
+      const at = placeTooltip({ x: region.x, y: region.y, r: region.rendered }, { w: root.offsetWidth, h: root.offsetHeight }, bounds);
+      moveTo(root, at.x, at.y);
+    },
+  };
+}
+
+function rowNodes(rows) {
+  return rows.flatMap(r => [
+    element('dt', { textContent: r.label }),
+    element('dd', { textContent: r.value, className: r.unknown ? 'unknown' : '' }),
+  ]);
+}
+
+/** @param onSelect (id | null) => void */
+export function createPanel(onSelect) {
+  const root = byId('panel');
+  let live = null;
+
+  const header = (title, note, color) => element('header', {},
+    color ? colorDot(color) : null,
+    element('h2', { textContent: title }, note ? element('small', { textContent: note }) : null),
+    element('button', { type: 'button', textContent: '×', title: '닫기 (Esc)', aria: { label: '닫기' }, on: { click: () => onSelect(null) } }));
+
+  const link = (id, name, detail) => element('button', { type: 'button', className: 'link', on: { click: () => onSelect(id) } },
+    element('span', { textContent: name }), element('span', { textContent: detail }));
+
+  function open(side, bottom) {
+    root.className = side;
+    root.style.maxHeight = `${Math.max(160, bottom - 32)}px`;
+    root.scrollTop = 0;
+    root.hidden = false;
+  }
+
+  return {
+    get isOpen() { return !root.hidden; },
+    close() {
+      root.hidden = true;
+      live = null;
+    },
+    showBody(body, telemetry, segment, catalog, side, bottom) {
+      const m = panelModel(body, telemetry, segment, catalog);
+      root.replaceChildren(
+        header(m.nameKo, m.nameEn, m.color),
+        element('span', { className: 'badge', textContent: m.classLabel }),
+        ...(m.summary ? [element('p', { textContent: m.summary })] : []),
+        ...m.sections.map(s => {
+          const list = element('dl', {}, ...rowNodes(s.rows ?? []));
+          if (s.id === 'live') live = list;
+          return element('section', {}, element('h3', { textContent: s.title }),
+            s.links ? element('div', {}, ...s.links.map(l => link(l.id, l.name, l.detail))) : list);
+        }));
+      open(side, bottom);
+    },
+    /** 1초마다 위치 값만 바꾼다. 스크롤과 포커스는 그대로 둔다. */
+    updateLive(rows) {
+      live?.replaceChildren(...rowNodes(rows));
+    },
+    /** 겹친 천체 중에서 고르는 목록 */
+    showPicker(choices, side, bottom) {
+      live = null;
+      root.replaceChildren(header('겹친 천체', null, null), ...choices.map(c => link(c.id, `${c.nameKo} (${c.nameEn})`, c.classLabel)));
+      open(side, bottom);
+      root.querySelector('.link')?.focus();
+    },
+  };
+}
+
+export function createLabels() {
+  const root = byId('labels'), nodes = new Map(), slots = new Map();
+  const measure = new OffscreenCanvas(1, 1).getContext('2d');
+  measure.font = '12px "Segoe UI Variable Text", "Malgun Gothic", "Segoe UI", sans-serif';
+  const widths = new Map();
+  const widthOf = text => {
+    if (!widths.has(text)) widths.set(text, Math.ceil(measure.measureText(text).width) + 10);
+    return widths.get(text);
+  };
+  const rank = { star: 1, planet: 2, dwarf_planet: 3, dwarf_candidate: 4, moon: 5 };
+
+  return {
+    update(regions, mode, selectedId, hoveredId, bounds) {
+      const priority = r => (r.id === selectedId ? -2 : r.id === hoveredId ? -1 : rank[r.kind] ?? 6);
+      const items = mode === 'none' ? [] : [...regions]
+        .sort((a, b) => priority(a) - priority(b))
+        .map(r => ({ id: r.id, x: r.x, y: r.y, r: r.rendered, w: widthOf(r.body.nameKo), h: 18, region: r }));
+      const byRegion = new Map(items.map(i => [i.id, i.region]));
+      const placed = placeLabels(items, bounds, slots, mode === 'all');
+      const shown = new Set(placed.map(p => p.id));
+      for (const [id, node] of nodes) if (!shown.has(id)) {
+        node.remove();
+        nodes.delete(id);
+      }
+      for (const p of placed) {
+        let node = nodes.get(p.id);
+        if (!node) {
+          node = element('span', { textContent: byRegion.get(p.id).body.nameKo });
+          nodes.set(p.id, node);
+          root.append(node);
+        }
+        node.className = p.id === selectedId ? 'label selected' : byRegion.get(p.id).kind === 'planet' || byRegion.get(p.id).kind === 'star' ? 'label' : 'label minor';
+        moveTo(node, p.x, p.y);
+      }
+    },
+  };
+}
+
+export function updateRing(node, region) {
+  node.hidden = !region;
+  if (!region) return;
+  const radius = region.rendered + 7;
+  node.style.width = node.style.height = `${radius * 2}px`;
+  moveTo(node, region.x - radius, region.y - radius);
+}
