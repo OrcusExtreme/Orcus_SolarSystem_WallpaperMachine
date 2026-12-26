@@ -71,7 +71,7 @@ public static class StandishPlanets
     /// <summary>태양 중심 상태 벡터. "earth"는 질량중심에서 달의 영향을 빼서 지구 중심으로 옮긴다.</summary>
     /// <remarks>
     /// 해왕성의 평균 요소는 태양계 질량중심(SSB) 기준으로 읽는다. 목성·토성이 태양을 약 0.01 AU까지 흔들어서,
-    /// 태양 중심으로 읽으면 1900~2050년 Horizons와 최대 45″ 어긋나고 SSB 기준으로 읽으면 7″ 안에 든다(JPL 공표 오차 10″).
+    /// 태양 중심으로 읽으면 1900~2050년 골든 에포크에서 Horizons와 최대 45″, SSB 기준으로 읽으면 최대 7.2″ 어긋난다(JPL 공표 오차 10″).
     /// 나머지 행성은 태양 중심으로 읽어도 공표 오차의 2배 안에 든다.
     /// </remarks>
     public static StateVector HeliocentricState(string bodyId, double jdTdb)
