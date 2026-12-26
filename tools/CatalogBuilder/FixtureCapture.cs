@@ -7,7 +7,7 @@ using SystemBG.Ephemeris.Samples;
 namespace SystemBG.CatalogBuilder;
 
 /// <summary>
-/// 골든 픽스처 캡처. 천체당 최대 3건(작은 격자, 골든 에포크, 사다리 표본)과 오류 4건만 요청하며
+/// 골든 픽스처 캡처. 천체당 최대 3건(작은 격자, 골든 에포크, 사다리 표본 또는 행성의 10년 간격 표본)과 오류 4건만 요청하며
 /// 이미 있는 파일은 다시 받지 않는다.
 /// </summary>
 internal static class FixtureCapture
@@ -26,6 +26,8 @@ internal static class FixtureCapture
             SampleGrid grid = HorizonsFixture.GridFor(ephemeris["class"]!.GetValue<string>(), ephemeris["sampleStepDays"]!.GetValue<double>());
             plan.Add(($"grid_{id}", New("grid", command, center, grid, null), false));
             plan.Add(($"golden_{id}", New("epochs", command, center, null, HorizonsFixture.EpochsFor(grid)), false));
+            if (node["kind"]!.GetValue<string>() == "planet")
+                plan.Add(($"decades_{id}", New("epochs", command, center, null, HorizonsFixture.DecadeEpochs), false));
             if (ephemeris["elementsRef"]?.GetValue<string>() is "ladder:sun" or "ladder:ssb")
             {
                 string elementsCenter = ephemeris["elementsRef"]!.GetValue<string>() == "ladder:ssb" ? "500@0" : "500@10";

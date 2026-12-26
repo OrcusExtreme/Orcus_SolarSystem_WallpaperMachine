@@ -96,13 +96,20 @@ public sealed class EphemerisPipelineTests : IDisposable
         Assert.Equal("jupiter", service.GetState("io", Jd)!.Center);
     }
 
+    /// <summary>JPL 표 1은 2050년까지만 유효하다. 그 뒤는 표 2로 계산하고 낮은 정확도로 표시한다.</summary>
     [Fact]
-    public void Extrapolated_planets_are_flagged()
+    public void Planets_after_2050_are_flagged_as_long_term()
     {
         var (service, _, _) = Build();
 
-        Assert.Equal(AccuracyClass.ApproxExtrapolated, service.GetState("mars", 2488433.5)!.Accuracy);
+        Assert.Equal(AccuracyClass.Approx, service.GetState("mars", 2469807.5)!.Accuracy); // 2050-01-01
+        Assert.Equal(AccuracyClass.ApproxLongTerm, service.GetState("mars", 2488433.5)!.Accuracy); // 2100-12-31
         Assert.Equal(AccuracyClass.Approx, service.GetState("orcus", 2488433.5)!.Accuracy);
+        // 경계를 걸치는 구간은 통째로 표 2를 쓴다.
+        SampleSegment across = service.GetSegment("mars", StandishPlanets.Table1ToJd - 100, StandishPlanets.Table1ToJd + 100)!;
+        Assert.Equal(AccuracyClass.ApproxLongTerm, across.Accuracy);
+        double first = across.JdStart;
+        Assert.InRange(Geometry.Distance(StateVector.FromSpan(across.Data.Span), StandishPlanets.Table2.HeliocentricState("mars", first)), 0, 1e-15);
     }
 
     [Fact]

@@ -37,18 +37,18 @@ public sealed class KeplerPropagator(IBodyDirectory bodies, IElementsSource elem
 
     public void FillGrid(string bodyId, double jdStart, double stepDays, Span<StateVector> destination)
     {
-        Func<double, StateVector> at = Resolve(bodyId, jdStart + 0.5 * stepDays * (destination.Length - 1));
+        Func<double, StateVector> at = Resolve(bodyId, jdStart, jdStart + stepDays * (destination.Length - 1));
         for (int i = 0; i < destination.Length; i++)
             destination[i] = at(jdStart + i * stepDays);
     }
 
     public AccuracyClass EstimateAccuracy(string bodyId, double jdFrom, double jdTo) =>
         StandishPlanets.Contains(bodyId) &&
-        (StandishPlanets.IsExtrapolated(jdFrom) || StandishPlanets.IsExtrapolated(jdTo))
-            ? AccuracyClass.ApproxExtrapolated
+        StandishPlanets.For(jdFrom, jdTo) == StandishPlanets.Table2
+            ? AccuracyClass.ApproxLongTerm
             : AccuracyClass.Approx;
 
-    private Func<double, StateVector> Resolve(string bodyId, double jdMid)
+    private Func<double, StateVector> Resolve(string bodyId, double jdFrom, double jdTo)
     {
         BodyDescriptor body = bodies.Find(bodyId)
             ?? throw new ArgumentException($"카탈로그에 없는 천체입니다: {bodyId}", nameof(bodyId));
@@ -57,11 +57,15 @@ public sealed class KeplerPropagator(IBodyDirectory bodies, IElementsSource elem
         if (bodyId == "moon")
             return LowPrecisionMoon.GeocentricState;
         if (StandishPlanets.Contains(bodyId))
-            return jd => StandishPlanets.HeliocentricState(bodyId, jd);
+        {
+            StandishTable table = StandishPlanets.For(jdFrom, jdTo);
+            return jd => table.HeliocentricState(bodyId, jd);
+        }
+
         if (body.Moon is { Mode: not MoonMode.Schematic } moon)
             return jd => MoonPropagator.Propagate(moon, jd);
 
-        OrbitalElements el = ElementLadder.Nearest(elements.GetElements(bodyId), jdMid)
+        OrbitalElements el = ElementLadder.Nearest(elements.GetElements(bodyId), 0.5 * (jdFrom + jdTo))
             ?? throw new InvalidOperationException($"궤도요소가 없습니다: {bodyId}");
         return el.Center == ElementCenter.Ssb && body.CenterId == "sun"
             ? jd => TwoBody.Propagate(el, jd) - sun.StateAt(jd)

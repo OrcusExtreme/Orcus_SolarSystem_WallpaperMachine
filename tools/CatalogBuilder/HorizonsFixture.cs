@@ -25,6 +25,9 @@ public sealed record HorizonsFixture(
         2415020.5, 2433282.5, 2451545.0, 2461041.5, 2461222.5, 2461400.5, 2461406.5, 2461577.5, 2461770.5, 2469807.5, 2488433.5,
     ];
 
+    /// <summary>1810~2100년의 10율리우스년 간격 30개. 근사 요소(표 1·2)를 유효 구간 전체에서 대조할 때 쓴다.</summary>
+    public static readonly double[] DecadeEpochs = [.. Enumerable.Range(-19, 30).Select(k => AstroConstants.J2000 + 3652.5 * k)];
+
     private const double ReferenceJd = 2461400.5;
 
     public HorizonsRequest ToRequest() => Kind switch

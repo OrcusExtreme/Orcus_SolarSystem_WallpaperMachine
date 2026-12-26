@@ -17,11 +17,13 @@ public sealed class SunBarycenter(Func<double, StateVector?>? sampler = null)
 
     public StateVector StateAt(double jdTdb) => sampler?.Invoke(jdTdb) ?? Approximate(jdTdb);
 
-    public static StateVector Approximate(double jdTdb)
+    /// <param name="table">행성 요소표. 생략하면 시각에 맞는 표를 고른다. 두 표의 차이는 태양 위치로 약 1e-5 AU라서 경계에서 보이지 않는다.</param>
+    public static StateVector Approximate(double jdTdb, StandishTable? table = null)
     {
+        table ??= StandishPlanets.For(jdTdb, jdTdb);
         StateVector sum = default;
         foreach ((string id, double ratio) in Giants)
-            sum += StandishPlanets.Orbit(id, jdTdb) * (1 / ratio);
+            sum += table.Orbit(id, jdTdb) * (1 / ratio);
         return sum * (-1 / TotalMass);
     }
 }

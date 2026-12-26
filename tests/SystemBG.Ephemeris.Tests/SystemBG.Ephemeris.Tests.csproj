@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\..\src\SystemBG.Ephemeris\SystemBG.Ephemeris.csproj" />
-    <Compile Include="..\..\tools\CatalogBuilder\StandishTable.cs" LinkBase="Shared" />
+    <Compile Include="..\..\tools\CatalogBuilder\StandishSource.cs" LinkBase="Shared" />
   </ItemGroup>
 </Project>

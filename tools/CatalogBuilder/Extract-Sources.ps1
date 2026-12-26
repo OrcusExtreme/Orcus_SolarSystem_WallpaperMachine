@@ -120,8 +120,11 @@ foreach ($cells in (Get-Rows (Read-Source 'sats_elem.html'))) {
 }
 
 # --- verbatim tables -----------------------------------------------------------------------------
-$table1 = [regex]::Matches((Read-Source 'approx_pos.html'), '(?s)<pre[^>]*>(.*?)</pre>')[0].Groups[1].Value
-Write-Lines 'standish_table1.txt' ((($table1 -replace "`r", '') -split "`n") | ForEach-Object { $_.TrimEnd() } | Where-Object { $_ })
+$tables = [regex]::Matches((Read-Source 'approx_pos.html'), '(?s)<pre[^>]*>(.*?)</pre>')
+foreach ($t in @(0, 'standish_table1.txt'), @(1, 'standish_table2a.txt'), @(2, 'standish_table2b.txt')) {
+  $text = $tables[$t[0]].Groups[1].Value -replace "`r", ''
+  Write-Lines $t[1] (($text -split "`n") | ForEach-Object { $_.TrimEnd() } | Where-Object { $_ })
+}
 Write-Lines 'leap-seconds.list.txt' (((Read-Source 'leap-seconds.list') -replace "`r", '').TrimEnd("`n") -split "`n")
 Write-Lines 'physical.csv' $physical
 Write-Lines 'discovery.csv' $discovery
