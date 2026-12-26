@@ -37,6 +37,7 @@ public sealed record MoonOrbit(
 
 /// <summary>천체력 계산에 필요한 카탈로그 정보.</summary>
 /// <param name="CenterId">상태 벡터의 원점: "sun", "ssb", "earth" 또는 모행성 id.</param>
+/// <param name="IsUserDefined">사용자 플러그인이 추가한 천체. 시드가 없다.</param>
 public sealed record BodyDescriptor(
     string Id,
     string? ParentId,
@@ -48,7 +49,8 @@ public sealed record BodyDescriptor(
     string CenterId,
     double StepDays,
     double TtlDays,
-    MoonOrbit? Moon = null);
+    MoonOrbit? Moon = null,
+    bool IsUserDefined = false);
 
 public interface IBodyDirectory
 {

@@ -1,7 +1,9 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.Data.Sqlite;
 using SystemBG.CatalogBuilder;
 using SystemBG.Core;
+using SystemBG.Core.Events;
 using SystemBG.Data.Catalog;
 using SystemBG.Data.Repositories;
 using SystemBG.Ephemeris;
@@ -245,6 +247,68 @@ public sealed class EphemerisPipelineTests : IDisposable
         Assert.Empty(handler.Requests);
     }
 
+    /// <summary>모의 응답으로 한 바퀴를 돌려 요청 간격과 시계 변경(T-EPH-009) 뒤의 회복을 함께 확인한다.</summary>
+    [Fact]
+    public async Task Scheduled_round_fills_every_body_politely_and_recovers_from_clock_changes()
+    {
+        var (service, bodies, cache) = Build();
+        var sent = new List<long>();
+        using var handler = new StubHandler((request, _) =>
+        {
+            sent.Add(_time.GetTimestamp());
+            return Task.FromResult(Reply(request));
+        });
+        var audit = new FetchAuditRepository(_db!);
+        using var client = new HorizonsClient(new HttpClient(handler), audit, time: _time);
+        EphemerisCacheUpdater updater = Updater(bodies, cache, client);
+        var conditions = new RefreshConditions(FetchEnabled: true, AllowMetered: false, PolicyAllows: true, bodies.VisibleIn("planets8"));
+        await using var scheduler = new RefreshScheduler(
+            bodies, updater, new FakeNetwork(), client.Breaker, audit, () => conditions, new EventBus(), _time);
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        string[] targets = [.. bodies.Bodies.Where(b => b.HorizonsCommand is not null).Select(b => b.Id)];
+
+        Assert.Equal(new RefreshSummary(19, 0, RefreshBlock.None, 0), await scheduler.RunOnceAsync(ct));
+
+        Assert.Equal(19, handler.Requests.Count);
+        Assert.All(sent.Zip(sent.Skip(1)), p => Assert.InRange(TimeSpan.FromTicks(p.Second - p.First).TotalSeconds, 1.5, 2.0));
+        void AssertSource(EphemerisSource expected)
+        {
+            double jd = Scales.UtcToTdb(_time.GetUtcNow());
+            Assert.All(targets, id => Assert.Equal((id, expected), (id, service.GetState(id, jd)!.Source)));
+        }
+
+        AssertSource(EphemerisSource.Horizons);
+        foreach (int days in new[] { 1, -2, 1 })
+        {
+            _time.ShiftWallClock(TimeSpan.FromDays(days));
+            AssertSource(EphemerisSource.Horizons);
+            Assert.Empty(scheduler.Queue(conditions.VisibleBodies));
+        }
+
+        foreach (double years in new[] { 10.0, -20.0 })
+        {
+            _time.ShiftWallClock(TimeSpan.FromDays(years * 365.25));
+            Assert.All(targets.Where(id => id != "sedna"), id => Assert.NotNull(service.GetState(id, Scales.UtcToTdb(_time.GetUtcNow()))));
+            Assert.Equal(RefreshBlock.None, (await scheduler.RunOnceAsync(ct)).Block);
+            AssertSource(EphemerisSource.Horizons);
+        }
+
+        Assert.All(sent.Zip(sent.Skip(1)), p => Assert.True(p.Second - p.First >= TimeSpan.FromSeconds(1.5).Ticks));
+    }
+
+    [Theory]
+    [InlineData("inner", 6)]
+    [InlineData("planets8", 10)]
+    [InlineData("deep", 18)]
+    public void Preset_lists_its_bodies_without_moons(string preset, int count)
+    {
+        IReadOnlySet<string> visible = Build().Bodies.VisibleIn(preset);
+
+        Assert.Equal(count, visible.Count);
+        Assert.Contains("earth", visible);
+        Assert.DoesNotContain("moon", visible);
+    }
+
     [Fact]
     public void Audit_log_counts_only_sent_requests()
     {
@@ -257,12 +321,14 @@ public sealed class EphemerisPipelineTests : IDisposable
         audit.Append(Entry("transient_error", Now.AddDays(-2)));
 
         Assert.Equal(first + 1, second);
-        Assert.Equal(1, audit.CountSentSince(Now.AddDays(-1)));
+        audit.Append(Entry("ok", Now.AddYears(10))); // 시계가 10년 앞서 있을 때 남은 기록
+        Assert.Equal(1, audit.CountSentBetween(Now.AddDays(-1), Now));
     }
 
-    private EphemerisCacheUpdater Updater(BodyRepository bodies, SampleRepository cache, HorizonsClient client) => new(
-        bodies, cache, client,
-        new TimeScales(LeapSecondTable.Parse(File.ReadAllText(Repo.PathOf("catalog", "leap_seconds.json")))), _time);
+    private static readonly TimeScales Scales = new(LeapSecondTable.Parse(File.ReadAllText(Repo.PathOf("catalog", "leap_seconds.json"))));
+
+    private EphemerisCacheUpdater Updater(BodyRepository bodies, SampleRepository cache, HorizonsClient client) =>
+        new(bodies, cache, client, Scales, _time);
 
     /// <summary>요청한 격자에 맞는 행을 케플러로 만들어 실제 응답 헤더와 함께 돌려준다.</summary>
     private static HttpResponseMessage Reply(HttpRequestMessage request)
@@ -273,14 +339,19 @@ public sealed class EphemerisPipelineTests : IDisposable
         double Jd(string key) => double.Parse(Value(key)[3..], System.Globalization.CultureInfo.InvariantCulture);
         OrbitalElements el = Repo.Elements("ladder_orcus").Rows[^2];
         var rows = new List<string>();
-        for (double jd = Jd("START_TIME"); jd <= Jd("STOP_TIME") + 1e-6; jd += 120)
+        string[] size = Value("STEP_SIZE").Split(' ');
+        double step = double.Parse(size[0], System.Globalization.CultureInfo.InvariantCulture) / size[1] switch { "d" => 1, "h" => 24, _ => 1440 };
+        double start = Jd("START_TIME");
+        for (int i = 0; start + i * step <= Jd("STOP_TIME") + 1e-6; i++)
         {
+            double jd = start + i * step;
             StateVector s = TwoBody.Propagate(el, jd);
             rows.Add(FormattableString.Invariant($"{jd:F9}, date, {s.X:E15}, {s.Y:E15}, {s.Z:E15}, {s.Vx:E15}, {s.Vy:E15}, {s.Vz:E15},"));
         }
 
         int soe = fixture.Body.IndexOf("$$SOE", StringComparison.Ordinal), eoe = fixture.Body.IndexOf("$$EOE", StringComparison.Ordinal);
-        string body = fixture.Body[..soe] + "$$SOE\\n" + string.Join("\\n", rows) + "\\n" + fixture.Body[eoe..];
+        string header = Regex.Replace(fixture.Body[..soe], @"(Center body name:[^(]*)\(\d+\)", $"$1({Value("CENTER")[4..]})");
+        string body = header + "$$SOE\\n" + string.Join("\\n", rows) + "\\n" + fixture.Body[eoe..];
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) };
     }
 }

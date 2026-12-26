@@ -18,7 +18,7 @@ public sealed class FetchAuditRepository(SystemDatabase db) : IFetchAuditLog
         ("$rows", e.RowsParsed), ("$bytes", e.BytesReceived),
         ("$duration", (long)(e.FinishedUtc - e.StartedUtc).TotalMilliseconds), ("$sha", e.PayloadSha256)));
 
-    public int CountSentSince(DateTimeOffset utc) => db.Use(c => c.Scalar<int>(
-        "SELECT count(*) FROM cache.fetch_audit_log WHERE started_utc >= $since AND outcome NOT LIKE 'skipped\\_%' ESCAPE '\\'",
-        ("$since", utc.ToDbUtc())));
+    public int CountSentBetween(DateTimeOffset fromUtc, DateTimeOffset toUtc) => db.Use(c => c.Scalar<int>(
+        "SELECT count(*) FROM cache.fetch_audit_log WHERE started_utc BETWEEN $from AND $to AND outcome NOT LIKE 'skipped\\_%' ESCAPE '\\'",
+        ("$from", fromUtc.ToDbUtc()), ("$to", toUtc.ToDbUtc())));
 }

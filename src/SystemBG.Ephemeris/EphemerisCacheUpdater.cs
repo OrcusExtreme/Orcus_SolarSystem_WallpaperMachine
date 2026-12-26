@@ -5,9 +5,10 @@ using SystemBG.Ephemeris.Time;
 
 namespace SystemBG.Ephemeris;
 
-/// <summary>천체 하나의 캐시 창을 Horizons에서 받아 저장한다. 주기 실행은 스케줄러의 몫이다.</summary>
+/// <summary>천체 하나의 캐시 창을 Horizons에서 받아 저장한다. 주기 실행은 <see cref="RefreshScheduler"/>의 몫이다.</summary>
 public sealed class EphemerisCacheUpdater(
     IBodyDirectory bodies, IEphemerisCache cache, HorizonsClient client, TimeScales timeScales, TimeProvider time)
+    : IEphemerisRefresher
 {
     private const double Year = 365.25;
     private static readonly TimeSpan PermanentBlock = TimeSpan.FromDays(7);
@@ -24,7 +25,10 @@ public sealed class EphemerisCacheUpdater(
         _ => (2 * Year, 10 * Year),
     };
 
-    /// <summary>만료, 앞쪽 여유 50% 미만, 미수신 중 하나면 갱신이 필요하다. 차단 중이면 필요 없다.</summary>
+    /// <summary>
+    /// 미수신, 만료, 앞쪽 여유 50% 미만, 현재 시각이 수신 구간보다 앞(시계를 뒤로 돌린 경우) 중 하나면 갱신이 필요하다.
+    /// 차단 중이면 필요 없다. 차단이 최대 기간보다 많이 남았다면 시계가 바뀐 것이므로 무시한다.
+    /// </summary>
     public bool IsRefreshNeeded(BodyDescriptor body)
     {
         if (body.HorizonsCommand is null)
@@ -33,9 +37,10 @@ public sealed class EphemerisCacheUpdater(
         EphemerisCoverage? coverage = cache.GetCoverage(body.Id, body.CenterId);
         if (coverage is null)
             return true;
-        if (coverage.BlockedUntilUtc > now)
+        if (coverage.BlockedUntilUtc is { } until && until > now && until - now <= PermanentBlock)
             return false;
-        return now > coverage.ExpiresUtc || coverage.JdEnd - timeScales.UtcToTdb(now) < Window(body).Forward * 0.5;
+        double jdNow = timeScales.UtcToTdb(now);
+        return now > coverage.ExpiresUtc || jdNow < coverage.JdStart || coverage.JdEnd - jdNow < Window(body).Forward * 0.5;
     }
 
     public async Task<Result<SampleSegment>> RefreshAsync(string bodyId, CancellationToken ct = default)

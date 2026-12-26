@@ -26,7 +26,11 @@ public interface IFetchAuditLog
     /// <returns>기록의 run_id.</returns>
     long Append(FetchAuditEntry entry);
 
-    int CountSentSince(DateTimeOffset utc);
+    /// <summary>
+    /// 구간 안에 보낸 요청 수. 끝을 함께 받는 이유: 시계를 뒤로 돌리면 미래 시각의 기록이 남는데,
+    /// 이를 세면 일일 상한에 걸려 그 시각이 될 때까지 갱신이 막힌다.
+    /// </summary>
+    int CountSentBetween(DateTimeOffset fromUtc, DateTimeOffset toUtc);
 }
 
 /// <summary>프로세스 수명 동안만 유지되는 감사 로그(도구·테스트용).</summary>
@@ -45,9 +49,9 @@ public sealed class InMemoryFetchAuditLog : IFetchAuditLog
         }
     }
 
-    public int CountSentSince(DateTimeOffset utc)
+    public int CountSentBetween(DateTimeOffset fromUtc, DateTimeOffset toUtc)
     {
         lock (_entries)
-            return _entries.Count(e => e.WasSent && e.StartedUtc >= utc);
+            return _entries.Count(e => e.WasSent && e.StartedUtc >= fromUtc && e.StartedUtc <= toUtc);
     }
 }

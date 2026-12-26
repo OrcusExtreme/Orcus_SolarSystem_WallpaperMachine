@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using SystemBG.CatalogBuilder;
 using SystemBG.Ephemeris;
 using SystemBG.Ephemeris.Horizons;
@@ -66,6 +67,7 @@ internal sealed class InstantTimeProvider(DateTimeOffset start) : TimeProvider
 {
     private readonly Lock _gate = new();
     private DateTimeOffset _now = start;
+    private long _elapsed;
 
     public List<TimeSpan> Delays { get; } = [];
 
@@ -77,9 +79,23 @@ internal sealed class InstantTimeProvider(DateTimeOffset start) : TimeProvider
             return _now;
     }
 
-    public override long GetTimestamp() => GetUtcNow().UtcTicks;
+    public override long GetTimestamp()
+    {
+        lock (_gate)
+            return _elapsed;
+    }
 
     public void Advance(TimeSpan by)
+    {
+        lock (_gate)
+        {
+            _now += by;
+            _elapsed += by.Ticks;
+        }
+    }
+
+    /// <summary>시스템 시각만 바꾼다. 실제로 흐른 시간은 그대로다.</summary>
+    public void ShiftWallClock(TimeSpan by)
     {
         lock (_gate)
             _now += by;
@@ -89,11 +105,9 @@ internal sealed class InstantTimeProvider(DateTimeOffset start) : TimeProvider
     {
         if (dueTime != Timeout.InfiniteTimeSpan)
         {
+            Advance(dueTime);
             lock (_gate)
-            {
-                _now += dueTime;
                 Delays.Add(dueTime);
-            }
 
             ThreadPool.QueueUserWorkItem(_ => callback(state));
         }
@@ -110,6 +124,125 @@ internal sealed class InstantTimeProvider(DateTimeOffset start) : TimeProvider
         }
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+}
+
+/// <summary>
+/// 벽시계와 단조 시계를 따로 움직이는 시계. 타이머는 단조 시계로 울린다.
+/// 단조 시계는 0에서 시작하므로 0을 "아직 없음"으로 쓰는 코드가 있으면 드러난다.
+/// </summary>
+internal sealed class ManualTimeProvider(DateTimeOffset start) : TimeProvider
+{
+    private readonly Lock _gate = new();
+    private readonly List<ManualTimer> _timers = [];
+    private DateTimeOffset _now = start;
+    private long _elapsed;
+
+    public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+    /// <summary>가장 먼저 울릴 타이머까지 남은 시간. 타이머가 없으면 null.</summary>
+    public TimeSpan? NextTimer
+    {
+        get
+        {
+            lock (_gate)
+                return _timers.Count == 0 ? null : TimeSpan.FromTicks(_timers.Min(t => t.DueAt) - _elapsed);
+        }
+    }
+
+    public override DateTimeOffset GetUtcNow()
+    {
+        lock (_gate)
+            return _now;
+    }
+
+    public override long GetTimestamp()
+    {
+        lock (_gate)
+            return _elapsed;
+    }
+
+    /// <summary>시스템 시각만 바꾼다. 실제로 흐른 시간은 그대로다.</summary>
+    public void ShiftWallClock(TimeSpan by)
+    {
+        lock (_gate)
+            _now += by;
+    }
+
+    public void Advance(TimeSpan by)
+    {
+        ManualTimer[] due;
+        lock (_gate)
+        {
+            _now += by;
+            _elapsed += by.Ticks;
+            due = [.. _timers.Where(t => t.DueAt <= _elapsed)];
+            _timers.RemoveAll(due.Contains);
+        }
+
+        foreach (ManualTimer timer in due)
+            timer.Fire();
+    }
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        var timer = new ManualTimer(this, () => callback(state));
+        timer.Change(dueTime, period);
+        return timer;
+    }
+
+    private sealed class ManualTimer(ManualTimeProvider owner, Action fire) : ITimer
+    {
+        public long DueAt { get; private set; }
+
+        public void Fire() => fire();
+
+        public bool Change(TimeSpan dueTime, TimeSpan period)
+        {
+            lock (owner._gate)
+            {
+                owner._timers.Remove(this);
+                if (dueTime != Timeout.InfiniteTimeSpan)
+                {
+                    DueAt = owner._elapsed + dueTime.Ticks;
+                    owner._timers.Add(this);
+                }
+            }
+
+            return true;
+        }
+
+        public void Dispose() => Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+
+        public ValueTask DisposeAsync()
+        {
+            Dispose();
+            return ValueTask.CompletedTask;
+        }
+    }
+}
+
+internal sealed class FakeNetwork : INetworkStatus
+{
+    public bool IsOnline { get; set; } = true;
+
+    public bool? IsMetered { get; set; } = false;
+}
+
+internal static class Eventually
+{
+    /// <summary>다른 스레드에서 이어지는 작업이 조건을 만족할 때까지 기다린다.</summary>
+    public static async Task Until(Func<bool> condition, string what)
+    {
+        long start = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(start) < TimeSpan.FromSeconds(5))
+        {
+            if (condition())
+                return;
+            await Task.Delay(5);
+        }
+
+        throw new TimeoutException(what);
     }
 }
 

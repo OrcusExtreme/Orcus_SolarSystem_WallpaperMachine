@@ -20,7 +20,7 @@ public sealed record CatalogImportResult(string File, CatalogImportStatus Status
 public sealed class CatalogImporter(SystemDatabase db, TimeProvider? time = null)
 {
     private const int MaxUserBodies = 500;
-    private const string CoreKey = "catalog.core.sha256";
+    internal const string CoreKey = "catalog.core.sha256";
     private const string UserKeyPrefix = "catalog.user.sha256:";
 
     // meta_json에는 별도 열로 옮기지 않는 속성만 남긴다.
@@ -95,21 +95,16 @@ public sealed class CatalogImporter(SystemDatabase db, TimeProvider? time = null
     {
         // 파일 안의 순서와 관계없이 부모·위성을 넣을 수 있도록 외래 키 검사를 커밋 시점으로 미룬다.
         c.Execute("PRAGMA defer_foreign_keys = ON");
-        string now = (time ?? TimeProvider.System).GetUtcNow().ToDbUtc();
+        DateTimeOffset now = (time ?? TimeProvider.System).GetUtcNow();
         string ids = JsonSerializer.Serialize(file.Entries.Select(e => e.Body.Id));
 
         // 코어 행을 지웠다 다시 넣으면 사용자 천체가 연쇄 삭제되므로 upsert한 뒤 사라진 행만 지운다.
         foreach (CatalogEntry entry in file.Entries)
-            Upsert(c, entry, file, sourceFile, now);
+            Upsert(c, entry, file, sourceFile, now.ToDbUtc());
         c.Execute(
             "DELETE FROM bodies WHERE origin = $origin AND source_file IS $file AND body_id NOT IN (SELECT value FROM json_each($ids))",
             ("$origin", sourceFile is null ? "core" : "user"), ("$file", sourceFile), ("$ids", ids));
-        c.Execute(
-            """
-            INSERT INTO settings(key, value_json, updated_utc) VALUES ($k, $v, $now)
-            ON CONFLICT(key) DO UPDATE SET value_json = $v, updated_utc = $now
-            """,
-            ("$k", hashKey), ("$v", $"\"{file.Sha256}\""), ("$now", now));
+        c.PutSetting(hashKey, $"\"{file.Sha256}\"", now);
     }
 
     private static void Upsert(SqliteConnection c, CatalogEntry entry, CatalogFile file, string? sourceFile, string now)
@@ -189,7 +184,7 @@ public sealed class CatalogImporter(SystemDatabase db, TimeProvider? time = null
             ("$p", UserKeyPrefix), ("$files", files));
     });
 
-    private static int PresetMask(IReadOnlyList<string>? presets)
+    internal static int PresetMask(IReadOnlyList<string>? presets)
     {
         if (presets is null)
             return 15;

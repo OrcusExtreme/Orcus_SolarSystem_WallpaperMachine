@@ -39,6 +39,14 @@ internal static class SqliteExtensions
         return rows;
     }
 
+    /// <summary>app.db의 settings 표에 값을 넣거나 바꾼다.</summary>
+    public static void PutSetting(this SqliteConnection connection, string key, string valueJson, DateTimeOffset now) => connection.Execute(
+        """
+        INSERT INTO settings(key, value_json, updated_utc) VALUES ($k, $v, $now)
+        ON CONFLICT(key) DO UPDATE SET value_json = $v, updated_utc = $now
+        """,
+        ("$k", key), ("$v", valueJson), ("$now", now.ToDbUtc()));
+
     public static string? StringOrNull(this SqliteDataReader reader, int i) => reader.IsDBNull(i) ? null : reader.GetString(i);
 
     public static double? DoubleOrNull(this SqliteDataReader reader, int i) => reader.IsDBNull(i) ? null : reader.GetDouble(i);
