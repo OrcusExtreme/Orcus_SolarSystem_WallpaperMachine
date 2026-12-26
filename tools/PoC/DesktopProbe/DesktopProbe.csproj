@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Phase 0 검증용. 바탕화면과 전역 입력을 건드리는 코드는 여기에만 두고 src에서 참조하지 않는다. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\SystemBG.Host\SystemBG.Host.csproj" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
+    <InternalsVisibleTo Include="SystemBG.Host.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- WPF는 UI Automation 참조에만 쓴다. WPF SDK가 바꾼 전역 using을 되돌린다. -->
+    <Using Include="System.IO" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+</Project>
