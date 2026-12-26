@@ -8,7 +8,7 @@ namespace SystemBG.Host.Diagnostics;
 
 internal static class DiagCommands
 {
-    private static readonly JsonSerializerOptions Json = new()
+    internal static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,

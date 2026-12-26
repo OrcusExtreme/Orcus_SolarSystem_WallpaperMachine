@@ -5,6 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <!-- 설치된 런타임(159)과 같은 세대. 런타임보다 새 SDK를 쓰면 없는 API를 부를 수 있다. -->
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     <PackageVersion Include="Polly.Core" Version="8.9.1" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />

@@ -1,0 +1,7 @@
+<Project>
+  <!-- WebView2 패키지는 쓰지 않는 WPF·WinForms 래퍼까지 참조해 WindowsBase 버전 충돌(MSB3277)을 만든다. Core만 남긴다. -->
+  <ItemGroup>
+    <Reference Remove="@(Reference->WithMetadataValue('Filename', 'Microsoft.Web.WebView2.Wpf'))" />
+    <Reference Remove="@(Reference->WithMetadataValue('Filename', 'Microsoft.Web.WebView2.WinForms'))" />
+  </ItemGroup>
+</Project>
