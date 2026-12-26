@@ -1,0 +1,28 @@
+# 저장소 로컬 .NET SDK
+.dotnet/
+
+# 빌드 산출물
+bin/
+obj/
+artifacts/
+TestResults/
+*.binlog
+
+# IDE
+.vs/
+.idea/
+*.user
+
+# 로컬 데이터베이스와 시드 산출물(릴리스 아티팩트)
+*.db
+*.db-wal
+*.db-shm
+*.db.bak-*
+*.db.corrupt-*
+/data/
+/seed/*
+!/seed/README.md
+
+# 프런트엔드(Phase 3 이후)
+node_modules/
+dist/
