@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\SystemBG.Core\SystemBG.Core.csproj" />
+    <ProjectReference Include="..\SystemBG.Ephemeris\SystemBG.Ephemeris.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\app\*.sql" LogicalName="migrations/app/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Migrations\cache\*.sql" LogicalName="migrations/cache/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Migrations\seed\*.sql" LogicalName="migrations/seed/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
