@@ -1,0 +1,239 @@
+{
+  "$schema": "../contracts/missions.schema.json",
+  "schemaVersion": 1,
+  "missions": [
+    {
+      "id": "voyager_1",
+      "name": {
+        "en": "Voyager 1",
+        "ko": "보이저 1호"
+      },
+      "agency": "NASA-JPL",
+      "launchDate": "1977-09-05",
+      "status": null,
+      "sources": [
+        "https://nssdc.gsfc.nasa.gov/planetary/chronology.xml"
+      ],
+      "events": [
+        {
+          "body": "jupiter",
+          "event": "flyby",
+          "date": "1979-03-05",
+          "source": "https://science.nasa.gov/mission/voyager/voyager-1/"
+        },
+        {
+          "body": "saturn",
+          "event": "flyby",
+          "date": "1980-11-12",
+          "source": "https://science.nasa.gov/mission/voyager/voyager-1/"
+        }
+      ]
+    },
+    {
+      "id": "voyager_2",
+      "name": {
+        "en": "Voyager 2",
+        "ko": "보이저 2호"
+      },
+      "agency": "NASA-JPL",
+      "launchDate": "1977-08-20",
+      "status": null,
+      "sources": [
+        "https://nssdc.gsfc.nasa.gov/planetary/chronology.xml"
+      ],
+      "events": [
+        {
+          "body": "jupiter",
+          "event": "flyby",
+          "date": "1979-07-09",
+          "source": "https://science.nasa.gov/mission/voyager/voyager-2/"
+        },
+        {
+          "body": "saturn",
+          "event": "flyby",
+          "date": "1981-08",
+          "source": "https://science.nasa.gov/mission/voyager/voyager-2/"
+        },
+        {
+          "body": "uranus",
+          "event": "flyby",
+          "date": "1986-01-24",
+          "source": "https://science.nasa.gov/mission/voyager/voyager-2/"
+        },
+        {
+          "body": "neptune",
+          "event": "flyby",
+          "date": "1989-08-25",
+          "source": "https://science.nasa.gov/mission/voyager/voyager-2/"
+        }
+      ]
+    },
+    {
+      "id": "magellan",
+      "name": {
+        "en": "Magellan",
+        "ko": "마젤란"
+      },
+      "agency": "NASA-JPL",
+      "launchDate": "1989-05-04",
+      "status": "completed",
+      "endDate": "1994-10-13",
+      "sources": [
+        "https://nssdc.gsfc.nasa.gov/planetary/chronology.xml",
+        "https://science.nasa.gov/mission/magellan/"
+      ],
+      "events": [
+        {
+          "body": "venus",
+          "event": "orbiter",
+          "date": "1990-08-10",
+          "source": "https://science.nasa.gov/mission/magellan/"
+        }
+      ]
+    },
+    {
+      "id": "cassini",
+      "name": {
+        "en": "Cassini",
+        "ko": "카시니"
+      },
+      "agency": "NASA-JPL",
+      "launchDate": "1997-10-15",
+      "status": "completed",
+      "endDate": "2017-09-15",
+      "sources": [
+        "https://nssdc.gsfc.nasa.gov/planetary/chronology.xml",
+        "https://science.nasa.gov/mission/cassini/"
+      ],
+      "events": [
+        {
+          "body": "saturn",
+          "event": "orbiter",
+          "date": "2004-07-01",
+          "source": "https://science.nasa.gov/mission/cassini/the-journey/timeline/"
+        }
+      ]
+    },
+    {
+      "id": "messenger",
+      "name": {
+        "en": "MESSENGER",
+        "ko": "메신저"
+      },
+      "agency": "APL-JHU",
+      "launchDate": "2004-08-03",
+      "status": "completed",
+      "endDate": "2015-04-30",
+      "sources": [
+        "https://nssdc.gsfc.nasa.gov/planetary/chronology.xml",
+        "https://science.nasa.gov/mission/messenger/"
+      ],
+      "events": [
+        {
+          "body": "mercury",
+          "event": "orbiter",
+          "date": "2011-03",
+          "source": "https://science.nasa.gov/mission/messenger/"
+        },
+        {
+          "body": "mercury",
+          "event": "impact",
+          "date": "2015-04-30",
+          "source": "https://science.nasa.gov/mission/messenger/"
+        }
+      ]
+    },
+    {
+      "id": "new_horizons",
+      "name": {
+        "en": "New Horizons",
+        "ko": "뉴 허라이즌스"
+      },
+      "agency": "NASA-APL",
+      "launchDate": "2006-01-19",
+      "status": null,
+      "sources": [
+        "https://nssdc.gsfc.nasa.gov/planetary/chronology.xml"
+      ],
+      "events": [
+        {
+          "body": "jupiter",
+          "event": "flyby",
+          "date": "2007-02-28",
+          "source": "https://science.nasa.gov/mission/new-horizons/"
+        },
+        {
+          "body": "pluto",
+          "event": "flyby",
+          "date": "2015-07-14",
+          "source": "https://science.nasa.gov/mission/new-horizons/"
+        }
+      ]
+    },
+    {
+      "id": "dawn",
+      "name": {
+        "en": "Dawn",
+        "ko": "돈"
+      },
+      "agency": "NASA",
+      "launchDate": "2007-09-27",
+      "status": "completed",
+      "endDate": "2018-11-01",
+      "sources": [
+        "https://nssdc.gsfc.nasa.gov/planetary/chronology.xml",
+        "https://science.nasa.gov/mission/dawn/toolkit/highlights/"
+      ],
+      "events": [
+        {
+          "body": "ceres",
+          "event": "orbiter",
+          "date": "2015-03",
+          "source": "https://science.nasa.gov/mission/dawn/toolkit/highlights/"
+        }
+      ]
+    },
+    {
+      "id": "juno",
+      "name": {
+        "en": "Juno",
+        "ko": "주노"
+      },
+      "agency": "NASA-JPL",
+      "launchDate": "2011-08-05",
+      "status": null,
+      "sources": [
+        "https://nssdc.gsfc.nasa.gov/planetary/chronology.xml"
+      ],
+      "events": [
+        {
+          "body": "jupiter",
+          "event": "orbiter",
+          "date": "2016-07",
+          "source": "https://science.nasa.gov/mission/juno/"
+        }
+      ]
+    },
+    {
+      "id": "perseverance",
+      "name": {
+        "en": "Mars 2020 (Perseverance)",
+        "ko": "마스 2020(퍼서비어런스)"
+      },
+      "agency": "NASA-JPL",
+      "launchDate": "2020-07-30",
+      "status": null,
+      "sources": [
+        "https://nssdc.gsfc.nasa.gov/planetary/chronology.xml"
+      ],
+      "events": [
+        {
+          "body": "mars",
+          "event": "rover",
+          "date": "2021-02-18",
+          "source": "https://science.nasa.gov/mission/mars-2020-perseverance/"
+        }
+      ]
+    }
+  ]
+}

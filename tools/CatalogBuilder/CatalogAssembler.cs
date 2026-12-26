@@ -56,6 +56,8 @@ internal static class CatalogAssembler
         Directory.CreateDirectory(output);
         Write(Path.Combine(output, "core.catalog.json"), catalog);
         Write(Path.Combine(output, "leap_seconds.json"), LeapSeconds(Path.Combine(sources, "leap-seconds.list.txt")));
+        Write(Path.Combine(output, "missions.json"), Missions(sources));
+        File.WriteAllText(Path.Combine(output, "constellations_b1875.json"), Constellations(sources));
     }
 
     public static JsonArray LoadBodies(string sources) =>
@@ -158,6 +160,57 @@ internal static class CatalogAssembler
             ["source"] = "horizons_elements",
             ["solutionId"] = table.SolutionId,
         };
+    }
+
+    private static JsonObject Missions(string sources)
+    {
+        Dictionary<string, string[]> launches = ReadRows(sources, "mission_launches.csv", '|').ToDictionary(r => r[0]);
+        ILookup<string, string[]> events = ReadRows(sources, "mission_events.csv", '|').ToLookup(r => r[0]);
+        var missions = new JsonArray();
+        foreach (string[] row in ReadRows(sources, "missions.csv", '|'))
+        {
+            string[] launch = launches[row[0]];
+            var mission = new JsonObject
+            {
+                ["id"] = row[0],
+                ["name"] = new JsonObject { ["en"] = row[2], ["ko"] = row[3] },
+                ["agency"] = launch[2],
+                ["launchDate"] = launch[1],
+                ["status"] = row[4].Length > 0 ? row[4] : null,
+            };
+            if (row[5].Length > 0)
+                mission["endDate"] = row[5];
+            mission["sources"] = new JsonArray([.. new[] { launch[3], row[7] }.Where(s => s.Length > 0).Select(s => (JsonNode)s)]);
+            mission["events"] = new JsonArray([.. events[row[0]].Select(e => new JsonObject
+            {
+                ["body"] = e[1], ["event"] = e[2], ["date"] = e[3], ["source"] = e[5],
+            })]);
+            missions.Add(mission);
+        }
+
+        return new JsonObject { ["$schema"] = "../contracts/missions.schema.json", ["schemaVersion"] = 1, ["missions"] = missions };
+    }
+
+    private static string Constellations(string sources)
+    {
+        var names = new JsonObject();
+        foreach (string[] row in ReadRows(sources, "constellation_names.csv", '|'))
+            names[row[0]] = new JsonObject { ["la"] = row[1], ["ko"] = row[2].Length > 0 ? row[2] : null };
+        IEnumerable<string> boundaries = File.ReadLines(Path.Combine(sources, "constellation_boundaries.txt"))
+            .Select(l => l.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            .Select(f => new JsonArray(Number(f[0]), Number(f[1]), Number(f[2]), f[3]).ToJsonString());
+        const string placeholder = "\"@boundaries\"";
+        var root = new JsonObject
+        {
+            ["schemaVersion"] = 1,
+            ["epoch"] = "B1875.0",
+            ["source"] = "N. G. Roman (1987), CDS VI/42 (astropy에 실린 사본). 국문 이름: 한국천문연구원, 확인하지 못한 이름은 null",
+            ["boundaryColumns"] = new JsonArray("적경 시작 [h]", "적경 끝 [h]", "적위 하한 [deg]", "약어"),
+            ["names"] = names,
+            ["boundaries"] = "@boundaries",
+        };
+        // 구간 하나를 한 줄에 둔다. 위에서부터 처음 맞는 구간이 답이므로 순서를 바꾸면 안 된다.
+        return root.ToJsonString(Json).Replace(placeholder, "[\n    " + string.Join(",\n    ", boundaries) + "\n  ]", StringComparison.Ordinal) + "\n";
     }
 
     private static JsonObject LeapSeconds(string path)

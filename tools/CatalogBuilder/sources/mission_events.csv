@@ -1,0 +1,16 @@
+mission_id|body_id|event|date|evidence|source|precision_note
+voyager_1|jupiter|flyby|1979-03-05|at 12:05 UT on March 5, 1979|https://science.nasa.gov/mission/voyager/voyager-1/|
+voyager_1|saturn|flyby|1980-11-12|at 23:46 UT on Nov. 12, 1980|https://science.nasa.gov/mission/voyager/voyager-1/|
+voyager_2|jupiter|flyby|1979-07-09|at 22:29 UT July 9, 1979|https://science.nasa.gov/mission/voyager/voyager-2/|
+voyager_2|saturn|flyby|1981-08|at 01:21 UT Aug. 26, 1981|https://science.nasa.gov/mission/voyager/voyager-2/|같은 문서의 요약은 Aug 25, 1981이라 날짜가 엇갈린다
+voyager_2|uranus|flyby|1986-01-24|at 17:59 UT Jan. 24, 1986|https://science.nasa.gov/mission/voyager/voyager-2/|
+voyager_2|neptune|flyby|1989-08-25|on Aug. 25, 1989, at 03:56 UT|https://science.nasa.gov/mission/voyager/voyager-2/|
+magellan|venus|orbiter|1990-08-10|arrived in Venus orbit on Aug. 10, 1990|https://science.nasa.gov/mission/magellan/|
+cassini|saturn|orbiter|2004-07-01|to orbit Saturn on Thursday, July 1, 2004 at 9:12 p.m. UTC|https://science.nasa.gov/mission/cassini/the-journey/timeline/|
+messenger|mercury|orbiter|2011-03|entered orbit around Mercury at 00:45 UT March 18, 2011|https://science.nasa.gov/mission/messenger/|같은 문서의 요약은 Mar. 11, 2011이라 날짜가 엇갈린다
+messenger|mercury|impact|2015-04-30|on April 30, 2015, at 19:26 UT, MESSENGER slammed into|https://science.nasa.gov/mission/messenger/|
+new_horizons|jupiter|flyby|2007-02-28|closest approach at 05:43:40 UT|https://science.nasa.gov/mission/new-horizons/|
+new_horizons|pluto|flyby|2015-07-14|July 14, 2015 : Pluto Flyby|https://science.nasa.gov/mission/new-horizons/|
+dawn|ceres|orbiter|2015-03|March 5, 2015 : Ceres Arrival|https://science.nasa.gov/mission/dawn/toolkit/highlights/|다른 NASA 문서(science.nasa.gov/dwarf-planets/ceres/)는 March 6, 2015라 날짜가 엇갈린다
+juno|jupiter|orbiter|2016-07|entered orbit around Jupiter on July 4, 2016|https://science.nasa.gov/mission/juno/|같은 문서의 완료 보고가 7월 4일 23:54 EDT, UTC로는 7월 5일이라 날짜가 엇갈린다
+perseverance|mars|rover|2021-02-18|Launch / Landing July 30, 2020 / Feb. 18, 2021|https://science.nasa.gov/mission/mars-2020-perseverance/|

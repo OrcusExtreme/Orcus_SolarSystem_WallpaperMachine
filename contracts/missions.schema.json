@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/missions.schema.json",
+  "title": "System BG 탐사 임무",
+  "type": "object",
+  "required": ["schemaVersion", "missions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "missions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/mission" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]{2,40}$" },
+    "https": { "type": "string", "pattern": "^https://[^@\\s]+$" },
+    "date": {
+      "description": "UTC 날짜. 출처끼리 엇갈리거나 UTC로 바꾸면 하루가 달라지는 사건은 YYYY-MM 또는 YYYY까지만 적는다.",
+      "type": "string",
+      "pattern": "^[12][0-9]{3}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
+    },
+    "mission": {
+      "type": "object",
+      "required": ["id", "name", "agency", "launchDate", "status", "sources", "events"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": {
+          "type": "object",
+          "required": ["en", "ko"],
+          "additionalProperties": false,
+          "properties": { "en": { "type": "string", "minLength": 1, "maxLength": 80 }, "ko": { "type": "string", "minLength": 1, "maxLength": 80 } }
+        },
+        "agency": { "type": ["string", "null"] },
+        "launchDate": { "anyOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "status": { "description": "출처로 확인한 경우에만 적는다.", "enum": ["planned", "active", "completed", "lost", "extended", null] },
+        "endDate": { "$ref": "#/$defs/date" },
+        "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/https" } },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["body", "event", "date", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "body": { "$ref": "#/$defs/id" },
+              "event": { "enum": ["flyby", "orbiter", "lander", "rover", "sample_return", "impact", "observation", "planned"] },
+              "date": { "$ref": "#/$defs/date" },
+              "source": { "$ref": "#/$defs/https" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

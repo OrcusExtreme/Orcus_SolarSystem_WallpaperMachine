@@ -12,6 +12,11 @@
     leap-seconds.list https://data.iana.org/time-zones/data/leap-seconds.list
     sbdb_<n>.json    https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=<n>&phys-par=1&discovery=1
     sat_<n>.json     https://ssd-api.jpl.nasa.gov/sb_sat.api?des=<n>&orb=true&phys-par=true
+    chronology.xml   https://nssdc.gsfc.nasa.gov/planetary/chronology.xml
+    constellation_data_roman87.dat
+                     https://raw.githubusercontent.com/astropy/astropy/main/astropy/coordinates/data/constellation_data_roman87.dat
+                     (copy of CDS VI/42; the CDS file itself was not reachable)
+  sources/bodies.json, missions.csv, mission_events.csv and constellation_names.csv are edited by hand.
   Values are never typed by hand; every row carries its source.
 #>
 param(
@@ -119,6 +124,17 @@ foreach ($cells in (Get-Rows (Read-Source 'sats_elem.html'))) {
   $orbits.Add((@($cells[2].ToLowerInvariant()) + $values + @($plane, $cells[16], $cells[17], "JPL SSD Planetary Satellite Mean Elements ($($cells[4]))")) -join ',')
 }
 
+# --- missions: launch date and agency --------------------------------------------------------------
+$launches = New-Object Collections.Generic.List[string]
+$launches.Add('mission_id|launch_date|agency|source')
+$chronology = [xml](Read-Source 'chronology.xml')
+foreach ($line in ([IO.File]::ReadAllLines((Join-Path $PSScriptRoot 'sources\missions.csv'), $utf8) | Select-Object -Skip 1)) {
+  $id, $name = ($line -split '\|')[0, 1]
+  $entry = @($chronology.DocumentElement.Planetary | Where-Object { $_.Name -eq $name })
+  if ($entry.Count -ne 1) { throw "expected one NSSDCA entry for $name, found $($entry.Count)" }
+  $launches.Add(('{0}|{1}|{2}|https://nssdc.gsfc.nasa.gov/planetary/chronology.xml' -f $id, $entry[0].Date, $entry[0].Agency))
+}
+
 # --- verbatim tables -----------------------------------------------------------------------------
 $tables = [regex]::Matches((Read-Source 'approx_pos.html'), '(?s)<pre[^>]*>(.*?)</pre>')
 foreach ($t in @(0, 'standish_table1.txt'), @(1, 'standish_table2a.txt'), @(2, 'standish_table2b.txt')) {
@@ -126,6 +142,8 @@ foreach ($t in @(0, 'standish_table1.txt'), @(1, 'standish_table2a.txt'), @(2, '
   Write-Lines $t[1] (($text -split "`n") | ForEach-Object { $_.TrimEnd() } | Where-Object { $_ })
 }
 Write-Lines 'leap-seconds.list.txt' (((Read-Source 'leap-seconds.list') -replace "`r", '').TrimEnd("`n") -split "`n")
+Write-Lines 'constellation_boundaries.txt' (((Read-Source 'constellation_data_roman87.dat') -replace "`r", '') -split "`n" | Where-Object { $_ -and $_[0] -ne '#' })
+Write-Lines 'mission_launches.csv' $launches
 Write-Lines 'physical.csv' $physical
 Write-Lines 'discovery.csv' $discovery
 Write-Lines 'moon_orbits.csv' $orbits
