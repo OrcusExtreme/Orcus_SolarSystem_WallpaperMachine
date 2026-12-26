@@ -1,38 +1,67 @@
+using Serilog;
+using Serilog.Events;
 using SystemBG.Core;
+using SystemBG.Core.Events;
+using SystemBG.Core.Logging;
 using SystemBG.Data;
 using SystemBG.Data.Catalog;
+using SystemBG.Data.Maintenance;
 using SystemBG.Data.Repositories;
+using SystemBG.Data.Settings;
 using SystemBG.Ephemeris;
 using SystemBG.Ephemeris.Horizons;
 using SystemBG.Ephemeris.Kepler;
 using SystemBG.Ephemeris.Time;
+using SystemBG.Host.Diagnostics;
 
 namespace SystemBG.Host;
 
-/// <summary>DB, 카탈로그, 천체력 엔진의 조립.</summary>
-internal sealed class EphemerisRuntime : IDisposable
+/// <summary>
+/// DB, 카탈로그, 설정, 천체력 엔진의 조립. <see cref="Scheduler"/>는 만들기만 하고 시작하지 않는다.
+/// 상주 모드가 생기면 그쪽에서 정책 상태를 넘기고 <see cref="RefreshScheduler.Start"/>를 부른다.
+/// </summary>
+internal sealed class EphemerisRuntime : IAsyncDisposable
 {
     private readonly SystemDatabase _db;
-    private readonly SampleRepository _cache;
     private readonly HorizonsClient _client;
 
     /// <param name="keplerOnly">캐시와 시드를 쓰지 않고 오프라인 폴백만 사용한다(진단용).</param>
-    public EphemerisRuntime(AppPaths paths, string? seedDb, bool keplerOnly)
+    public EphemerisRuntime(AppPaths paths, string? seedDb, bool keplerOnly, ILogger log)
     {
+        TimeProvider time = TimeProvider.System;
+        var bus = new EventBus(ex => log.Event(LogEventLevel.Error, "bus.handler.fail", ex));
         TimeScales = new TimeScales(LeapSecondTable.Parse(File.ReadAllText(Path.Combine(paths.CatalogDir, "leap_seconds.json"))));
+        Constellations = ConstellationCatalog.Load(Path.Combine(paths.CatalogDir, "constellations_b1875.json"));
         _db = SystemDatabase.Open(paths.AppDb, paths.CacheDb, seedDb ?? paths.SeedDb);
         try
         {
-            Imports = new CatalogImporter(_db).Import(Path.Combine(paths.CatalogDir, "core.catalog.json"), paths.UserCatalogDir);
+            IReadOnlyList<CatalogImportResult> bodies = new CatalogImporter(_db).Import(
+                Path.Combine(paths.CatalogDir, "core.catalog.json"), paths.UserCatalogDir);
+            CatalogImportResult missions = new MissionImporter(_db).Import(Path.Combine(paths.CatalogDir, "missions.json"));
+            Imports = [bodies[0], missions, .. bodies.Skip(1)];
+            Settings = new SettingsService(_db, bus);
+            RuntimeLog.Startup(log, _db, Imports.Take(2), Imports.Skip(2), Settings);
+
             Bodies = new BodyRepository(_db);
-            _cache = new SampleRepository(_db);
-            ISampleStore? cache = keplerOnly ? null : _cache;
+            Missions = new MissionRepository(_db);
+            var samples = new SampleRepository(_db);
+            ISampleStore? cache = keplerOnly ? null : samples;
             ISampleStore? seed = keplerOnly ? null : new SeedReader(_db);
             double sunStep = Bodies.Find("sun")!.StepDays;
             var sun = new SunBarycenter(jd => EphemerisService.SampleSun(cache, seed, sunStep, jd));
             Service = new EphemerisService(Bodies, new KeplerPropagator(Bodies, new ElementsRepository(_db), sun), cache, seed);
-            _client = new HorizonsClient(HorizonsClient.CreateHttpClient(), new FetchAuditRepository(_db));
-            Updater = new EphemerisCacheUpdater(Bodies, _cache, _client, TimeScales, TimeProvider.System);
+
+            var audit = new LoggedFetchAudit(new FetchAuditRepository(_db), log);
+            _client = new HorizonsClient(HorizonsClient.CreateHttpClient(), audit);
+            RuntimeLog.Subscribe(log, bus, _client.Breaker);
+            Updater = new EphemerisCacheUpdater(Bodies, samples, _client, TimeScales, time);
+            Scheduler = new RefreshScheduler(Bodies, Updater, Network, _client.Breaker, audit, Conditions, bus, time);
+            bus.Subscribe<SettingsChanged>(e =>
+            {
+                if (e.Keys.Any(k => k is SettingKeys.FetchEnabled or SettingKeys.MeteredFetch))
+                    Scheduler.Reschedule();
+            });
+            Retention = new RetentionJob(_db, Bodies, TimeScales);
         }
         catch
         {
@@ -43,18 +72,38 @@ internal sealed class EphemerisRuntime : IDisposable
 
     public TimeScales TimeScales { get; }
 
+    public ConstellationCatalog Constellations { get; }
+
     public BodyRepository Bodies { get; }
+
+    public MissionRepository Missions { get; }
+
+    public SettingsService Settings { get; }
 
     public EphemerisService Service { get; }
 
     public EphemerisCacheUpdater Updater { get; }
 
+    public INetworkStatus Network { get; } = new WindowsNetworkStatus();
+
+    public RefreshScheduler Scheduler { get; }
+
+    public RetentionJob Retention { get; }
+
+    /// <summary>코어 카탈로그, 탐사 임무, 사용자 파일 순.</summary>
     public IReadOnlyList<CatalogImportResult> Imports { get; }
 
     public bool HasSeed => _db.HasSeed;
 
-    public void Dispose()
+    public RefreshConditions Conditions() => new(
+        Settings.Get<bool>(SettingKeys.FetchEnabled),
+        Settings.Get<bool>(SettingKeys.MeteredFetch),
+        PolicyAllows: true,
+        Bodies.VisibleIn(Settings.Get<string>(SettingKeys.Preset)));
+
+    public async ValueTask DisposeAsync()
     {
+        await Scheduler.DisposeAsync();
         _client.Dispose();
         _db.Dispose();
     }

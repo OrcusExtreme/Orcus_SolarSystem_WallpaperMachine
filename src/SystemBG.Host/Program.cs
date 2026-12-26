@@ -1,15 +1,22 @@
 using System.Globalization;
+using System.Reflection;
 using System.Text;
+using Serilog.Core;
+using Serilog.Events;
 using SystemBG.Core;
+using SystemBG.Core.Logging;
 using SystemBG.Host.Diagnostics;
 
 const string usage = """
-    사용법: SystemBG --diag ephem [옵션]
-      --utc <ISO 8601>          조회 시각(기본: 현재)
-      --source <auto|kepler>    kepler는 캐시와 시드를 무시하고 오프라인 폴백만 사용
-      --refresh <id[,id...]>    지정한 천체만 Horizons에서 캐시를 받은 뒤 조회
-      --seed <path>             시드 DB 경로
-      --portable                실행 파일 옆 .\data를 데이터 폴더로 사용
+    사용법: SystemBG --diag <ephem|status> [옵션]
+      ephem   전 천체의 위치
+        --utc <ISO 8601>          조회 시각(기본: 현재)
+        --source <auto|kepler>    kepler는 캐시와 시드를 무시하고 오프라인 폴백만 사용
+        --refresh <id[,id...]>    지정한 천체만 Horizons에서 캐시를 받은 뒤 조회
+      status  설정, 네트워크, 갱신 대기열, 보존 정책의 상태(요청을 보내지 않음)
+      공통
+        --seed <path>             시드 DB 경로
+        --portable                실행 파일 옆 .\data를 데이터 폴더로 사용
     """;
 
 Console.OutputEncoding = Encoding.UTF8;
@@ -53,8 +60,8 @@ try
         }
     }
 
-    if (diag != "ephem")
-        throw new FormatException("현재 단계에서는 --diag ephem만 지원합니다.");
+    if (diag is not ("ephem" or "status"))
+        throw new FormatException("현재 단계에서는 --diag ephem과 --diag status만 지원합니다.");
 }
 catch (FormatException ex)
 {
@@ -69,4 +76,27 @@ Console.CancelKeyPress += (_, e) =>
     e.Cancel = true;
     cancel.Cancel();
 };
-return await DiagCommands.EphemAsync(AppPaths.Resolve(AppContext.BaseDirectory, portable), seed, utc, keplerOnly, refresh, cancel.Token);
+
+AppPaths paths = AppPaths.Resolve(AppContext.BaseDirectory, portable);
+using Logger log = LogSetup.Create(paths.LogDir, PiiScrubber.ForCurrentUser());
+log.Event(
+    LogEventLevel.Information, "app.start",
+    ("version", Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion),
+    ("osBuild", Environment.OSVersion.Version.Build), ("args", args));
+int exitCode = 1;
+try
+{
+    exitCode = diag == "ephem"
+        ? await DiagCommands.EphemAsync(paths, seed, utc, keplerOnly, refresh, log, cancel.Token)
+        : await DiagCommands.StatusAsync(paths, seed, log);
+    return exitCode;
+}
+catch (Exception ex)
+{
+    log.Event(LogEventLevel.Error, "app.fail", ex);
+    throw;
+}
+finally
+{
+    log.Event(LogEventLevel.Information, "app.stop", ("exitCode", exitCode));
+}
