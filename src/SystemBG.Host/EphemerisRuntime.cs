@@ -43,6 +43,7 @@ internal sealed class EphemerisRuntime : IAsyncDisposable
             RuntimeLog.Startup(log, _db, Imports.Take(2), Imports.Skip(2), Settings);
 
             Bodies = new BodyRepository(_db);
+            Details = new BodyDetailRepository(_db);
             Missions = new MissionRepository(_db);
             var samples = new SampleRepository(_db);
             ISampleStore? cache = keplerOnly ? null : samples;
@@ -75,6 +76,8 @@ internal sealed class EphemerisRuntime : IAsyncDisposable
     public ConstellationCatalog Constellations { get; }
 
     public BodyRepository Bodies { get; }
+
+    public BodyDetailRepository Details { get; }
 
     public MissionRepository Missions { get; }
 

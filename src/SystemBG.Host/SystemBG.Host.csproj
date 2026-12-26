@@ -15,6 +15,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" />
     <InternalsVisibleTo Include="DesktopProbe" />
     <InternalsVisibleTo Include="SystemBG.Host.Tests" />
+    <InternalsVisibleTo Include="SystemBG.Preview" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\catalog\**\*.json" LinkBase="catalog" CopyToOutputDirectory="PreserveNewest" />

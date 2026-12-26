@@ -1,0 +1,81 @@
+using System.Reflection;
+using Microsoft.Web.WebView2.Core;
+using Serilog.Core;
+using Serilog.Events;
+using SystemBG.Core;
+using SystemBG.Core.Logging;
+using SystemBG.Data.Catalog;
+using SystemBG.Data.Repositories;
+using SystemBG.Ephemeris.Time;
+using SystemBG.Host;
+using SystemBG.Ipc;
+
+namespace SystemBG.Preview;
+
+internal static class PreviewMain
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        ApplicationConfiguration.Initialize();
+        bool portable = false;
+        string? selfTest = null;
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--portable")
+                portable = true;
+            else if (args[i] == "--self-test" && i + 1 < args.Length)
+                selfTest = Path.GetFullPath(args[++i]);
+            else
+                return Fail("사용법: SystemBG.Preview [--portable] [--self-test <결과 폴더>]", selfTest is not null, 2);
+        }
+
+        // 자동 점검은 사용자의 설정과 캐시를 건드리지 않도록 결과 폴더 안에 데이터를 둔다.
+        AppPaths paths = selfTest is null
+            ? AppPaths.Resolve(AppContext.BaseDirectory, portable)
+            : new AppPaths(Path.Combine(selfTest, "data"), AppContext.BaseDirectory);
+        using Logger log = LogSetup.Create(paths.LogDir, PiiScrubber.ForCurrentUser());
+
+        try
+        {
+            CoreWebView2Environment.GetAvailableBrowserVersionString();
+        }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            return Fail(
+                "WebView2 런타임이 필요합니다.\nhttps://developer.microsoft.com/microsoft-edge/webview2/ 에서 Evergreen 런타임을 설치하십시오.",
+                selfTest is not null, 3);
+        }
+
+        string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0";
+        log.Event(LogEventLevel.Information, "preview.start", ("version", version));
+        var runtime = new EphemerisRuntime(paths, seedDb: null, keplerOnly: false, log);
+        try
+        {
+            using var form = new PreviewForm(paths, Sources(runtime, paths), version, log);
+            if (selfTest is not null)
+                return SelfTest.Run(form, selfTest);
+            Application.Run(form);
+            return 0;
+        }
+        finally
+        {
+            Task.Run(() => runtime.DisposeAsync().AsTask()).GetAwaiter().GetResult();
+            log.Event(LogEventLevel.Information, "preview.stop");
+        }
+    }
+
+    private static UiSources Sources(EphemerisRuntime runtime, AppPaths paths) => new(
+        runtime.Bodies, runtime.Details, runtime.Missions, runtime.Constellations,
+        ScalePresetCatalog.Load(Path.Combine(paths.CatalogDir, "scale_presets.json")), runtime.Settings, runtime.Service,
+        new SimClock(runtime.TimeScales, TimeProvider.System), runtime.TimeScales);
+
+    private static int Fail(string message, bool silent, int code)
+    {
+        if (silent)
+            Console.Error.WriteLine(message);
+        else
+            MessageBox.Show(message, "System BG 미리보기", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        return code;
+    }
+}
