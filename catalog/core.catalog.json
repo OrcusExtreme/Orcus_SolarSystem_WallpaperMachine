@@ -1079,6 +1079,7 @@
         "surfaceIsArtistic": true,
         "marker": "dwarf",
         "presets": [
+          "kuiper",
           "deep"
         ],
         "priority": 56
@@ -1350,6 +1351,7 @@
         "surfaceIsArtistic": true,
         "marker": "candidate",
         "presets": [
+          "kuiper",
           "deep"
         ],
         "priority": 64
@@ -1438,6 +1440,7 @@
         "surfaceIsArtistic": true,
         "marker": "candidate",
         "presets": [
+          "kuiper",
           "deep"
         ],
         "priority": 66

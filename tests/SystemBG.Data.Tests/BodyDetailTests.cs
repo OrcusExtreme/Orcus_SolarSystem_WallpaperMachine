@@ -1,0 +1,38 @@
+using SystemBG.Data.Catalog;
+using SystemBG.Data.Repositories;
+using SystemBG.Tests;
+
+namespace SystemBG.Data.Tests;
+
+public sealed class BodyDetailTests : IDisposable
+{
+    private readonly TempData _data = new();
+
+    public void Dispose() => _data.Dispose();
+
+    [Fact]
+    public void Details_keep_unknown_values_empty()
+    {
+        using SystemDatabase db = _data.Open();
+        new CatalogImporter(db).Import(TempData.CoreCatalog);
+
+        Dictionary<string, BodyDetail> all = new BodyDetailRepository(db).All().ToDictionary(b => b.Id);
+
+        Assert.Equal(33, all.Count);
+        Assert.Equal(15, all.Values.Count(b => b.Moon is not null));
+        foreach (string id in new[] { "orcus", "quaoar", "gonggong", "sedna" })
+        {
+            Assert.Null(all[id].Physical.RadiusKm);
+            Assert.Null(all[id].Physical.MassKg);
+        }
+
+        Assert.NotNull(all["jupiter"].Physical.RadiusKm);
+        Assert.Equal("orcus", all["vanth"].ParentId);
+        Assert.Contains("kuiper", all["eris"].Presets);
+    }
+
+    [Fact]
+    public void Scale_table_has_the_four_presets_in_order() => Assert.Equal(
+        ["inner", "planets8", "kuiper", "deep"],
+        ScalePresetCatalog.Load(Repo.PathOf("catalog", "scale_presets.json")).Presets.Select(p => p.Id));
+}

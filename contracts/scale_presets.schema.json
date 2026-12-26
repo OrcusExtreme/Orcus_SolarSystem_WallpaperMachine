@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/scale_presets.schema.json",
+  "title": "System BG 거리 스케일 프리셋",
+  "description": "태양 거리[AU]를 화면 반경 비율[0, 1]로 바꾸는 표. 단조 증가와 양 끝(0, 1)은 로더가 확인한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "r0Au", "presets"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "r0Au": { "type": "number", "exclusiveMinimum": 0 },
+    "presets": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "nameKo", "nameEn", "law", "rMaxAu"],
+        "properties": {
+          "id": { "enum": ["inner", "planets8", "kuiper", "deep"] },
+          "nameKo": { "type": "string" },
+          "nameEn": { "type": "string" },
+          "law": { "enum": ["piecewise", "power"] },
+          "rMaxAu": { "type": "number", "exclusiveMinimum": 0 },
+          "gamma": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+          "knots": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 } }
+          }
+        },
+        "oneOf": [
+          { "properties": { "law": { "const": "piecewise" } }, "required": ["knots"] },
+          { "properties": { "law": { "const": "power" } }, "required": ["gamma"] }
+        ]
+      }
+    }
+  }
+}

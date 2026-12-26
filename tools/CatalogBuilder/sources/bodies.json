@@ -119,7 +119,7 @@
   {
     "id": "eris", "parent": "sun", "kind": "dwarf_planet", "subclass": "plutoid", "tags": ["tno", "sdo"], "name": { "en": "Eris", "ko": "에리스" }, "designation": "(136199) Eris", "ids": { "naif": null, "mpc": 136199 },
     "ephemeris": { "class": "tno", "horizons": { "command": "136199;", "altCommand": "DES=2003 UB313;", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "ladder:ssb" },
-    "display": { "color": "#E4E6E8", "textureKey": null, "surfaceIsArtistic": true, "marker": "dwarf", "presets": ["deep"], "priority": 56 },
+    "display": { "color": "#E4E6E8", "textureKey": null, "surfaceIsArtistic": true, "marker": "dwarf", "presets": ["kuiper", "deep"], "priority": 56 },
     "i18n": {
       "ko": { "classLabel": "왜소행성 · 플루토이드", "summary": "명왕성보다 무거운 왜소행성. 발견을 계기로 행성의 정의가 새로 정해졌다.", "badges": ["산란원반"] },
       "en": { "classLabel": "Dwarf planet · Plutoid", "summary": "More massive than Pluto; its discovery led to the current definition of a planet.", "badges": ["Scattered disc"] }
@@ -146,7 +146,7 @@
   {
     "id": "gonggong", "parent": "sun", "kind": "dwarf_candidate", "subclass": "resonant", "tags": ["tno", "sdo"], "name": { "en": "Gonggong", "ko": "공공" }, "designation": "(225088) Gonggong", "provisionalDesignation": "2007 OR10", "ids": { "naif": null, "mpc": 225088 },
     "ephemeris": { "class": "tno", "horizons": { "command": "225088;", "altCommand": "DES=2007 OR10;", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "ladder:ssb" },
-    "display": { "color": "#B5564A", "textureKey": null, "surfaceIsArtistic": true, "marker": "candidate", "presets": ["deep"], "priority": 64 },
+    "display": { "color": "#B5564A", "textureKey": null, "surfaceIsArtistic": true, "marker": "candidate", "presets": ["kuiper", "deep"], "priority": 64 },
     "i18n": {
       "ko": { "classLabel": "왜소행성 후보 · 공명 천체", "summary": "붉은 표면을 가진 먼 천체. 해왕성과 3:10 공명 관계에 있다.", "badges": ["공명 3:10", "위성 샹류(Xiangliu)"] },
       "en": { "classLabel": "Dwarf planet candidate · Resonant", "summary": "A distant object with a red surface in a 3:10 resonance with Neptune.", "badges": ["Resonance 3:10", "Moon: Xiangliu"] }
@@ -155,7 +155,7 @@
   {
     "id": "sedna", "parent": "sun", "kind": "dwarf_candidate", "subclass": "sednoid", "tags": ["tno"], "name": { "en": "Sedna", "ko": "세드나" }, "designation": "(90377) Sedna", "provisionalDesignation": "2003 VB12", "ids": { "naif": null, "mpc": 90377 },
     "ephemeris": { "class": "tno", "horizons": { "command": "90377;", "altCommand": "DES=2003 VB12;", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 365, "elementsRef": "ladder:ssb" },
-    "display": { "color": "#C4533A", "textureKey": null, "surfaceIsArtistic": true, "marker": "candidate", "presets": ["deep"], "priority": 66 },
+    "display": { "color": "#C4533A", "textureKey": null, "surfaceIsArtistic": true, "marker": "candidate", "presets": ["kuiper", "deep"], "priority": 66 },
     "i18n": {
       "ko": { "classLabel": "왜소행성 후보 · 세드나족", "summary": "해왕성의 영향권 밖을 도는 극단적인 타원 궤도의 천체. 2076년 무렵 근일점을 지난다.", "badges": ["근일점 접근 중"] },
       "en": { "classLabel": "Dwarf planet candidate · Sednoid", "summary": "On an extreme orbit detached from Neptune's influence; reaches perihelion around 2076.", "badges": ["Approaching perihelion"] }

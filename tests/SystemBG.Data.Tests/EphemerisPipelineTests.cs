@@ -299,6 +299,7 @@ public sealed class EphemerisPipelineTests : IDisposable
     [Theory]
     [InlineData("inner", 6)]
     [InlineData("planets8", 10)]
+    [InlineData("kuiper", 18)]
     [InlineData("deep", 18)]
     public void Preset_lists_its_bodies_without_moons(string preset, int count)
     {
