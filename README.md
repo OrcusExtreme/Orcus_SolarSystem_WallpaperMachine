@@ -12,6 +12,7 @@
 | `src/SystemBG.Ephemeris` | 시각계, 시뮬레이션 시계, 시계 변경 감지, 케플러 전파, Horizons 클라이언트, 갱신 예약, Hermite 보간, 소스 선택 |
 | `src/SystemBG.Data` | SQLite 마이그레이션, 저장소, 설정, 캐시 보존 정책, 카탈로그 검증·가져오기 |
 | `src/SystemBG.Host` | 실행 파일(현재는 진단 명령만) |
+| `tools/PoC/DesktopProbe` | 바탕화면 결합과 전역 입력을 직접 시험하는 도구([결과와 명령](docs/PHASE0_RESULTS.md)) |
 | `tools/CatalogBuilder` | 출처 자료에서 카탈로그와 테스트 픽스처 생성 |
 | `catalog`, `contracts` | 생성된 카탈로그, 플러그인 예제, JSON 스키마 |
 
@@ -35,6 +36,7 @@ $host_ = 'src\SystemBG.Host\bin\Release\net10.0-windows\SystemBG.exe'
 & $host_ --diag ephem --portable --source kepler       # 오프라인 계산만
 & $host_ --diag ephem --portable --refresh orcus       # Horizons 요청 1건으로 캐시 갱신
 & $host_ --diag status --portable                      # 설정, 네트워크, 갱신 대기열(요청을 보내지 않음)
+& $host_ --diag poc-inspect --portable                 # 바탕화면 창 계층, 모니터, 아이콘 배치, WebView2(읽기 전용)
 ```
 
 `--portable`은 데이터와 로그를 실행 파일 옆 `data` 폴더에 저장한다. 없으면 `%LOCALAPPDATA%\SystemBG`를 쓴다.
