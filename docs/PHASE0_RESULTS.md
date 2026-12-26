@@ -31,7 +31,7 @@
 | V-12 | 위성·탐사선의 Horizons 제공 여부 | PENDING_MANUAL | 달(301)만 확인했다 |
 | V-13 | 전체 화면 신호 | PENDING_MANUAL | `SHQueryUserNotificationState`는 정상 응답(5, 알림 허용) |
 | V-14 | Explorer 재시작 뒤 복구 | PENDING_MANUAL | 금지 항목이라 실행하지 않았다 |
-| V-15 | 가상 호스트 로드 시간, CSP | PENDING_MANUAL | 3단계 프리뷰에서 일부 확인: 새 프로필의 첫 로드에서 DOM 준비까지 219ms(기준 300ms 이하), 파일 17개, CSP 위반 0건. 프리뷰는 Three.js와 Preact를 쓰지 않으므로 두 라이브러리와 디스크 캐시 인자는 확인하지 않았다 |
+| V-15 | 가상 호스트 로드 시간, CSP | PENDING_MANUAL | 3단계 프리뷰에서 일부 확인: 새 프로필로 4번 띄웠을 때 DOM 준비까지 219ms, 490ms, 265ms, 245ms(기준 300ms 이하, 1번 초과. 490ms는 전체 테스트 직후에 쟀다), 파일 17개, CSP 위반 0건. 프리뷰는 Three.js와 Preact를 쓰지 않으므로 두 라이브러리와 디스크 캐시 인자는 확인하지 않았다 |
 | V-16 | GTX 1050의 렌더링 예산 | PENDING_MANUAL | 이 PC의 GPU가 기준 모델인 GTX 1050이다 |
 | V-17 | 종료 뒤 잔상 | PENDING_MANUAL | — |
 | V-18 | 절전 모드 상태 읽기 | PENDING_MANUAL | 대안인 `GetSystemPowerStatus`는 정상 응답(꺼짐). 알림 GUID는 시험하지 않았다 |
