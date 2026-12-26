@@ -3,7 +3,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 1.0.0 |
+| 문서 버전 | 1.0.1 |
 | 기준일 | 2026-12-26 (KST) |
 | 상태 | 구현 착수 승인본 — Phase 0부터 순서대로 실행 |
 | 코드네임 / 제품 가칭 | ORCUS / **System BG** |
@@ -1199,7 +1199,7 @@ function PlacePanel(anchorRect /*천체 화면 사각형*/, monitor, mode) -> Re
    ssd.jpl.nasa.gov/api/horizons.api
 ```
 
-**기본 천체 세트(v1.0 코어 카탈로그)**: 태양 + 8행성 + IAU 왜소행성 5 + 후보 4 = 주 천체 18개, 위성 16개(§5.8).
+**기본 천체 세트(v1.0 코어 카탈로그)**: 태양 + 8행성 + IAU 왜소행성 5 + 후보 4 = 주 천체 18개, 위성 15개(§5.8).
 
 ## 5.2 1차 정밀 소스 — NASA/JPL Horizons API
 
@@ -1242,11 +1242,11 @@ https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2790482%3B%27&OBJ
 | body_id | 국문 | `COMMAND` (기본) | 대체 `COMMAND` | `CENTER` | 격자 간격 |
 |---|---|---|---|---|---|
 | `sun` | 태양 | `10` | — | `500@0` | 30 d |
-| `mercury` | 수성 | `199` | `1` | `500@10` | 2 d |
-| `venus` | 금성 | `299` | `2` | `500@10` | 4 d |
-| `earth` | 지구 | `399` | `3`(지구-달 질량중심) | `500@10` | 5 d |
+| `mercury` | 수성 | `199` | `1` | `500@10` | 0.5 d |
+| `venus` | 금성 | `299` | `2` | `500@10` | 2 d |
+| `earth` | 지구 | `399` | `3`(지구-달 질량중심) | `500@10` | 3 d |
 | `moon` | 달 | `301` | — | `500@399` | 3 h |
-| `mars` | 화성 | `499` | `4` | `500@10` | 10 d |
+| `mars` | 화성 | `499` | `4` | `500@10` | 5 d |
 | `jupiter` | 목성 | `5` | `599` | `500@10` | 30 d |
 | `saturn` | 토성 | `6` | `699` | `500@10` | 60 d |
 | `uranus` | 천왕성 | `7` | `799` | `500@10` | 120 d |
@@ -1259,7 +1259,7 @@ https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2790482%3B%27&OBJ
 | `orcus` | 오르쿠스 | `90482;` | `DES=2004 DW;` | `500@10` | 120 d |
 | `quaoar` | 콰오아 | `50000;` | `DES=2002 LM60;` | `500@10` | 120 d |
 | `gonggong` | 공공 | `225088;` | `DES=2007 OR10;` | `500@10` | 120 d |
-| `sedna` | 세드나 | `90377;` | `DES=2003 VB12;` | `500@10` | 365 d |
+| `sedna` | 세드나 | `90377;` | `DES=2003 VB12;` | `500@10` | 120 d |
 | (플러그인 예) | 보이저 1/2, 뉴호라이즌스 | `-31` / `-32` / `-98` | — | `500@10` | 1 d |
 
 설계 결정:
@@ -1337,7 +1337,7 @@ function ParseVectors(json, expected: {center, units, plane, step, jdStart, jdEn
 
 ### 5.3.1 8행성: JPL 근사 요소(J2000.0 + 세기당 변화율)
 
-출처: JPL SSD "Approximate Positions of the Planets"(Standish), J2000 평균 황도·춘분점, 유효 1800~2050 AD. 아래 값은 **공표값을 옮긴 것이며 `tools/CatalogBuilder`가 원문 표와 대조 검증하고 T-EPH-003 골든 테스트로 고정**한다. `L` = 평균 황경, `ϖ` = 근일점 황경, `Ω` = 승교점 황경. 둘째 줄은 율리우스 세기당 변화율.
+출처: JPL SSD "Approximate Positions of the Planets"(Standish), J2000 평균 황도·춘분점. 아래는 **표 1**이며 유효 구간은 1800~2050년이다. 값은 **공표값을 옮긴 것이며 `tools/CatalogBuilder`가 원문 표와 대조 검증하고 T-EPH-003 골든 테스트로 고정**한다. `L` = 평균 황경, `ϖ` = 근일점 황경, `Ω` = 승교점 황경. 둘째 줄은 율리우스 세기당 변화율.
 
 | 천체 | a [AU] | e | I [°] | L [°] | ϖ [°] | Ω [°] |
 |---|---|---|---|---|---|---|
@@ -1360,7 +1360,20 @@ function ParseVectors(json, expected: {center, units, plane, step, jdStart, jdEn
 
 - 계산: `T = (JD_TT − 2451545.0) / 36525`, 각 요소 `= 값 + 변화율 × T`, `ω = ϖ − Ω`, `M = L − ϖ`(±180°로 정규화).
 - 지구 = 지구-달 질량중심 − `r_달(지구 중심) / 82.30057`. 달 벡터가 없으면 저정밀 달 이론(§5.8)으로 계산.
-- 1800~2050 범위 밖(타임 머신 2051~2100)에서는 같은 식을 외삽하되 정확도 등급을 `approx-extrapolated`로 낮춰 표시한다. 다만 시드 DB가 1900~2100을 덮으므로 이 경로는 시드가 손상·누락된 경우에만 쓰인다.
+- **요소의 중심**: 토성·천왕성·해왕성의 요소는 **태양계 질량중심(SSB) 기준**으로 읽고 `r_helio = r_요소 − r_sun,ssb`(§5.3.2의 근사식, 같은 표로 계산)로 태양 중심으로 옮긴다. 수성~화성과 **목성은 태양 중심**으로 읽는다. JPL 원문은 중심을 밝히지 않으므로 Horizons와 대조해 정했다(1810~2050년 35개 시각, 최대 오차):
+
+| 천체 | 태양 중심으로 읽을 때 | SSB 기준으로 읽을 때 | 채택 |
+|---|---|---|---|
+| 목성 | 455″ / 569×10³ km | 329″ / **1,599×10³ km**(한계 1,200×10³ km 초과) | 태양 |
+| 토성 | 713″ / 2,802×10³ km | 767″ / 1,557×10³ km | SSB |
+| 천왕성 | 102″ / 1,342×10³ km | 46″(2050년만 114″) / 769×10³ km | SSB |
+| 해왕성 | 59″ / 1,257×10³ km | 11″ / 291×10³ km | SSB |
+
+- **구간별 요소표**: 표 1은 유효 구간인 1800~2050년에서만 쓰고 검증도 그 안에서만 한다. JPL은 구간 밖 사용을 "유효하지 않다"고 명시한다.
+  - 2051~2100년(타임 머신)의 기본 소스는 **Horizons 격자**(캐시·시드)다. 시드가 1900~2100년을 덮는다.
+  - 격자가 없을 때(시드 손상·누락)만 **표 2a**(기원전 3000년~서기 3000년)와 **표 2b 보정항**으로 계산한다: `M = L − ϖ + bT² + c·cos(fT) + s·sin(fT)`(목성~해왕성만, 각도는 도). 평균 운동에도 같은 항의 도함수를 더한다. 값은 `tools/CatalogBuilder/sources/standish_table2a.txt`, `standish_table2b.txt`에서 기계적으로 옮기고 `verify-standish`가 대조한다.
+  - 정확도 등급은 `approx-longterm`으로 낮춰 표시한다. 요청 구간이 2051-01-01을 걸치면 구간 전체를 표 2로 계산해 중간에 끊김이 없게 한다.
+  - 참고: 2060~2100년 6개 시각에서는 표 1을 외삽한 값이 6개 행성(지구·화성·목성~해왕성)에서 표 2보다 황경이 더 가까웠다. 그래도 JPL이 오차를 공표한 표 2를 쓴다. 이 구간에서 정밀도가 필요하면 시드로 해결한다.
 
 ### 5.3.2 왜소행성·TNO·소천체: 접촉 요소 "에포크 사다리"
 
@@ -1415,9 +1428,11 @@ function PropagateHyperbolic(el, jdTdb)                      // e > 1: 탐사선
 
 | 소스 | 대상 | 각도 오차 | 거리 오차 | 근거 |
 |---|---|---|---|---|
-| JPL 근사 요소(1800~2050) | 수성·금성·지구·화성 | ≤ 15″ / 20″ / 20″ / 40″ | ≤ 1 / 4 / 6 / 25 ×10³ km | JPL 공표 |
+| JPL 근사 요소 표 1(1800~2050) | 수성·금성·지구·화성 | ≤ 15″ / 20″ / 20″ / 40″ | ≤ 1 / 4 / 6 / 25 ×10³ km | JPL 공표 |
 | 〃 | 목성·토성 | ≤ 400″ / 600″ (0.11° / 0.17°) | ≤ 600 / 1,500 ×10³ km | JPL 공표(목성-토성 대부등 미반영) |
 | 〃 | 천왕성·해왕성 | ≤ 50″ / 10″ | ≤ 1,000 / 200 ×10³ km | JPL 공표 |
+| JPL 근사 요소 표 2a+2b(2051~2100에 사용) | 수성·금성·지구·화성 | ≤ 20″ / 40″ / 40″ / 100″ | ≤ 1 / 8 / 15 / 30 ×10³ km | JPL 공표(기원전 3000~서기 3000) |
+| 〃 | 목성·토성·천왕성·해왕성 | ≤ 600″ / 1,000″ / 2,000″ / 400″ | ≤ 1,000 / 4,000 / 8,000 / 4,000 ×10³ km | JPL 공표(〃) |
 | 에포크 사다리(1년) | Ceres | ≤ 0.05° (목표) | ≤ 0.002 AU (목표) | 설계 목표, T-EPH-004로 실측 |
 | 에포크 사다리(SSB, 10년) | TNO·왜소행성 | ≤ 0.02° (목표) | ≤ 0.01 AU (목표) | 설계 목표, T-EPH-004로 실측 |
 | 단일 에포크 요소 | 사용자 플러그인 | 에포크 ±5년 내 수 분각~0.1°, 그 밖은 보장 없음 | — | UI에 "근사" 배지 |
@@ -1488,32 +1503,48 @@ v(s) = [ (6s² − 6s)·p₀ + (3s² − 4s + 1)·h·v₀ + (−6s² + 6s)·p₁
 - 스플라인 전역 풀이가 필요 없어 세그먼트를 임의로 잘라 보내도 결과가 같다.
 - 구현은 C#(`HermiteInterpolator`, 진단·도구용)과 TS(`hermite.ts`, 렌더용) 두 곳이며 공유 픽스처 `tests/fixtures/shared/hermite_cases.json`으로 동치성 검증(INV-7).
 
-### 5.5.2 격자 간격과 보간 오차 (추정 — T-EPH-006으로 실측)
+### 5.5.2 격자 간격과 보간 오차 (T-EPH-006 실측)
 
-| 천체 | 간격 h | 추정 보간 오차 | 비고 |
-|---|---|---|---|
-| 달(지구 중심) | 3 h | < 1 km | |
-| 수성 | 2 d | ≤ 2.5×10⁻⁶ AU | 근일점 부근 최악값 |
-| 금성 | 4 d | ≤ 3×10⁻⁷ AU | |
-| 지구 | 5 d | ≤ 3×10⁻⁷ AU | 달에 의한 월주기 흔들림 포함 |
-| 화성 | 10 d | ≤ 6×10⁻⁷ AU | |
-| Ceres | 20 d | ≤ 3×10⁻⁷ AU | |
-| 목성·토성 | 30 d·60 d | ≤ 5×10⁻⁸ AU (궤도 운동분) | |
-| 천왕성·해왕성·TNO | 120 d | ≤ 3×10⁻⁶ AU | 지배 항은 **태양의 반사 운동**(지구·금성 주기 성분이 성긴 격자에서 미해상) |
-| Sedna | 365 d | ≤ 3×10⁻⁶ AU | 〃 |
+| 천체 | 간격 h | 최대 위치 오차 | 최대 속도 오차 [AU/day] | 비고 |
+|---|---|---|---|---|
+| 달(지구 중심) | 3 h | < 0.01 km | 2×10⁻¹⁰ | |
+| 수성 | **0.5 d** (이전 2 d) | 6×10⁻¹⁰ AU | 3×10⁻⁹ | |
+| 금성 | **2 d** (이전 4 d) | 1.9×10⁻⁸ AU | 3×10⁻⁸ | |
+| 지구 | **3 d** (이전 5 d) | 3.4×10⁻⁸ AU | 3.3×10⁻⁸ | 달에 의한 월주기 흔들림 포함 |
+| 화성 | **5 d** (이전 10 d) | 1.7×10⁻⁸ AU | 1×10⁻⁸ | |
+| Ceres | 20 d | 4.1×10⁻⁷ AU | 5.9×10⁻⁸ | |
+| 목성·토성 | 30 d·60 d | 4.6×10⁻⁸ / 1.1×10⁻⁷ AU | 5×10⁻⁹ / 6×10⁻⁹ | |
+| 천왕성·해왕성·TNO | 120 d | 7.2×10⁻⁷ AU | 2.1×10⁻⁸ | 지배 항은 **태양의 반사 운동**(지구·금성 주기 성분이 성긴 격자에서 미해상) |
+| Sedna | **120 d** (이전 365 d) | 7.2×10⁻⁷ AU | 2.1×10⁻⁸ | 〃 |
+| 태양(SSB) | 30 d | 7.6×10⁻⁹ AU | 1×10⁻⁹ | |
 
-전 천체 합격선: Horizons 직접 조회 대비 **≤ 5×10⁻⁶ AU(약 750km)**. 30 AU에서 각도로 0.00001° 수준.
+전 천체 합격선: Horizons 직접 조회 대비 위치 **≤ 5×10⁻⁶ AU(약 750km)**, 속도 ≤ 1×10⁻⁷ AU/day(§11.1.3 A). 굵은 간격 5개는 처음 정한 간격이 합격선을 넘어 줄인 값이다.
+
+- 측정 범위: 천체당 격자 사이 24개 시각(`golden_*` 픽스처)이며 근일점 부근 같은 최악 시각을 모두 훑은 것은 아니다. 천체당 1,000점 검증은 릴리스 전에 따로 한다(T-EPH-006R).
+
+**시드 용량 메모(1900-01-01~2100-12-31, 행당 6 × float64 = 48B)** — 실제 시드는 아직 만들지 않았다. 행 수는 격자 간격으로 계산했고 DB 크기는 같은 크기의 임의 데이터를 `seed.db` 스키마에 넣어 쟀다.
+
+| 대상 | 행 수 | 크기 |
+|---|---|---|
+| 수성 | 146,829 | 7.0MB |
+| 금성 / 지구 / 화성 | 36,709 / 24,473 / 14,684 | 3.6MB |
+| 태양 / 목성 / 토성 / 천왕성 / 해왕성 | 2,449 / 2,449 / 1,225 / 614 / 614 | 0.4MB |
+| Ceres / TNO·왜소행성·Sedna 8개 | 3,673 / 614 × 8 | 0.4MB |
+| 달(2025~2029, 3 h) | 14,609 | 0.7MB |
+| **합계** | **253,240** | **원시 12.2MB, `seed.db` 약 13.2MB** |
+
+이전 간격으로는 달을 빼고 92,588행(4.4MB)이었다. 달을 뺀 새 간격은 238,631행(11.5MB)이다. 요청당 2,000행이면 벡터 139건이 필요하고, 여기에 에포크 사다리 조회가 더해진다.
 
 ### 5.5.3 창·TTL (궤도 주기별 차등)
 
 | 분류 | 천체 | 캐시 창(현재 기준) | TTL | 요청당 행 수 |
 |---|---|---|---|---|
 | `moon` | 달 | −15 d … +75 d | 14일 | 720 |
-| `planet_inner` | 수성·금성·지구·화성 | −60 d … +730 d | 30일 | 395 / 198 / 158 / 79 |
+| `planet_inner` | 수성·금성·지구·화성 | −60 d … +730 d | 30일 | 1,580 / 395 / 264 / 158 |
 | `small_body` | Ceres | −1 y … +5 y | 90일 | 110 |
 | `planet_outer` | 목성·토성·천왕성·해왕성 | −2 y … +10 y | 180일 | 146 / 73 / 37 / 37 |
 | `tno` | 명왕성·하우메아·마케마케·에리스·오르쿠스·콰오아·공공 | −2 y … +10 y | 180일 + 해(solution) 변경 감지 | 37 |
-| `tno` | 세드나 | −5 y … +20 y | 365일 | 25 |
+| `tno` | 세드나 | −5 y … +20 y | 365일 | 77 |
 | `fixed` | 태양(SSB) | −2 y … +10 y | 180일 | 146 |
 | `spacecraft` | 사용자 플러그인 | −30 d … +365 d | 7일 | 395 |
 
@@ -1638,12 +1669,15 @@ RefreshScheduler:
 | 타이탄 Titan | 토성 | 606 | `kepler` | 선택 시 |
 | 트리톤 Triton(역행) | 해왕성 | 801 | `kepler` | 선택 시 |
 | 카론 Charon | 명왕성 | 901 | `kepler` | 선택 시 |
-| 반트 Vanth | 오르쿠스 | — | `kepler`(문헌 요소) | 선택 시 |
-| 디스노미아 Dysnomia | 에리스 | — | `kepler` | 선택 시 |
-| 히이아카·나마카 | 하우메아 | — | `kepler` | 선택 시 |
+| 반트 Vanth | 오르쿠스 | — | `schematic`(위치 없음) | 선택 시 |
+| 디스노미아 Dysnomia | 에리스 | — | `schematic`(위치 없음) | 선택 시 |
+| 히이아카·나마카 | 하우메아 | — | `schematic`(위치 없음) | 선택 시 |
 | MK2 (S/2015 (136472) 1) | 마케마케 | — | `schematic`(궤도 미확정 → 위상 표시 없이 존재만) | 선택 시 |
-| 웨이워트 Weywot | 콰오아 | — | `kepler` | 선택 시 |
-| 샹류 Xiangliu | 공공 | — | `kepler` | 선택 시 |
+| 웨이워트 Weywot | 콰오아 | — | `schematic`(위치 없음) | 선택 시 |
+| 샹류 Xiangliu | 공공 | — | `schematic`(위치 없음) | 선택 시 |
+
+- **합계 15개**: 달 1, 갈릴레이 위성 4, 타이탄, 트리톤, 카론, TNO 위성 7(반트, 디스노미아, 히이아카, 나마카, MK2, 웨이워트, 샹류).
+- **TNO 위성 7개는 위치를 계산하지 않는다.** JPL의 위성 평균 요소표와 소천체 위성 API에서 방향까지 갖춘 궤도를 찾지 못했다. `moons.a_km`과 `period_d`는 NULL이고 `GetSegment`는 null을 돌려준다. UI는 위상 없이 존재만 표시한다. 문헌 요소를 출처와 함께 확보하면 카탈로그 값만 채워 `kepler`로 올린다.
 
 - **표시 규칙**: 위성 궤도 반경은 실제 비율로는 화면에서 모행성 스프라이트 안에 묻힌다. 메인 화면에서는 **도식 반경**(`모행성 렌더 반경 × (2.2 + 0.9 × 순번)`)에 실제 위상각으로 배치한다. 실제 비율의 위성계는 패널의 "위성계 미니 다이어그램"에서 보여 준다.
 - **`kepler` 모드**: 모행성 중심 평균 요소(`a_km, e, period_d, inc, node, argp, m0, epoch`). 기준면이 모행성 적도/라플라스면이면 카탈로그의 극 방향(`pole_ra_deg`, `pole_dec_deg`)으로 황도 J2000에 회전. 위상 오차는 수 도 수준까지 누적될 수 있어 패널에 "도식적 위치" 주석을 단다.
@@ -1665,9 +1699,9 @@ function GetSegment(body, center, jdFrom, jdTo) -> SampleSegment
 ```
 
 - 하나의 세그먼트는 **단일 소스**로만 구성한다(구간 중간에서 소스가 섞이면 미세한 불연속 발생). 소스가 바뀌면 UI는 1초 동안 이전 위치에서 새 위치로 블렌드.
-- 정확도 등급: `horizons`·`seed` → **정밀**, `kepler` → **근사**. HUD의 데이터 배지와 패널 출처 표기에 반영.
+- 정확도 등급: `horizons`·`seed` → **정밀**, `kepler` → **근사**(행성을 표 2로 계산한 2051~2100년은 `approx-longterm`). HUD의 데이터 배지와 패널 출처 표기에 반영.
 - **실시간 모드 창**: 각 WebView가 구독한 천체에 대해 `now − 40d … now + 400d`를 한 번 보내고 하루 1회 굴린다.
-- **타임 머신**: ① 요청 시각 ±2년 창을 즉시 전송 ② 백그라운드로 시드 전 구간(1900~2100, Float64 약 4.4MB)을 512KB 청크로 순차 전송(취소 가능). 완료 후에는 스크럽에 IPC가 필요 없다.
+- **타임 머신**: ① 요청 시각 ±2년 창을 즉시 전송 ② 백그라운드로 시드 전 구간(1900~2100, 달 제외, Float64 약 11.5MB)을 512KB 청크로 순차 전송(취소 가능). 완료 후에는 스크럽에 IPC가 필요 없다.
 - 구독 관리: 레이어는 표시 중인 전 천체, 패널은 `{선택 천체, 그 위성, 지구, 태양}`만 구독.
 
 ---
@@ -1818,9 +1852,10 @@ r_render(body) = clamp( 3.0 × (R_km / 1000)^0.33 , 3.0 , 14.0 ) × sizeScale ×
 | 지구 | 6,371 | 5.5 | 천왕성 | 25,362 | 8.7 |
 | 화성 | 3,390 | 4.5 | 해왕성 | 24,622 | 8.6 |
 | 명왕성 | 1,188 | 3.2 | 에리스 | 1,163 | 3.2 |
-| Ceres·하우메아·마케마케·오르쿠스·콰오아·공공·세드나 | 455~780 | 3.0(하한) | 위성 | — | 2.0 |
+| Ceres·하우메아·마케마케 | 470~780 | 3.0(하한) | 위성 | — | 2.0 |
 
 - 왜소행성·후보는 3px 본체가 별과 혼동되지 않도록 **분류 마커**를 덧붙인다: 본체 + 반경 +3px의 1px 링(왜소행성: 실선, 후보: 점선). 색각에 의존하지 않는 구분(§7.5).
+- 반지름이 NULL인 천체(현재 오르쿠스·콰오아·공공·세드나)는 하한 3.0px로 그린다.
 - `sizeScale` 설정 0.75~1.5.
 
 ### 6.5.2 히트 영역
@@ -2231,7 +2266,7 @@ visibleFraction ← area(region) / area(m.rcWork)
 | `TrySuspendAsync` | 숨겨진 패널(5분 유휴), `DisplayOff`·`SessionLocked`(30초), `Fullscreen`(10초). 메시지를 보내기 전 반드시 `Resume()` |
 | GPU 해제 | `host.lifecycle { phase: "releaseGpu" }` → UI가 RT·텍스처·지오메트리 dispose + `WEBGL_lose_context.loseContext()` → 게임에 VRAM 반환(GTX 1050 2GB 환경에서 중요) |
 | 딥슬립 | 전체화면 5분 지속 → 모든 컨트롤러 폐기(브라우저 프로세스 종료). 레이어 창은 마지막 프레임 스냅샷 비트맵(1080p 약 8MB)을 GDI로 표시. 복귀 시 재생성(Est. 1~2초) |
-| JS 힙 | 레이어 ≤ 48MB. 프레임 루프 내 할당 금지(사전 할당 `Float32Array`/`Float64Array`, 객체 풀). 타임 머신 전 구간 데이터(약 4.4MB)는 실시간 복귀 10분 후 해제 |
+| JS 힙 | 레이어 ≤ 48MB. 프레임 루프 내 할당 금지(사전 할당 `Float32Array`/`Float64Array`, 객체 풀). 타임 머신 전 구간 데이터(약 11.5MB)는 실시간 복귀 10분 후 해제 |
 | 웹 저장소 | **사용하지 않음**(localStorage·IndexedDB·쿠키·서비스 워커 없음, INV-3). 따라서 사용자 데이터 폴더에는 HTTP/코드/GPU 셰이더 캐시만 생긴다 |
 | 디스크 캐시 | 브라우저 인자 `--disk-cache-size=10485760` `[V-15]`. 앱 버전이 바뀌면 `Profile.ClearBrowsingDataAsync(DiskCache)`. 기동 시 사용자 데이터 폴더가 60MB를 넘으면 캐시 정리 |
 | 텍스처 | 행성 아틀라스 1장(High/Medium 2048², Low 1024², 밉맵 포함 약 22MB/5.5MB), 고리·스프라이트 시트 512². 텍스처 총량 ≤ 32MB. 소스는 WebP → `createImageBitmap`. 사용자 텍스처는 ≤ 2048², 합계 ≤ 16MB |
@@ -2677,9 +2712,9 @@ CREATE UNIQUE INDEX ux_bodies_mpc  ON bodies(mpc_number) WHERE mpc_number IS NOT
 CREATE TABLE moons (                                           -- kind='moon' 천체의 모행성 중심 궤도 확장(1:1)
   body_id        TEXT PRIMARY KEY REFERENCES bodies(body_id) ON DELETE CASCADE,
   parent_id      TEXT NOT NULL REFERENCES bodies(body_id) ON DELETE CASCADE,
-  a_km           REAL NOT NULL CHECK (a_km > 0),
+  a_km           REAL CHECK (a_km > 0),                        -- schematic이면 NULL 허용
   e              REAL NOT NULL DEFAULT 0 CHECK (e >= 0 AND e < 1),
-  period_d       REAL NOT NULL,                                -- 음수 = 역행(트리톤)
+  period_d       REAL CHECK (period_d <> 0),                   -- 음수 = 역행(트리톤), schematic이면 NULL 허용
   inc_deg        REAL NOT NULL DEFAULT 0,
   node_deg       REAL NOT NULL DEFAULT 0,
   argp_deg       REAL NOT NULL DEFAULT 0,
@@ -2687,11 +2722,14 @@ CREATE TABLE moons (                                           -- kind='moon' �
   epoch_jd_tdb   REAL NOT NULL DEFAULT 2451545.0,
   ref_plane      TEXT NOT NULL DEFAULT 'parent_equator'
                    CHECK (ref_plane IN ('ecliptic','parent_equator','laplace')),
+  ref_pole_ra_deg  REAL,                                       -- 라플라스면 등 기준면의 극
+  ref_pole_dec_deg REAL,
   ephem_mode     TEXT NOT NULL DEFAULT 'kepler'
                    CHECK (ephem_mode IN ('horizons','kepler','schematic')),
   show_on_main          INTEGER NOT NULL DEFAULT 0,
   show_when_selected    INTEGER NOT NULL DEFAULT 1,
-  sort_order     INTEGER NOT NULL DEFAULT 0
+  sort_order     INTEGER NOT NULL DEFAULT 0,
+  CHECK (ephem_mode = 'schematic' OR (a_km IS NOT NULL AND period_d IS NOT NULL))
 ) WITHOUT ROWID;
 
 CREATE INDEX ix_moons_parent ON moons(parent_id, sort_order);
@@ -2849,11 +2887,13 @@ CREATE TABLE seed_segments (               -- 격자 샘플을 BLOB으로 묶어
 | `cache.db` 손상 | `cache.db.corrupt-<시각>`으로 이름 변경 후 재생성 — 사용자 영향 없음(시드로 동작) |
 | `app.db` 손상 | 백업(`app.db.bak-*`) 복원 시도 → 실패 시 재생성 + JSON 재임포트. 설정은 기본값으로 돌아가며 트레이로 알림 |
 | `seed.db` 누락·손상 | `seed_meta`·세그먼트 SHA-256 검증 실패 → 케플러 폴백으로 동작, "설치본 복구 필요" 알림 |
-| 예상 크기 | `app.db` < 1MB, `cache.db` 통상 2~5MB, `seed.db` 약 5~8MB |
+| 예상 크기 | `app.db` < 1MB, `cache.db` 통상 2~5MB, `seed.db` 약 13MB(§5.5.2 메모) |
 
 ## 9.3 정적 JSON 카탈로그 예시
 
 수치에 관한 원칙: 아래 예시의 물리·궤도 값은 **구조 설명용 반올림값**이다. 실제 `core.catalog.json`은 `tools/CatalogBuilder`가 JPL SBDB·Horizons·문헌 표(`tools/CatalogBuilder/sources/*.csv`, 값마다 출처 열 포함)에서 생성하며, 출처가 없는 값은 `null`(UI 표시 "미상")로 둔다. 손으로 수치를 채우지 않는다.
+
+**현재 공란인 값**: 후보 4개(오르쿠스·콰오아·공공·세드나)의 반지름과 질량은 JPL 물리 제원표에 없어 비워 두었다. 스키마(`bodies.radius_km`, `mass_kg`)와 검증기는 NULL을 허용하고, 화면 크기는 하한 3.0px을 쓴다(§6.5.1). 문헌 출처를 확인하면 출처 열과 함께 채운다.
 
 ### 9.3.1 파일 구조와 지구
 
@@ -3045,11 +3085,11 @@ CREATE TABLE seed_segments (               -- 격자 샘플을 BLOB으로 묶어
       }
     },
     "physical": {
-      "radiusKm": 455,
-      "massKg": 5.47e20,
+      "radiusKm": null,
+      "massKg": null,
       "gmKm3S2": null,
-      "surfaceGravityMs2": 0.18,
-      "densityGcc": 1.4,
+      "surfaceGravityMs2": null,
+      "densityGcc": null,
       "rotationPeriodH": null,
       "rotationNote": { "ko": "불확실(여러 후보 주기가 보고됨)", "en": "Uncertain (several candidate periods reported)" },
       "orbitalPeriodD": 89557,
@@ -3110,14 +3150,8 @@ CREATE TABLE seed_segments (               -- 격자 샘플을 BLOB으로 묶어
     "designation": "(90482) Orcus I Vanth",
     "ids": { "naif": null, "mpc": null },
     "ephemeris": { "class": "moon", "sampleStepDays": 0.2, "ttlDays": 30 },
-    "moonOrbit": {
-      "mode": "kepler",
-      "aKm": 9000,
-      "e": 0.007,
-      "periodD": 9.539,
-      "refPlane": "ecliptic"
-    },
-    "physical": { "radiusKm": 221, "massKg": 8.7e19, "albedo": null },
+    "moonOrbit": { "mode": "schematic" },
+    "physical": { "radiusKm": null, "massKg": null, "albedo": null },
     "display": { "color": "#9A8F8A", "surfaceIsArtistic": true, "priority": 90, "showOnMain": false, "showWhenSelected": true },
     "discovery": { "year": 2005, "by": "M. E. Brown, T.-A. Suer" },
     "i18n": {
@@ -3400,7 +3434,7 @@ public sealed record SampleSegment(
     double JdStart, double StepDays, int Count,
     ReadOnlyMemory<double> Data,             // Count × 6
     EphemerisSource Source,                  // Horizons | Seed | Kepler
-    AccuracyClass Accuracy,                  // Precise | Approx | ApproxExtrapolated
+    AccuracyClass Accuracy,                  // Precise | Approx | ApproxLongTerm(표 2)
     string? SolutionId);
 
 public readonly record struct OrbitalElements(
@@ -3506,7 +3540,7 @@ public interface IOrbitalPropagator
     /// 격자 샘플 생성(폴백 세그먼트 제작).
     void FillGrid(string bodyId, double jdStart, double stepDays, Span<StateVector> destination);
 
-    AccuracyClass EstimateAccuracy(string bodyId, double jdTdb);
+    AccuracyClass EstimateAccuracy(string bodyId, double jdFrom, double jdTo);
 }
 ```
 
@@ -3701,7 +3735,7 @@ dotnet run --project tools/PoC/PolicyProbe  -- --log docs/poc/V-13.log
 - [ ] Core: `Result`, `ISystemClock`, `AppPaths`(포터블 포함), 로깅 + `PiiScrubber`, `EventBus`, `Debouncer`
 - [ ] Data: 연결 팩토리(ATTACH·PRAGMA), `MigrationRunner`, `0001_init.sql` 2종, 리포지토리 6종, `SeedReader`
 - [ ] 카탈로그: JSON Schema, `CatalogLoader/Validator/Importer`, 플러그인 폴더 스캔, 거부 사유 보고
-- [ ] `core.catalog.json`: 주 천체 18 + 위성 16(값은 CatalogBuilder 소스 CSV에서 생성, 출처 열 필수)
+- [ ] `core.catalog.json`: 주 천체 18 + 위성 15(값은 CatalogBuilder 소스 CSV에서 생성, 출처 열 필수)
 - [ ] 시간계: `TimeScales`, `LeapSecondTable`, `DeltaT`, `ClockDiscontinuityMonitor`, `SimClock`
 - [ ] 케플러: `KeplerSolver`(타원·쌍곡선·보편 변수), `KeplerPropagator`, `StandishPlanets`, `ElementLadder`, `SunBarycenter`, `LowPrecisionMoon`, `MoonPropagator`
 - [ ] Horizons: `RequestBuilder`(화이트리스트), `Client`(Polly 파이프라인), `VectorParser`, `ElementsParser`, `ErrorClassifier`
@@ -3739,7 +3773,7 @@ dotnet run --project src/SystemBG.Host -- --diag ephem --utc 2026-12-26T00:00:00
 
 | 리스크 | 대책 |
 |---|---|
-| 시드 생성 중 Horizons 한도 초과(약 60~80건) | 간격 2초, 재개 가능, 원문 디스크 캐시. 하루에 나눠 실행 가능 |
+| 시드 생성 중 Horizons 한도 초과(벡터 139건 + 사다리 조회, §5.5.2 메모) | 간격 2초, 재개 가능, 원문 디스크 캐시. 하루에 나눠 실행 가능 |
 | 에포크 사다리 정확도가 목표 미달 | 사다리 간격을 줄인다(데이터만 변경). 코드 변경 없음 |
 | Standish 표 전사 오류 | `verify-standish`가 원문과 대조 + 골든 테스트. 불일치 시 빌드 실패 |
 | 저정밀 달 이론 오차 과다 | 달 시드 구간을 2020~2035로 확대(약 +1MB) |
@@ -4072,10 +4106,12 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 |---|---|---|---|
 | T-EPH-001 | U | 시간계 변환: UTC→JD→TT→TDB, 윤초 경계(2016-12-31/2017-01-01), 1972년 이전 ΔT, 왕복 변환 | 1 |
 | T-EPH-002 | U | 케플러 솔버 수렴·잔차(e 0~0.97, 쌍곡선, 준포물선), 반복 횟수 상한 | 1 |
-| T-EPH-003 | U | JPL 근사 요소(8행성) vs Horizons 골든 — §11.1 B | 1 |
+| T-EPH-003 | U | JPL 근사 요소 표 1(8행성, 1800~2050년) vs Horizons 골든 — §11.1 B | 1 |
+| T-EPH-003b | U | JPL 근사 요소 표 2a+2b(8행성, 2051~2100년) vs Horizons 골든 — §11.1 B | 1 |
 | T-EPH-004 | U | 에포크 사다리(Ceres·TNO·세드나) vs Horizons 골든 — §11.1 C | 1 |
 | T-EPH-005 | U | Horizons 파서: 실응답 정상 19종, 오류 4종, 변조 입력(단위·좌표계 불일치, 비유한 값, 격자 어긋남, 과대 응답) | 1 |
-| T-EPH-006 | U | Hermite 보간 오차: 격자 사이 임의 시각 1,000점/천체 vs 조밀 Horizons 표 — §11.1 A | 1 |
+| T-EPH-006 | U | Hermite 보간 오차: 격자 사이 24개 시각/천체 vs Horizons 직접값 — §11.1 A | 1 |
+| T-EPH-006R | 릴리스 | 같은 비교를 임의 시각 1,000점/천체로 확대. 대량 조회가 필요하므로 CI에 넣지 않고 릴리스 전에 한 번 실행 | 6 |
 | T-EPH-007 | U/I | 소스 선택·폴백: 캐시 유/무, 시드 유/무, 네트워크 차단, 브레이커 전이, 레이트 제한 준수, 일일 상한 | 1 |
 | T-EPH-008 | U(TS) | 텔레메트리(거리·광행시·속도·황경/황위·이각·별자리·진행률) 골든 — §11.1 E | 3 |
 | T-EPH-009 | U/I | 시계 불연속(±1일, ±10년), 시간대 변경, 절전 복귀 후 재동기화 | 1, 5 |
@@ -4153,12 +4189,13 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | | 1950-01-01 00:00 | 2433282.5 |
 | | 2050-01-01 00:00 | 2469807.5 |
 | | 2100-12-31 00:00 | 2488433.5 |
+| 근사 요소(8행성만) | 1810~2100년, 10율리우스년 간격 30개 | 2451545.0 + 3652.5·k (k = −19…10) |
 
 대상: 태양(SSB), 8행성, 달(지구 중심), Ceres, 명왕성, 하우메아, 마케마케, 에리스, 오르쿠스, 콰오아, 공공, 세드나.
 
 ### 11.1.3 허용 오차표
 
-**A. Horizons 소스(캐시·시드 + Hermite) vs Horizons 직접 조회** — 격자 사이 임의 시각
+**A. Horizons 소스(캐시·시드 + Hermite) vs Horizons 직접 조회** — 격자 사이 24개 시각(릴리스 전 1,000점은 T-EPH-006R)
 
 | 대상 | 위치 오차 | 속도 오차 | 화면 오차(1080p) |
 |---|---|---|---|
@@ -4166,7 +4203,9 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | 달(지구 중심) | ≤ 5 km | ≤ 0.05 m/s | — |
 | 시각 축 | `JD_TDB` 오차 ≤ 1×10⁻⁸ day (≈ 1 ms) | | |
 
-**B. 케플러 폴백(JPL 근사 요소) vs Horizons** — J2000 및 2026~2027 에포크. 허용치 = JPL 공표 오차의 2배
+**B. 케플러 폴백(JPL 근사 요소) vs Horizons** — 허용치 = JPL 공표 오차의 2배
+
+표 1: 1800~2050년의 골든 에포크와 10년 간격 표본(35개 시각)
 
 | 천체 | 태양 중심 황경 오차 | 거리 오차 | 화면 오차(8행성 표준, 1080p) |
 |---|---|---|---|
@@ -4179,7 +4218,20 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | 천왕성 | ≤ 100″ | ≤ 2×10⁶ km (1.3×10⁻² AU) | ≤ 0.2px |
 | 해왕성 | ≤ 20″ | ≤ 4×10⁵ km (2.7×10⁻³ AU) | < 0.1px |
 
-스트레스 에포크(1900, 1950, 2050)는 같은 허용치, 2100(유효 범위 밖 외삽)은 허용치 3배 + 등급 `approx-extrapolated` 확인.
+알려진 미달 1건: 천왕성은 유효 구간의 끝인 2050-01-01에서만 황경 오차가 약 114″로 허용치 100″를 넘는다(1810~2040년 최대 46″). 허용치는 늘리지 않고, 테스트는 이 시각을 따로 고정해 변화를 감시한다.
+
+표 2a+2b: 2060~2100년 10년 간격과 2100-12-31(6개 시각). 표 1은 이 구간에서 검증하지 않는다. 등급 `approx-longterm`도 확인한다.
+
+| 천체 | 허용 황경 오차 | 허용 거리 오차 | 실측 최대 |
+|---|---|---|---|
+| 수성 | ≤ 40″ | ≤ 2×10³ km | 13″ / 1.3×10³ km |
+| 금성 | ≤ 80″ | ≤ 1.6×10⁴ km | 17″ / 8.2×10³ km |
+| 지구 | ≤ 80″ | ≤ 3×10⁴ km | 22″ / 7.7×10³ km |
+| 화성 | ≤ 200″ | ≤ 6×10⁴ km | 137″ / 1.7×10⁴ km |
+| 목성 | ≤ 1,200″ | ≤ 2×10⁶ km | 418″ / 5.1×10⁵ km |
+| 토성 | ≤ 2,000″ | ≤ 8×10⁶ km | 1,129″ / 1.2×10⁶ km |
+| 천왕성 | ≤ 4,000″ | ≤ 1.6×10⁷ km | 578″ / 4.1×10⁶ km |
+| 해왕성 | ≤ 800″ | ≤ 8×10⁶ km | 283″ / 2.4×10⁶ km |
 
 **C. 케플러 폴백(에포크 사다리) vs Horizons** — 전 골든 에포크
 
@@ -4507,6 +4559,7 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | 버전 | 일자 | 내용 |
 |---|---|---|
 | 1.0.0 | 2026-12-26 | 최초 작성. Phase 0 착수 기준본 |
+| 1.0.1 | 2026-12-26 | Phase 1 검증 결과 반영. 근사 요소의 중심(토성·천왕성·해왕성 = SSB)과 사용 구간(표 1은 1800~2050년, 2051~2100년은 Horizons 격자 → 표 2a+2b), 격자 간격 5종 변경과 시드 용량 재산정, 보간 검증 표본 수, 위성 15개, TNO 위성 7개의 위치 없음과 후보 4개의 제원 공란(nullable), `moons` 스키마 |
 
 Phase 0 결과로 `[V-nn]` 가정이 바뀌면 해당 절을 고치고 1.0.x로 올린다. Phase 종료 게이트마다 예산표(§8.1)의 "목표"를 실측값과 나란히 기록한다.
 
