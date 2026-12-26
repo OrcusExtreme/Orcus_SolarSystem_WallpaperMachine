@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "System BG 천체 카탈로그",
+  "type": "object",
+  "required": ["schemaVersion", "catalogVersion", "bodies"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "catalogVersion": { "type": "integer" },
+    "generated": { "type": "object" },
+    "bodies": { "type": "array", "minItems": 1, "maxItems": 500, "items": { "$ref": "#/$defs/body" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]{2,40}$" },
+    "command": { "type": "string", "pattern": "^[0-9A-Za-z =;\\-]{1,32}$" },
+    "angle": { "type": "number", "minimum": -360, "maximum": 360 },
+    "positiveOrNull": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+    "text": { "type": "string", "maxLength": 2000, "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*$" },
+    "localizedName": {
+      "type": "object",
+      "required": ["en", "ko"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "$ref": "#/$defs/text", "minLength": 1, "maxLength": 80 },
+        "ko": { "$ref": "#/$defs/text", "minLength": 1, "maxLength": 80 }
+      }
+    },
+    "pole": {
+      "type": ["object", "null"],
+      "required": ["raDeg", "decDeg"],
+      "properties": {
+        "raDeg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "decDeg": { "type": "number", "minimum": -90, "maximum": 90 }
+      }
+    },
+    "elements": {
+      "type": "object",
+      "required": ["center", "epochJdTdb", "aAu", "e", "iDeg", "nodeDeg", "argpDeg", "m0Deg", "nDegPerDay"],
+      "properties": {
+        "center": { "enum": ["sun", "ssb"] },
+        "frame": { "const": "ECLIPJ2000" },
+        "model": { "const": "osculating" },
+        "epochJdTdb": { "type": "number", "minimum": 1000000, "maximum": 4000000 },
+        "aAu": { "type": "number", "not": { "const": 0 }, "description": "쌍곡선(e > 1)만 음수" },
+        "e": { "type": "number", "minimum": 0, "exclusiveMaximum": 10 },
+        "iDeg": { "type": "number", "minimum": 0, "maximum": 180 },
+        "nodeDeg": { "$ref": "#/$defs/angle" },
+        "argpDeg": { "$ref": "#/$defs/angle" },
+        "m0Deg": { "type": "number" },
+        "nDegPerDay": { "type": "number", "exclusiveMinimum": 0 },
+        "qAu": { "type": ["number", "null"] },
+        "tpJdTdb": { "type": ["number", "null"] },
+        "source": { "$ref": "#/$defs/text" },
+        "solutionId": { "type": ["string", "null"] }
+      }
+    },
+    "ephemeris": {
+      "type": "object",
+      "required": ["class", "sampleStepDays", "ttlDays"],
+      "additionalProperties": false,
+      "properties": {
+        "class": { "enum": ["fixed", "planet_inner", "planet_outer", "small_body", "tno", "moon", "spacecraft"] },
+        "horizons": {
+          "type": "object",
+          "required": ["command"],
+          "additionalProperties": false,
+          "properties": {
+            "command": { "$ref": "#/$defs/command" },
+            "altCommand": { "$ref": "#/$defs/command" },
+            "center": { "type": "string", "pattern": "^500@[0-9]{1,3}$" }
+          }
+        },
+        "sampleStepDays": { "type": "number", "minimum": 0.0001, "maximum": 3650 },
+        "ttlDays": { "type": "number", "minimum": 0.01, "maximum": 3650 },
+        "elementsRef": { "type": "string" },
+        "fallbackElements": { "$ref": "#/$defs/elements" }
+      }
+    },
+    "moonOrbit": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["horizons", "kepler", "schematic"] },
+        "aKm": { "type": "number", "minimum": 1, "maximum": 1000000000 },
+        "e": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+        "periodD": { "type": "number", "not": { "const": 0 }, "description": "음수는 평균 운동의 역방향. 경사각이 90°를 넘는 역행 궤도는 양수" },
+        "incDeg": { "$ref": "#/$defs/angle" },
+        "nodeDeg": { "$ref": "#/$defs/angle" },
+        "argpDeg": { "$ref": "#/$defs/angle" },
+        "m0Deg": { "$ref": "#/$defs/angle" },
+        "epochJdTdb": { "type": "number" },
+        "refPlane": { "enum": ["ecliptic", "parent_equator", "laplace"] },
+        "refPole": { "$ref": "#/$defs/pole" },
+        "source": { "$ref": "#/$defs/text" }
+      },
+      "if": { "properties": { "mode": { "enum": ["horizons", "kepler"] } } },
+      "then": { "required": ["aKm", "periodD"] }
+    },
+    "physical": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "출처가 없는 값은 넣지 않거나 null로 둔다(UI 표시 '미상').",
+      "properties": {
+        "radiusKm": { "$ref": "#/$defs/positiveOrNull" },
+        "massKg": { "$ref": "#/$defs/positiveOrNull" },
+        "gmKm3S2": { "$ref": "#/$defs/positiveOrNull" },
+        "surfaceGravityMs2": { "$ref": "#/$defs/positiveOrNull" },
+        "densityGcc": { "$ref": "#/$defs/positiveOrNull" },
+        "rotationPeriodH": { "type": ["number", "null"], "description": "음수 = 역행" },
+        "orbitalPeriodD": { "$ref": "#/$defs/positiveOrNull" },
+        "axialTiltDeg": { "type": ["number", "null"] },
+        "pole": { "$ref": "#/$defs/pole" },
+        "albedo": { "type": ["number", "null"], "minimum": 0, "maximum": 2 },
+        "tempK": {
+          "type": ["object", "null"],
+          "properties": {
+            "min": { "type": ["number", "null"] },
+            "mean": { "type": ["number", "null"] },
+            "max": { "type": ["number", "null"] }
+          }
+        },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "display": {
+      "type": "object",
+      "required": ["color"],
+      "properties": {
+        "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "textureKey": { "type": ["string", "null"] },
+        "ringKey": { "type": ["string", "null"] },
+        "surfaceIsArtistic": { "type": "boolean" },
+        "presets": { "type": "array", "items": { "enum": ["inner", "planets8", "kuiper", "deep"] } },
+        "priority": { "type": "integer" },
+        "showOnMain": { "type": "boolean" },
+        "showWhenSelected": { "type": "boolean" }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": ["id", "kind", "name", "ephemeris", "display"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "parent": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "kind": { "enum": ["star", "planet", "dwarf_planet", "dwarf_candidate", "moon", "asteroid", "comet", "spacecraft"] },
+        "subclass": { "type": ["string", "null"] },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "name": { "$ref": "#/$defs/localizedName" },
+        "designation": { "type": ["string", "null"], "maxLength": 80 },
+        "provisionalDesignation": { "type": ["string", "null"], "maxLength": 80 },
+        "ids": {
+          "type": "object",
+          "properties": { "naif": { "type": ["integer", "null"] }, "mpc": { "type": ["integer", "null"] } }
+        },
+        "ephemeris": { "$ref": "#/$defs/ephemeris" },
+        "physical": { "$ref": "#/$defs/physical" },
+        "orbitSummary": { "type": "object" },
+        "display": { "$ref": "#/$defs/display" },
+        "discovery": {
+          "type": ["object", "null"],
+          "properties": { "year": { "type": ["integer", "null"] }, "by": { "type": ["string", "null"] } }
+        },
+        "moons": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "minorMoons": { "type": "array" },
+        "moonOrbit": { "$ref": "#/$defs/moonOrbit" },
+        "missions": { "type": "array" },
+        "observations": { "type": "array" },
+        "i18n": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "summary": { "$ref": "#/$defs/text", "maxLength": 200 },
+              "badges": { "type": "array", "items": { "$ref": "#/$defs/text" } }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "url"],
+            "properties": { "id": { "type": "string" }, "url": { "type": "string", "pattern": "^https://[^@]*$" } }
+          }
+        }
+      },
+      "if": { "properties": { "kind": { "const": "moon" } } },
+      "then": { "required": ["parent", "moonOrbit"] },
+      "else": {
+        "properties": {
+          "ephemeris": { "anyOf": [{ "required": ["horizons"] }, { "required": ["fallbackElements"] }] }
+        }
+      }
+    }
+  }
+}

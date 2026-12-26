@@ -1,0 +1,9 @@
+body_id,a_km,e,argp_deg,m0_deg,inc_deg,node_deg,period_d,ref_plane,pole_ra_deg,pole_dec_deg,source
+moon,384400,0.0554,318.15,135.27,5.16,125.08,27.322,ecliptic,,,JPL SSD Planetary Satellite Mean Elements (DE405/LE405)
+io,421800,0.004,49.1,330.9,0.0,0.0,1.762732,laplace,268.1,64.5,JPL SSD Planetary Satellite Mean Elements (JUP365)
+europa,671100,0.009,45.0,345.4,0.5,184.0,3.525463,laplace,268.1,64.5,JPL SSD Planetary Satellite Mean Elements (JUP365)
+ganymede,1070400,0.001,198.3,324.8,0.2,58.5,7.155588,laplace,268.2,64.6,JPL SSD Planetary Satellite Mean Elements (JUP365)
+callisto,1882700,0.007,43.8,87.4,0.3,309.1,16.690440,laplace,268.7,64.8,JPL SSD Planetary Satellite Mean Elements (JUP365)
+titan,1221900,0.029,78.3,11.7,0.3,78.6,15.945448,laplace,36.4,84.0,JPL SSD Planetary Satellite Mean Elements (SAT441)
+triton,354800,0.000,0.0,63.0,157.3,177.7,5.8792,parent_equator,,,JPL SSD Planetary Satellite Mean Elements (NEP098)
+charon,19600,0.000,0.0,304.1,0.0,0.0,6.387222,parent_equator,,,JPL SSD Planetary Satellite Mean Elements (PLU060)

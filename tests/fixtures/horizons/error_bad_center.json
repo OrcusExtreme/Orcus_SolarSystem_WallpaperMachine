@@ -1,0 +1,12 @@
+{
+  "kind": "epochs",
+  "command": "399",
+  "center": "500@77",
+  "grid": null,
+  "epochs": [
+    2451545
+  ],
+  "capturedUtc": "2026-12-26T12:38:30Z",
+  "httpStatus": 200,
+  "body": "{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Horizons API\"},\"result\":\"\\nCannot find central body matching \\\"77\\\", enter \\\"*@body\\\" for list\\n\",\"error\":\"Cannot find central body matching \\\"77\\\", enter \\\"*@body\\\" for list\"}\n"
+}

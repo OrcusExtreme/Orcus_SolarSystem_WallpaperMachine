@@ -1,0 +1,153 @@
+body_id,field,value,source
+mercury,radiusKm,2439.4,JPL SSD Planetary Physical Parameters
+mercury,massKg,0.330103e24,JPL SSD Planetary Physical Parameters
+mercury,densityGcc,5.4289,JPL SSD Planetary Physical Parameters
+mercury,rotationPeriodH,1407.5088,JPL SSD Planetary Physical Parameters
+mercury,orbitalPeriodD,87.969257175,JPL SSD Planetary Physical Parameters
+mercury,albedo,0.106,JPL SSD Planetary Physical Parameters
+mercury,surfaceGravityMs2,3.70,JPL SSD Planetary Physical Parameters
+venus,radiusKm,6051.8,JPL SSD Planetary Physical Parameters
+venus,massKg,4.86731e24,JPL SSD Planetary Physical Parameters
+venus,densityGcc,5.243,JPL SSD Planetary Physical Parameters
+venus,rotationPeriodH,-5832.432,JPL SSD Planetary Physical Parameters
+venus,orbitalPeriodD,224.7007992150,JPL SSD Planetary Physical Parameters
+venus,albedo,0.65,JPL SSD Planetary Physical Parameters
+venus,surfaceGravityMs2,8.87,JPL SSD Planetary Physical Parameters
+earth,radiusKm,6371.0084,JPL SSD Planetary Physical Parameters
+earth,massKg,5.97217e24,JPL SSD Planetary Physical Parameters
+earth,densityGcc,5.5134,JPL SSD Planetary Physical Parameters
+earth,rotationPeriodH,23.93447232,JPL SSD Planetary Physical Parameters
+earth,orbitalPeriodD,365.256355350,JPL SSD Planetary Physical Parameters
+earth,albedo,0.367,JPL SSD Planetary Physical Parameters
+earth,surfaceGravityMs2,9.80,JPL SSD Planetary Physical Parameters
+mars,radiusKm,3389.50,JPL SSD Planetary Physical Parameters
+mars,massKg,0.641691e24,JPL SSD Planetary Physical Parameters
+mars,densityGcc,3.9340,JPL SSD Planetary Physical Parameters
+mars,rotationPeriodH,24.62296224,JPL SSD Planetary Physical Parameters
+mars,orbitalPeriodD,686.979585900,JPL SSD Planetary Physical Parameters
+mars,albedo,0.150,JPL SSD Planetary Physical Parameters
+mars,surfaceGravityMs2,3.71,JPL SSD Planetary Physical Parameters
+jupiter,radiusKm,69911,JPL SSD Planetary Physical Parameters
+jupiter,massKg,1898.125e24,JPL SSD Planetary Physical Parameters
+jupiter,densityGcc,1.3262,JPL SSD Planetary Physical Parameters
+jupiter,rotationPeriodH,9.92496,JPL SSD Planetary Physical Parameters
+jupiter,orbitalPeriodD,4332.82012875,JPL SSD Planetary Physical Parameters
+jupiter,albedo,0.52,JPL SSD Planetary Physical Parameters
+jupiter,surfaceGravityMs2,24.79,JPL SSD Planetary Physical Parameters
+saturn,radiusKm,58232,JPL SSD Planetary Physical Parameters
+saturn,massKg,568.317e24,JPL SSD Planetary Physical Parameters
+saturn,densityGcc,0.6871,JPL SSD Planetary Physical Parameters
+saturn,rotationPeriodH,10.65624,JPL SSD Planetary Physical Parameters
+saturn,orbitalPeriodD,10755.69864450,JPL SSD Planetary Physical Parameters
+saturn,albedo,0.47,JPL SSD Planetary Physical Parameters
+saturn,surfaceGravityMs2,10.44,JPL SSD Planetary Physical Parameters
+uranus,radiusKm,25362,JPL SSD Planetary Physical Parameters
+uranus,massKg,86.8099e24,JPL SSD Planetary Physical Parameters
+uranus,densityGcc,1.270,JPL SSD Planetary Physical Parameters
+uranus,rotationPeriodH,-17.23992,JPL SSD Planetary Physical Parameters
+uranus,orbitalPeriodD,30687.15300150,JPL SSD Planetary Physical Parameters
+uranus,albedo,0.51,JPL SSD Planetary Physical Parameters
+uranus,surfaceGravityMs2,8.87,JPL SSD Planetary Physical Parameters
+neptune,radiusKm,24622,JPL SSD Planetary Physical Parameters
+neptune,massKg,102.4092e24,JPL SSD Planetary Physical Parameters
+neptune,densityGcc,1.638,JPL SSD Planetary Physical Parameters
+neptune,rotationPeriodH,16.11000,JPL SSD Planetary Physical Parameters
+neptune,orbitalPeriodD,60190.0296300,JPL SSD Planetary Physical Parameters
+neptune,albedo,0.41,JPL SSD Planetary Physical Parameters
+neptune,surfaceGravityMs2,11.15,JPL SSD Planetary Physical Parameters
+ceres,radiusKm,469.7,JPL SSD Planetary Physical Parameters
+ceres,massKg,938.416e18,JPL SSD Planetary Physical Parameters
+ceres,densityGcc,2.162,JPL SSD Planetary Physical Parameters
+ceres,rotationPeriodH,9.07417008,JPL SSD Planetary Physical Parameters
+ceres,orbitalPeriodD,1683.8025,JPL SSD Planetary Physical Parameters
+ceres,albedo,0.090,JPL SSD Planetary Physical Parameters
+ceres,surfaceGravityMs2,0.27,JPL SSD Planetary Physical Parameters
+pluto,radiusKm,1188.3,JPL SSD Planetary Physical Parameters
+pluto,massKg,13024.6e18,JPL SSD Planetary Physical Parameters
+pluto,densityGcc,1.853,JPL SSD Planetary Physical Parameters
+pluto,rotationPeriodH,-153.2928,JPL SSD Planetary Physical Parameters
+pluto,orbitalPeriodD,90553.0174125,JPL SSD Planetary Physical Parameters
+pluto,albedo,0.3,JPL SSD Planetary Physical Parameters
+pluto,surfaceGravityMs2,0.62,JPL SSD Planetary Physical Parameters
+eris,radiusKm,1200,JPL SSD Planetary Physical Parameters
+eris,massKg,16600e18,JPL SSD Planetary Physical Parameters
+eris,densityGcc,2.3,JPL SSD Planetary Physical Parameters
+eris,rotationPeriodH,25.896,JPL SSD Planetary Physical Parameters
+eris,orbitalPeriodD,203648.7900,JPL SSD Planetary Physical Parameters
+eris,albedo,0.84,JPL SSD Planetary Physical Parameters
+eris,surfaceGravityMs2,0.77,JPL SSD Planetary Physical Parameters
+makemake,radiusKm,714,JPL SSD Planetary Physical Parameters
+makemake,massKg,3100e18,JPL SSD Planetary Physical Parameters
+makemake,densityGcc,2.1,JPL SSD Planetary Physical Parameters
+makemake,rotationPeriodH,22.488,JPL SSD Planetary Physical Parameters
+makemake,orbitalPeriodD,112328.9850,JPL SSD Planetary Physical Parameters
+makemake,albedo,0.81,JPL SSD Planetary Physical Parameters
+makemake,surfaceGravityMs2,0.40,JPL SSD Planetary Physical Parameters
+haumea,radiusKm,715,JPL SSD Planetary Physical Parameters
+haumea,massKg,4006e18,JPL SSD Planetary Physical Parameters
+haumea,densityGcc,2.6,JPL SSD Planetary Physical Parameters
+haumea,rotationPeriodH,3.9144,JPL SSD Planetary Physical Parameters
+haumea,orbitalPeriodD,104026.8525,JPL SSD Planetary Physical Parameters
+haumea,albedo,0.72,JPL SSD Planetary Physical Parameters
+haumea,surfaceGravityMs2,0.35,JPL SSD Planetary Physical Parameters
+sun,gmKm3S2,132712440041.279,NAIF gm_de440.tpc
+sun,pole.raDeg,286.13,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+sun,pole.decDeg,63.87,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+mercury,gmKm3S2,22031.8685514,NAIF gm_de440.tpc
+mercury,pole.raDeg,281.0103,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+mercury,pole.decDeg,61.4155,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+venus,gmKm3S2,324858.592,NAIF gm_de440.tpc
+venus,pole.raDeg,272.76,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+venus,pole.decDeg,67.16,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+earth,gmKm3S2,398600.435507023,NAIF gm_de440.tpc
+earth,pole.raDeg,0,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+earth,pole.decDeg,90,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+mars,gmKm3S2,42828.3736206991,NAIF gm_de440.tpc
+mars,pole.raDeg,317.269202,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+mars,pole.decDeg,54.432516,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+jupiter,gmKm3S2,126686531.90037,NAIF gm_de440.tpc
+jupiter,pole.raDeg,268.056595,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+jupiter,pole.decDeg,64.495303,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+saturn,gmKm3S2,37931206.2343617,NAIF gm_de440.tpc
+saturn,pole.raDeg,40.589,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+saturn,pole.decDeg,83.537,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+uranus,gmKm3S2,5793951.25652721,NAIF gm_de440.tpc
+uranus,pole.raDeg,257.311,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+uranus,pole.decDeg,-15.175,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+neptune,gmKm3S2,6835103.14546229,NAIF gm_de440.tpc
+neptune,pole.raDeg,299.36,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+neptune,pole.decDeg,43.46,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+pluto,gmKm3S2,869.613817760875,NAIF gm_de440.tpc
+pluto,pole.raDeg,132.993,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+pluto,pole.decDeg,-6.163,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+ceres,gmKm3S2,62.6288886444099,NAIF gm_de440.tpc
+ceres,pole.raDeg,291.418,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+ceres,pole.decDeg,66.764,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+moon,gmKm3S2,4902.80011845755,NAIF gm_de440.tpc
+io,gmKm3S2,5959.91546618054,NAIF gm_de440.tpc
+europa,gmKm3S2,3202.71209960729,NAIF gm_de440.tpc
+ganymede,gmKm3S2,9887.83275271964,NAIF gm_de440.tpc
+callisto,gmKm3S2,7179.28340257984,NAIF gm_de440.tpc
+titan,gmKm3S2,8978.13709552105,NAIF gm_de440.tpc
+triton,gmKm3S2,1428.49546291046,NAIF gm_de440.tpc
+charon,gmKm3S2,105.879988860188,NAIF gm_de440.tpc
+sun,radiusKm,695700,IAU WGCCRE 2015 (NAIF pck00011.tpc)
+moon,radiusKm,1737.4,JPL SSD Planetary Satellite Physical Parameters
+moon,densityGcc,3.344,JPL SSD Planetary Satellite Physical Parameters
+io,radiusKm,1821.49,JPL SSD Planetary Satellite Physical Parameters
+io,densityGcc,3.5276,JPL SSD Planetary Satellite Physical Parameters
+europa,radiusKm,1560.80,JPL SSD Planetary Satellite Physical Parameters
+europa,densityGcc,3.0130,JPL SSD Planetary Satellite Physical Parameters
+ganymede,radiusKm,2631.20,JPL SSD Planetary Satellite Physical Parameters
+ganymede,densityGcc,1.9416,JPL SSD Planetary Satellite Physical Parameters
+callisto,radiusKm,2410.30,JPL SSD Planetary Satellite Physical Parameters
+callisto,densityGcc,1.8340,JPL SSD Planetary Satellite Physical Parameters
+titan,radiusKm,2574.76,JPL SSD Planetary Satellite Physical Parameters
+titan,densityGcc,1.8814,JPL SSD Planetary Satellite Physical Parameters
+triton,radiusKm,1352.60,JPL SSD Planetary Satellite Physical Parameters
+triton,densityGcc,2.0649,JPL SSD Planetary Satellite Physical Parameters
+charon,radiusKm,606.0,JPL SSD Planetary Satellite Physical Parameters
+orcus,rotationPeriodH,13.188,JPL SBDB (LCDB)
+quaoar,rotationPeriodH,8.84,JPL SBDB (LCDB)
+gonggong,rotationPeriodH,22.4,JPL SBDB (LCDB)
+sedna,rotationPeriodH,10.273,JPL SBDB (LCDB)

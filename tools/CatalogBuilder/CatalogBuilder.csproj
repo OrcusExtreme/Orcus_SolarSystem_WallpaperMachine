@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SystemBG.CatalogBuilder</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SystemBG.Core\SystemBG.Core.csproj" />
+    <ProjectReference Include="..\..\src\SystemBG.Data\SystemBG.Data.csproj" />
+    <ProjectReference Include="..\..\src\SystemBG.Ephemeris\SystemBG.Ephemeris.csproj" />
+  </ItemGroup>
+</Project>

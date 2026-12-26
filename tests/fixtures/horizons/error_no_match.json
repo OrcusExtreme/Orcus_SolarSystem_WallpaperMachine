@@ -1,0 +1,12 @@
+{
+  "kind": "epochs",
+  "command": "DES=9999 ZZ99;",
+  "center": "500@10",
+  "grid": null,
+  "epochs": [
+    2451545
+  ],
+  "capturedUtc": "2026-12-26T12:38:23Z",
+  "httpStatus": 200,
+  "body": "{\"result\":\"*******************************************************************************\\nJPL/DASTCOM            Small-body Index Search Results     2026-Dec-26 04:39:42\\n\\n Comet AND asteroid index search:\\n\\n    DES = 9999 ZZ99;\\n\\n Matching small-bodies: \\n    No matches found.\\n*******************************************************************************\\n\",\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Horizons API\"}}\n"
+}

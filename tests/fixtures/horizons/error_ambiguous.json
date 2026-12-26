@@ -1,0 +1,12 @@
+{
+  "kind": "epochs",
+  "command": "Jupiter",
+  "center": "500@10",
+  "grid": null,
+  "epochs": [
+    2451545
+  ],
+  "capturedUtc": "2026-12-26T12:38:26Z",
+  "httpStatus": 200,
+  "body": "{\"signature\":{\"source\":\"NASA/JPL Horizons API\",\"version\":\"1.2\"},\"result\":\"*******************************************************************************\\n Multiple major-bodies match string \\\"JUPITER*\\\"\\n\\n  ID#      Name                               Designation  IAU/aliases/other   \\n  -------  ---------------------------------- -----------  ------------------- \\n        5  Jupiter Barycenter                                                   \\n      599  Jupiter                                                              \\n \\n   Number of matches =           2 . Use ID# to make unique selection.\\n*******************************************************************************\\n\"}\n"
+}

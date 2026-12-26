@@ -1,0 +1,299 @@
+[
+  {
+    "id": "sun", "parent": null, "kind": "star", "name": { "en": "Sun", "ko": "태양" }, "ids": { "naif": 10, "mpc": null },
+    "ephemeris": { "class": "fixed", "horizons": { "command": "10", "center": "500@0" }, "sampleStepDays": 30, "ttlDays": 180 },
+    "display": { "color": "#FFD27A", "textureKey": "sun", "presets": ["inner", "planets8", "kuiper", "deep"], "priority": 0 },
+    "i18n": {
+      "ko": { "classLabel": "항성", "summary": "태양계의 중심 별.", "badges": ["G형 주계열성"] },
+      "en": { "classLabel": "Star", "summary": "The star at the center of the Solar System.", "badges": ["G-type main sequence"] }
+    }
+  },
+  {
+    "id": "mercury", "parent": "sun", "kind": "planet", "subclass": "terrestrial", "name": { "en": "Mercury", "ko": "수성" }, "ids": { "naif": 199, "mpc": null },
+    "ephemeris": { "class": "planet_inner", "horizons": { "command": "199", "altCommand": "1", "center": "500@10" }, "sampleStepDays": 0.5, "ttlDays": 30, "elementsRef": "standish:mercury" },
+    "display": { "color": "#B5A79A", "textureKey": "mercury", "presets": ["inner", "planets8", "kuiper", "deep"], "priority": 10 },
+    "i18n": {
+      "ko": { "classLabel": "암석 행성", "summary": "태양에 가장 가까운 행성.", "badges": ["위성 없음"] },
+      "en": { "classLabel": "Terrestrial planet", "summary": "The planet closest to the Sun.", "badges": ["No moons"] }
+    }
+  },
+  {
+    "id": "venus", "parent": "sun", "kind": "planet", "subclass": "terrestrial", "name": { "en": "Venus", "ko": "금성" }, "ids": { "naif": 299, "mpc": null },
+    "ephemeris": { "class": "planet_inner", "horizons": { "command": "299", "altCommand": "2", "center": "500@10" }, "sampleStepDays": 2, "ttlDays": 30, "elementsRef": "standish:venus" },
+    "display": { "color": "#E8CF9A", "textureKey": "venus", "presets": ["inner", "planets8", "kuiper", "deep"], "priority": 20 },
+    "i18n": {
+      "ko": { "classLabel": "암석 행성", "summary": "두꺼운 이산화탄소 대기로 덮인 행성. 자전 방향이 공전과 반대다.", "badges": ["위성 없음", "역행 자전"] },
+      "en": { "classLabel": "Terrestrial planet", "summary": "Shrouded in a dense carbon dioxide atmosphere; rotates in the retrograde direction.", "badges": ["No moons", "Retrograde spin"] }
+    }
+  },
+  {
+    "id": "earth", "parent": "sun", "kind": "planet", "subclass": "terrestrial", "name": { "en": "Earth", "ko": "지구" }, "ids": { "naif": 399, "mpc": null },
+    "ephemeris": { "class": "planet_inner", "horizons": { "command": "399", "altCommand": "3", "center": "500@10" }, "sampleStepDays": 3, "ttlDays": 30, "elementsRef": "standish:emb" },
+    "display": { "color": "#5B9BE6", "textureKey": "earth", "presets": ["inner", "planets8", "kuiper", "deep"], "priority": 30 },
+    "i18n": {
+      "ko": { "classLabel": "암석 행성", "summary": "태양에서 세 번째 행성. 표면에 액체 물이 안정적으로 존재한다.", "badges": ["위성 1개", "관측 기준점"] },
+      "en": { "classLabel": "Terrestrial planet", "summary": "Third planet from the Sun, with stable liquid water on its surface.", "badges": ["1 moon", "Observer's home"] }
+    }
+  },
+  {
+    "id": "mars", "parent": "sun", "kind": "planet", "subclass": "terrestrial", "name": { "en": "Mars", "ko": "화성" }, "ids": { "naif": 499, "mpc": null },
+    "ephemeris": { "class": "planet_inner", "horizons": { "command": "499", "altCommand": "4", "center": "500@10" }, "sampleStepDays": 5, "ttlDays": 30, "elementsRef": "standish:mars" },
+    "display": { "color": "#D9714E", "textureKey": "mars", "presets": ["inner", "planets8", "kuiper", "deep"], "priority": 40 },
+    "i18n": {
+      "ko": { "classLabel": "암석 행성", "summary": "산화철이 많아 붉게 보이는 행성.", "badges": ["위성 2개"] },
+      "en": { "classLabel": "Terrestrial planet", "summary": "Reddish planet rich in iron oxide.", "badges": ["2 moons"] }
+    }
+  },
+  {
+    "id": "jupiter", "parent": "sun", "kind": "planet", "subclass": "gas_giant", "name": { "en": "Jupiter", "ko": "목성" }, "ids": { "naif": 599, "mpc": null },
+    "ephemeris": { "class": "planet_outer", "horizons": { "command": "5", "altCommand": "599", "center": "500@10" }, "sampleStepDays": 30, "ttlDays": 180, "elementsRef": "standish:jupiter" },
+    "display": { "color": "#D8B48A", "textureKey": "jupiter", "presets": ["planets8", "kuiper", "deep"], "priority": 41 },
+    "i18n": {
+      "ko": { "classLabel": "가스 행성", "summary": "태양계에서 가장 크고 무거운 행성.", "badges": ["갈릴레이 위성 4개"] },
+      "en": { "classLabel": "Gas giant", "summary": "The largest and most massive planet in the Solar System.", "badges": ["4 Galilean moons"] }
+    }
+  },
+  {
+    "id": "saturn", "parent": "sun", "kind": "planet", "subclass": "gas_giant", "name": { "en": "Saturn", "ko": "토성" }, "ids": { "naif": 699, "mpc": null },
+    "ephemeris": { "class": "planet_outer", "horizons": { "command": "6", "altCommand": "699", "center": "500@10" }, "sampleStepDays": 60, "ttlDays": 180, "elementsRef": "standish:saturn" },
+    "display": { "color": "#E6D3A3", "textureKey": "saturn", "ringKey": "saturn_ring", "presets": ["planets8", "kuiper", "deep"], "priority": 42 },
+    "i18n": {
+      "ko": { "classLabel": "가스 행성", "summary": "넓고 밝은 고리를 가진 행성.", "badges": ["고리"] },
+      "en": { "classLabel": "Gas giant", "summary": "Known for its broad, bright ring system.", "badges": ["Rings"] }
+    }
+  },
+  {
+    "id": "uranus", "parent": "sun", "kind": "planet", "subclass": "ice_giant", "name": { "en": "Uranus", "ko": "천왕성" }, "ids": { "naif": 799, "mpc": null },
+    "ephemeris": { "class": "planet_outer", "horizons": { "command": "7", "altCommand": "799", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "standish:uranus" },
+    "display": { "color": "#9FD9DE", "textureKey": "uranus", "presets": ["planets8", "kuiper", "deep"], "priority": 43 },
+    "i18n": {
+      "ko": { "classLabel": "얼음 행성", "summary": "자전축이 궤도면에 거의 누워 있는 행성.", "badges": ["누운 자전축"] },
+      "en": { "classLabel": "Ice giant", "summary": "Its spin axis lies almost in its orbital plane.", "badges": ["Tilted on its side"] }
+    }
+  },
+  {
+    "id": "neptune", "parent": "sun", "kind": "planet", "subclass": "ice_giant", "name": { "en": "Neptune", "ko": "해왕성" }, "ids": { "naif": 899, "mpc": null },
+    "ephemeris": { "class": "planet_outer", "horizons": { "command": "8", "altCommand": "899", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "standish:neptune" },
+    "display": { "color": "#5677D8", "textureKey": "neptune", "presets": ["planets8", "kuiper", "deep"], "priority": 44 },
+    "i18n": {
+      "ko": { "classLabel": "얼음 행성", "summary": "태양에서 가장 먼 행성.", "badges": ["가장 먼 행성"] },
+      "en": { "classLabel": "Ice giant", "summary": "The most distant planet from the Sun.", "badges": ["Most distant planet"] }
+    }
+  },
+  {
+    "id": "ceres", "parent": "sun", "kind": "dwarf_planet", "subclass": "main_belt", "name": { "en": "Ceres", "ko": "세레스" }, "designation": "(1) Ceres", "ids": { "naif": 2000001, "mpc": 1 },
+    "ephemeris": { "class": "small_body", "horizons": { "command": "1;", "altCommand": "DES=A801 AA;", "center": "500@10" }, "sampleStepDays": 20, "ttlDays": 90, "elementsRef": "ladder:sun" },
+    "display": { "color": "#A9A296", "textureKey": "ceres", "marker": "dwarf", "presets": ["inner", "planets8", "kuiper", "deep"], "priority": 45 },
+    "i18n": {
+      "ko": { "classLabel": "왜소행성", "summary": "소행성대에서 가장 큰 천체이자 이 영역의 유일한 왜소행성.", "badges": ["소행성대"] },
+      "en": { "classLabel": "Dwarf planet", "summary": "The largest object in the asteroid belt and its only dwarf planet.", "badges": ["Asteroid belt"] }
+    }
+  },
+  {
+    "id": "pluto", "parent": "sun", "kind": "dwarf_planet", "subclass": "plutoid", "tags": ["tno", "plutino"], "name": { "en": "Pluto", "ko": "명왕성" }, "designation": "(134340) Pluto", "ids": { "naif": 999, "mpc": 134340 },
+    "ephemeris": { "class": "tno", "horizons": { "command": "9", "altCommand": "999", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "ladder:ssb" },
+    "display": { "color": "#D8C3A5", "textureKey": "pluto", "marker": "dwarf", "presets": ["kuiper", "deep"], "priority": 50 },
+    "i18n": {
+      "ko": { "classLabel": "왜소행성 · 플루토이드", "summary": "카이퍼 벨트에서 가장 큰 천체 중 하나. 카론과 공통 질량중심을 도는 이중계를 이룬다.", "badges": ["플루티노 2:3", "이중계(Pluto–Charon)"] },
+      "en": { "classLabel": "Dwarf planet · Plutoid", "summary": "One of the largest Kuiper belt objects; forms a binary system with Charon.", "badges": ["Plutino 2:3", "Binary (Pluto–Charon)"] }
+    }
+  },
+  {
+    "id": "haumea", "parent": "sun", "kind": "dwarf_planet", "subclass": "plutoid", "tags": ["tno"], "name": { "en": "Haumea", "ko": "하우메아" }, "designation": "(136108) Haumea", "ids": { "naif": null, "mpc": 136108 },
+    "ephemeris": { "class": "tno", "horizons": { "command": "136108;", "altCommand": "DES=2003 EL61;", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "ladder:ssb" },
+    "display": { "color": "#D9DEE3", "textureKey": null, "surfaceIsArtistic": true, "marker": "dwarf", "presets": ["kuiper", "deep"], "priority": 52 },
+    "i18n": {
+      "ko": { "classLabel": "왜소행성 · 플루토이드", "summary": "빠른 자전으로 길쭉한 모양이 된 왜소행성. 고리가 확인되었다.", "badges": ["빠른 자전", "고리"] },
+      "en": { "classLabel": "Dwarf planet · Plutoid", "summary": "Elongated by its rapid rotation; a ring has been detected around it.", "badges": ["Fast rotator", "Ring"] }
+    }
+  },
+  {
+    "id": "makemake", "parent": "sun", "kind": "dwarf_planet", "subclass": "plutoid", "tags": ["tno"], "name": { "en": "Makemake", "ko": "마케마케" }, "designation": "(136472) Makemake", "ids": { "naif": null, "mpc": 136472 },
+    "ephemeris": { "class": "tno", "horizons": { "command": "136472;", "altCommand": "DES=2005 FY9;", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "ladder:ssb" },
+    "display": { "color": "#D59A78", "textureKey": null, "surfaceIsArtistic": true, "marker": "dwarf", "presets": ["kuiper", "deep"], "priority": 54 },
+    "i18n": {
+      "ko": { "classLabel": "왜소행성 · 플루토이드", "summary": "메탄 얼음 표면을 가진 밝은 카이퍼 벨트 천체.", "badges": ["메탄 얼음"] },
+      "en": { "classLabel": "Dwarf planet · Plutoid", "summary": "A bright Kuiper belt object with a methane-ice surface.", "badges": ["Methane ice"] }
+    }
+  },
+  {
+    "id": "eris", "parent": "sun", "kind": "dwarf_planet", "subclass": "plutoid", "tags": ["tno", "sdo"], "name": { "en": "Eris", "ko": "에리스" }, "designation": "(136199) Eris", "ids": { "naif": null, "mpc": 136199 },
+    "ephemeris": { "class": "tno", "horizons": { "command": "136199;", "altCommand": "DES=2003 UB313;", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "ladder:ssb" },
+    "display": { "color": "#E4E6E8", "textureKey": null, "surfaceIsArtistic": true, "marker": "dwarf", "presets": ["deep"], "priority": 56 },
+    "i18n": {
+      "ko": { "classLabel": "왜소행성 · 플루토이드", "summary": "명왕성보다 무거운 왜소행성. 발견을 계기로 행성의 정의가 새로 정해졌다.", "badges": ["산란원반"] },
+      "en": { "classLabel": "Dwarf planet · Plutoid", "summary": "More massive than Pluto; its discovery led to the current definition of a planet.", "badges": ["Scattered disc"] }
+    }
+  },
+  {
+    "id": "orcus", "parent": "sun", "kind": "dwarf_candidate", "subclass": "plutino", "tags": ["tno"], "name": { "en": "Orcus", "ko": "오르쿠스" }, "designation": "(90482) Orcus", "provisionalDesignation": "2004 DW", "ids": { "naif": null, "mpc": 90482 },
+    "ephemeris": { "class": "tno", "horizons": { "command": "90482;", "altCommand": "DES=2004 DW;", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "ladder:ssb" },
+    "display": { "color": "#B9C4CF", "textureKey": null, "surfaceIsArtistic": true, "marker": "candidate", "presets": ["kuiper", "deep"], "priority": 60 },
+    "i18n": {
+      "ko": { "classLabel": "왜소행성 후보 · 플루티노", "summary": "해왕성과 2:3 공명을 이루는 카이퍼 벨트 천체. 궤도가 명왕성과 거의 같지만 위상이 반대여서 '반(反)명왕성'으로 불린다.", "badges": ["플루티노 2:3", "위성 반트(Vanth)"] },
+      "en": { "classLabel": "Dwarf planet candidate · Plutino", "summary": "In 2:3 resonance with Neptune. Its orbit mirrors Pluto's but with opposite phase, earning the nickname 'anti-Pluto'.", "badges": ["Plutino 2:3", "Moon: Vanth"] }
+    }
+  },
+  {
+    "id": "quaoar", "parent": "sun", "kind": "dwarf_candidate", "subclass": "cubewano", "tags": ["tno"], "name": { "en": "Quaoar", "ko": "콰오아" }, "designation": "(50000) Quaoar", "provisionalDesignation": "2002 LM60", "ids": { "naif": null, "mpc": 50000 },
+    "ephemeris": { "class": "tno", "horizons": { "command": "50000;", "altCommand": "DES=2002 LM60;", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "ladder:ssb" },
+    "display": { "color": "#C08A70", "textureKey": null, "surfaceIsArtistic": true, "marker": "candidate", "presets": ["kuiper", "deep"], "priority": 62 },
+    "i18n": {
+      "ko": { "classLabel": "왜소행성 후보 · 고전 카이퍼 벨트 천체", "summary": "거의 원에 가까운 궤도를 도는 카이퍼 벨트 천체. 로슈 한계 밖에 고리가 있다.", "badges": ["고리", "위성 웨이워트(Weywot)"] },
+      "en": { "classLabel": "Dwarf planet candidate · Classical KBO", "summary": "Follows a nearly circular orbit and has rings beyond its Roche limit.", "badges": ["Rings", "Moon: Weywot"] }
+    }
+  },
+  {
+    "id": "gonggong", "parent": "sun", "kind": "dwarf_candidate", "subclass": "resonant", "tags": ["tno", "sdo"], "name": { "en": "Gonggong", "ko": "공공" }, "designation": "(225088) Gonggong", "provisionalDesignation": "2007 OR10", "ids": { "naif": null, "mpc": 225088 },
+    "ephemeris": { "class": "tno", "horizons": { "command": "225088;", "altCommand": "DES=2007 OR10;", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 180, "elementsRef": "ladder:ssb" },
+    "display": { "color": "#B5564A", "textureKey": null, "surfaceIsArtistic": true, "marker": "candidate", "presets": ["deep"], "priority": 64 },
+    "i18n": {
+      "ko": { "classLabel": "왜소행성 후보 · 공명 천체", "summary": "붉은 표면을 가진 먼 천체. 해왕성과 3:10 공명 관계에 있다.", "badges": ["공명 3:10", "위성 샹류(Xiangliu)"] },
+      "en": { "classLabel": "Dwarf planet candidate · Resonant", "summary": "A distant object with a red surface in a 3:10 resonance with Neptune.", "badges": ["Resonance 3:10", "Moon: Xiangliu"] }
+    }
+  },
+  {
+    "id": "sedna", "parent": "sun", "kind": "dwarf_candidate", "subclass": "sednoid", "tags": ["tno"], "name": { "en": "Sedna", "ko": "세드나" }, "designation": "(90377) Sedna", "provisionalDesignation": "2003 VB12", "ids": { "naif": null, "mpc": 90377 },
+    "ephemeris": { "class": "tno", "horizons": { "command": "90377;", "altCommand": "DES=2003 VB12;", "center": "500@10" }, "sampleStepDays": 120, "ttlDays": 365, "elementsRef": "ladder:ssb" },
+    "display": { "color": "#C4533A", "textureKey": null, "surfaceIsArtistic": true, "marker": "candidate", "presets": ["deep"], "priority": 66 },
+    "i18n": {
+      "ko": { "classLabel": "왜소행성 후보 · 세드나족", "summary": "해왕성의 영향권 밖을 도는 극단적인 타원 궤도의 천체. 2076년 무렵 근일점을 지난다.", "badges": ["근일점 접근 중"] },
+      "en": { "classLabel": "Dwarf planet candidate · Sednoid", "summary": "On an extreme orbit detached from Neptune's influence; reaches perihelion around 2076.", "badges": ["Approaching perihelion"] }
+    }
+  },
+  {
+    "id": "moon", "parent": "earth", "kind": "moon", "name": { "en": "Moon", "ko": "달" }, "ids": { "naif": 301, "mpc": null },
+    "ephemeris": { "class": "moon", "horizons": { "command": "301", "center": "500@399" }, "sampleStepDays": 0.125, "ttlDays": 14 },
+    "display": { "color": "#C9C7C2", "textureKey": "moon", "presets": ["inner"], "priority": 70, "showOnMain": true, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "지구의 유일한 자연 위성.", "badges": ["지구의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "Earth's only natural satellite.", "badges": ["Moon of Earth"] }
+    }
+  },
+  {
+    "id": "io", "parent": "jupiter", "kind": "moon", "name": { "en": "Io", "ko": "이오" }, "ids": { "naif": 501, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#E8D56B", "textureKey": null, "priority": 71, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "태양계에서 화산 활동이 가장 활발한 천체.", "badges": ["목성의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "The most volcanically active body in the Solar System.", "badges": ["Moon of Jupiter"] }
+    }
+  },
+  {
+    "id": "europa", "parent": "jupiter", "kind": "moon", "name": { "en": "Europa", "ko": "유로파" }, "ids": { "naif": 502, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#D9CDB8", "textureKey": null, "priority": 72, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "얼음 껍질 아래에 바다가 있을 것으로 추정되는 위성.", "badges": ["목성의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "Thought to hide an ocean beneath its icy shell.", "badges": ["Moon of Jupiter"] }
+    }
+  },
+  {
+    "id": "ganymede", "parent": "jupiter", "kind": "moon", "name": { "en": "Ganymede", "ko": "가니메데" }, "ids": { "naif": 503, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#A89C8C", "textureKey": null, "priority": 73, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "태양계에서 가장 큰 위성.", "badges": ["목성의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "The largest moon in the Solar System.", "badges": ["Moon of Jupiter"] }
+    }
+  },
+  {
+    "id": "callisto", "parent": "jupiter", "kind": "moon", "name": { "en": "Callisto", "ko": "칼리스토" }, "ids": { "naif": 504, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#7D7266", "textureKey": null, "priority": 74, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "충돌구가 빽빽한 오래된 표면을 가진 위성.", "badges": ["목성의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "Has an ancient, heavily cratered surface.", "badges": ["Moon of Jupiter"] }
+    }
+  },
+  {
+    "id": "titan", "parent": "saturn", "kind": "moon", "name": { "en": "Titan", "ko": "타이탄" }, "ids": { "naif": 606, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#D8A84E", "textureKey": null, "priority": 75, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "짙은 질소 대기와 메탄 호수를 가진 위성.", "badges": ["토성의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "Has a dense nitrogen atmosphere and methane lakes.", "badges": ["Moon of Saturn"] }
+    }
+  },
+  {
+    "id": "triton", "parent": "neptune", "kind": "moon", "name": { "en": "Triton", "ko": "트리톤" }, "ids": { "naif": 801, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#CDB9B0", "textureKey": null, "priority": 76, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "해왕성의 자전과 반대 방향으로 도는 큰 위성.", "badges": ["해왕성의 위성", "역행 궤도"] },
+      "en": { "classLabel": "Moon", "summary": "A large moon orbiting opposite to Neptune's rotation.", "badges": ["Moon of Neptune", "Retrograde orbit"] }
+    }
+  },
+  {
+    "id": "charon", "parent": "pluto", "kind": "moon", "name": { "en": "Charon", "ko": "카론" }, "ids": { "naif": 901, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#A79F98", "textureKey": null, "priority": 77, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "명왕성 지름의 절반에 이르는 위성. 두 천체는 서로 같은 면을 마주 본다.", "badges": ["명왕성의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "Half the diameter of Pluto; the two are mutually tidally locked.", "badges": ["Moon of Pluto"] }
+    }
+  },
+  {
+    "id": "vanth", "parent": "orcus", "kind": "moon", "name": { "en": "Vanth", "ko": "반트" }, "designation": "(90482) Orcus I Vanth", "ids": { "naif": null, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#9A8F8A", "surfaceIsArtistic": true, "priority": 90, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "오르쿠스의 큰 위성.", "badges": ["오르쿠스의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "A large moon of Orcus.", "badges": ["Moon of Orcus"] }
+    }
+  },
+  {
+    "id": "dysnomia", "parent": "eris", "kind": "moon", "name": { "en": "Dysnomia", "ko": "디스노미아" }, "designation": "(136199) Eris I Dysnomia", "ids": { "naif": null, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#8F8A86", "surfaceIsArtistic": true, "priority": 91, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "에리스의 위성.", "badges": ["에리스의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "The moon of Eris.", "badges": ["Moon of Eris"] }
+    }
+  },
+  {
+    "id": "hiiaka", "parent": "haumea", "kind": "moon", "name": { "en": "Hi'iaka", "ko": "히이아카" }, "designation": "(136108) Haumea I Hi'iaka", "ids": { "naif": null, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#C7CDD2", "surfaceIsArtistic": true, "priority": 92, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "하우메아의 두 위성 중 바깥쪽의 큰 위성.", "badges": ["하우메아의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "The larger, outer moon of Haumea.", "badges": ["Moon of Haumea"] }
+    }
+  },
+  {
+    "id": "namaka", "parent": "haumea", "kind": "moon", "name": { "en": "Namaka", "ko": "나마카" }, "designation": "(136108) Haumea II Namaka", "ids": { "naif": null, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#C0C6CB", "surfaceIsArtistic": true, "priority": 93, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "하우메아의 두 위성 중 안쪽의 작은 위성.", "badges": ["하우메아의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "The smaller, inner moon of Haumea.", "badges": ["Moon of Haumea"] }
+    }
+  },
+  {
+    "id": "mk2", "parent": "makemake", "kind": "moon", "name": { "en": "S/2015 (136472) 1", "ko": "MK2" }, "designation": "S/2015 (136472) 1", "ids": { "naif": null, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#6E6660", "surfaceIsArtistic": true, "priority": 94, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "마케마케의 어두운 위성. 궤도가 아직 확정되지 않았다.", "badges": ["마케마케의 위성", "궤도 미확정"] },
+      "en": { "classLabel": "Moon", "summary": "A dark moon of Makemake whose orbit is not yet settled.", "badges": ["Moon of Makemake", "Orbit undetermined"] }
+    }
+  },
+  {
+    "id": "weywot", "parent": "quaoar", "kind": "moon", "name": { "en": "Weywot", "ko": "웨이워트" }, "designation": "(50000) Quaoar I Weywot", "ids": { "naif": null, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#8C7468", "surfaceIsArtistic": true, "priority": 95, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "콰오아의 위성.", "badges": ["콰오아의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "A moon of Quaoar.", "badges": ["Moon of Quaoar"] }
+    }
+  },
+  {
+    "id": "xiangliu", "parent": "gonggong", "kind": "moon", "name": { "en": "Xiangliu", "ko": "샹류" }, "designation": "(225088) Gonggong I Xiangliu", "ids": { "naif": null, "mpc": null },
+    "ephemeris": { "class": "moon", "ttlDays": 30 },
+    "display": { "color": "#8A6A62", "surfaceIsArtistic": true, "priority": 96, "showOnMain": false, "showWhenSelected": true },
+    "i18n": {
+      "ko": { "classLabel": "위성", "summary": "공공의 위성.", "badges": ["공공의 위성"] },
+      "en": { "classLabel": "Moon", "summary": "The moon of Gonggong.", "badges": ["Moon of Gonggong"] }
+    }
+  }
+]

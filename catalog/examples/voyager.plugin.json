@@ -1,0 +1,58 @@
+{
+  "$schema": "../../contracts/catalog.schema.json",
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "bodies": [
+    {
+      "id": "voyager1",
+      "parent": "sun",
+      "kind": "spacecraft",
+      "name": { "en": "Voyager 1", "ko": "보이저 1호" },
+      "ephemeris": {
+        "class": "spacecraft",
+        "horizons": { "command": "-31", "center": "500@10" },
+        "sampleStepDays": 10,
+        "ttlDays": 7
+      },
+      "display": { "color": "#F5F58A", "presets": ["deep"], "priority": 80, "orbitStyle": "trail" },
+      "i18n": {
+        "ko": { "classLabel": "탐사선", "summary": "1977년 발사. 성간 공간에 진입한 최초의 탐사선.", "badges": ["성간 공간"] },
+        "en": { "classLabel": "Spacecraft", "summary": "Launched 1977; first spacecraft to enter interstellar space.", "badges": ["Interstellar space"] }
+      }
+    },
+    {
+      "id": "voyager2",
+      "parent": "sun",
+      "kind": "spacecraft",
+      "name": { "en": "Voyager 2", "ko": "보이저 2호" },
+      "ephemeris": {
+        "class": "spacecraft",
+        "horizons": { "command": "-32", "center": "500@10" },
+        "sampleStepDays": 10,
+        "ttlDays": 7
+      },
+      "display": { "color": "#F0D98A", "presets": ["deep"], "priority": 81, "orbitStyle": "trail" },
+      "i18n": {
+        "ko": { "classLabel": "탐사선", "summary": "1977년 발사. 천왕성과 해왕성을 방문한 유일한 탐사선.", "badges": ["성간 공간"] },
+        "en": { "classLabel": "Spacecraft", "summary": "Launched 1977; the only spacecraft to have visited Uranus and Neptune.", "badges": ["Interstellar space"] }
+      }
+    },
+    {
+      "id": "new_horizons",
+      "parent": "sun",
+      "kind": "spacecraft",
+      "name": { "en": "New Horizons", "ko": "뉴호라이즌스" },
+      "ephemeris": {
+        "class": "spacecraft",
+        "horizons": { "command": "-98", "center": "500@10" },
+        "sampleStepDays": 10,
+        "ttlDays": 7
+      },
+      "display": { "color": "#8AD9F5", "presets": ["deep"], "priority": 82, "orbitStyle": "trail" },
+      "i18n": {
+        "ko": { "classLabel": "탐사선", "summary": "2006년 발사. 2015년에 명왕성을 처음으로 근접 통과했다.", "badges": ["명왕성 탐사"] },
+        "en": { "classLabel": "Spacecraft", "summary": "Launched 2006; made the first flyby of Pluto in 2015.", "badges": ["Pluto flyby"] }
+      }
+    }
+  ]
+}

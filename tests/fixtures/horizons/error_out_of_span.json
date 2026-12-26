@@ -1,0 +1,12 @@
+{
+  "kind": "epochs",
+  "command": "599",
+  "center": "500@10",
+  "grid": null,
+  "epochs": [
+    1000000.5
+  ],
+  "capturedUtc": "2026-12-26T12:38:28Z",
+  "httpStatus": 200,
+  "body": "{\"signature\":{\"version\":\"1.2\",\"source\":\"NASA/JPL Horizons API\"},\"result\":\"\\nNo ephemeris for target \\\"Jupiter\\\" prior to A.D. 1600-JAN-11 00:00:00.0000 TDB\\n\",\"error\":\"No ephemeris for target \\\"Jupiter\\\" prior to A.D. 1600-JAN-11 00:00:00.0000 TDB\"}\n"
+}

@@ -1,0 +1,2353 @@
+{
+  "$schema": "../contracts/catalog.schema.json",
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "generated": {
+    "tool": "CatalogBuilder build-catalog",
+    "sources": [
+      "JPL Horizons",
+      "JPL SSD",
+      "JPL SBDB",
+      "NAIF generic kernels",
+      "IAU WGCCRE 2015"
+    ]
+  },
+  "bodies": [
+    {
+      "id": "sun",
+      "parent": null,
+      "kind": "star",
+      "name": {
+        "en": "Sun",
+        "ko": "태양"
+      },
+      "ids": {
+        "naif": 10,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "fixed",
+        "horizons": {
+          "command": "10",
+          "center": "500@0"
+        },
+        "sampleStepDays": 30,
+        "ttlDays": 180
+      },
+      "display": {
+        "color": "#FFD27A",
+        "textureKey": "sun",
+        "presets": [
+          "inner",
+          "planets8",
+          "kuiper",
+          "deep"
+        ],
+        "priority": 0
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "항성",
+          "summary": "태양계의 중심 별.",
+          "badges": [
+            "G형 주계열성"
+          ]
+        },
+        "en": {
+          "classLabel": "Star",
+          "summary": "The star at the center of the Solar System.",
+          "badges": [
+            "G-type main sequence"
+          ]
+        }
+      },
+      "physical": {
+        "gmKm3S2": 132712440041.279,
+        "pole": {
+          "raDeg": 286.13,
+          "decDeg": 63.87
+        },
+        "radiusKm": 695700,
+        "sources": [
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      }
+    },
+    {
+      "id": "mercury",
+      "parent": "sun",
+      "kind": "planet",
+      "subclass": "terrestrial",
+      "name": {
+        "en": "Mercury",
+        "ko": "수성"
+      },
+      "ids": {
+        "naif": 199,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "planet_inner",
+        "horizons": {
+          "command": "199",
+          "altCommand": "1",
+          "center": "500@10"
+        },
+        "sampleStepDays": 0.5,
+        "ttlDays": 30,
+        "elementsRef": "standish:mercury"
+      },
+      "display": {
+        "color": "#B5A79A",
+        "textureKey": "mercury",
+        "presets": [
+          "inner",
+          "planets8",
+          "kuiper",
+          "deep"
+        ],
+        "priority": 10
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "암석 행성",
+          "summary": "태양에 가장 가까운 행성.",
+          "badges": [
+            "위성 없음"
+          ]
+        },
+        "en": {
+          "classLabel": "Terrestrial planet",
+          "summary": "The planet closest to the Sun.",
+          "badges": [
+            "No moons"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 2439.4,
+        "massKg": 3.30103E+23,
+        "densityGcc": 5.4289,
+        "rotationPeriodH": 1407.5088,
+        "orbitalPeriodD": 87.969257175,
+        "albedo": 0.106,
+        "surfaceGravityMs2": 3.7,
+        "gmKm3S2": 22031.8685514,
+        "pole": {
+          "raDeg": 281.0103,
+          "decDeg": 61.4155
+        },
+        "sources": [
+          "JPL SSD Planetary Physical Parameters",
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      }
+    },
+    {
+      "id": "venus",
+      "parent": "sun",
+      "kind": "planet",
+      "subclass": "terrestrial",
+      "name": {
+        "en": "Venus",
+        "ko": "금성"
+      },
+      "ids": {
+        "naif": 299,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "planet_inner",
+        "horizons": {
+          "command": "299",
+          "altCommand": "2",
+          "center": "500@10"
+        },
+        "sampleStepDays": 2,
+        "ttlDays": 30,
+        "elementsRef": "standish:venus"
+      },
+      "display": {
+        "color": "#E8CF9A",
+        "textureKey": "venus",
+        "presets": [
+          "inner",
+          "planets8",
+          "kuiper",
+          "deep"
+        ],
+        "priority": 20
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "암석 행성",
+          "summary": "두꺼운 이산화탄소 대기로 덮인 행성. 자전 방향이 공전과 반대다.",
+          "badges": [
+            "위성 없음",
+            "역행 자전"
+          ]
+        },
+        "en": {
+          "classLabel": "Terrestrial planet",
+          "summary": "Shrouded in a dense carbon dioxide atmosphere; rotates in the retrograde direction.",
+          "badges": [
+            "No moons",
+            "Retrograde spin"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 6051.8,
+        "massKg": 4.86731E+24,
+        "densityGcc": 5.243,
+        "rotationPeriodH": -5832.432,
+        "orbitalPeriodD": 224.700799215,
+        "albedo": 0.65,
+        "surfaceGravityMs2": 8.87,
+        "gmKm3S2": 324858.592,
+        "pole": {
+          "raDeg": 272.76,
+          "decDeg": 67.16
+        },
+        "sources": [
+          "JPL SSD Planetary Physical Parameters",
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      }
+    },
+    {
+      "id": "earth",
+      "parent": "sun",
+      "kind": "planet",
+      "subclass": "terrestrial",
+      "name": {
+        "en": "Earth",
+        "ko": "지구"
+      },
+      "ids": {
+        "naif": 399,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "planet_inner",
+        "horizons": {
+          "command": "399",
+          "altCommand": "3",
+          "center": "500@10"
+        },
+        "sampleStepDays": 3,
+        "ttlDays": 30,
+        "elementsRef": "standish:emb"
+      },
+      "display": {
+        "color": "#5B9BE6",
+        "textureKey": "earth",
+        "presets": [
+          "inner",
+          "planets8",
+          "kuiper",
+          "deep"
+        ],
+        "priority": 30
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "암석 행성",
+          "summary": "태양에서 세 번째 행성. 표면에 액체 물이 안정적으로 존재한다.",
+          "badges": [
+            "위성 1개",
+            "관측 기준점"
+          ]
+        },
+        "en": {
+          "classLabel": "Terrestrial planet",
+          "summary": "Third planet from the Sun, with stable liquid water on its surface.",
+          "badges": [
+            "1 moon",
+            "Observer's home"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 6371.0084,
+        "massKg": 5.97217E+24,
+        "densityGcc": 5.5134,
+        "rotationPeriodH": 23.93447232,
+        "orbitalPeriodD": 365.25635535,
+        "albedo": 0.367,
+        "surfaceGravityMs2": 9.8,
+        "gmKm3S2": 398600.435507023,
+        "pole": {
+          "raDeg": 0,
+          "decDeg": 90
+        },
+        "sources": [
+          "JPL SSD Planetary Physical Parameters",
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      }
+    },
+    {
+      "id": "mars",
+      "parent": "sun",
+      "kind": "planet",
+      "subclass": "terrestrial",
+      "name": {
+        "en": "Mars",
+        "ko": "화성"
+      },
+      "ids": {
+        "naif": 499,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "planet_inner",
+        "horizons": {
+          "command": "499",
+          "altCommand": "4",
+          "center": "500@10"
+        },
+        "sampleStepDays": 5,
+        "ttlDays": 30,
+        "elementsRef": "standish:mars"
+      },
+      "display": {
+        "color": "#D9714E",
+        "textureKey": "mars",
+        "presets": [
+          "inner",
+          "planets8",
+          "kuiper",
+          "deep"
+        ],
+        "priority": 40
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "암석 행성",
+          "summary": "산화철이 많아 붉게 보이는 행성.",
+          "badges": [
+            "위성 2개"
+          ]
+        },
+        "en": {
+          "classLabel": "Terrestrial planet",
+          "summary": "Reddish planet rich in iron oxide.",
+          "badges": [
+            "2 moons"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 3389.5,
+        "massKg": 6.41691E+23,
+        "densityGcc": 3.934,
+        "rotationPeriodH": 24.62296224,
+        "orbitalPeriodD": 686.9795859,
+        "albedo": 0.15,
+        "surfaceGravityMs2": 3.71,
+        "gmKm3S2": 42828.3736206991,
+        "pole": {
+          "raDeg": 317.269202,
+          "decDeg": 54.432516
+        },
+        "sources": [
+          "JPL SSD Planetary Physical Parameters",
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      }
+    },
+    {
+      "id": "jupiter",
+      "parent": "sun",
+      "kind": "planet",
+      "subclass": "gas_giant",
+      "name": {
+        "en": "Jupiter",
+        "ko": "목성"
+      },
+      "ids": {
+        "naif": 599,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "planet_outer",
+        "horizons": {
+          "command": "5",
+          "altCommand": "599",
+          "center": "500@10"
+        },
+        "sampleStepDays": 30,
+        "ttlDays": 180,
+        "elementsRef": "standish:jupiter"
+      },
+      "display": {
+        "color": "#D8B48A",
+        "textureKey": "jupiter",
+        "presets": [
+          "planets8",
+          "kuiper",
+          "deep"
+        ],
+        "priority": 41
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "가스 행성",
+          "summary": "태양계에서 가장 크고 무거운 행성.",
+          "badges": [
+            "갈릴레이 위성 4개"
+          ]
+        },
+        "en": {
+          "classLabel": "Gas giant",
+          "summary": "The largest and most massive planet in the Solar System.",
+          "badges": [
+            "4 Galilean moons"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 69911,
+        "massKg": 1.898125E+27,
+        "densityGcc": 1.3262,
+        "rotationPeriodH": 9.92496,
+        "orbitalPeriodD": 4332.82012875,
+        "albedo": 0.52,
+        "surfaceGravityMs2": 24.79,
+        "gmKm3S2": 126686531.90037,
+        "pole": {
+          "raDeg": 268.056595,
+          "decDeg": 64.495303
+        },
+        "sources": [
+          "JPL SSD Planetary Physical Parameters",
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      }
+    },
+    {
+      "id": "saturn",
+      "parent": "sun",
+      "kind": "planet",
+      "subclass": "gas_giant",
+      "name": {
+        "en": "Saturn",
+        "ko": "토성"
+      },
+      "ids": {
+        "naif": 699,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "planet_outer",
+        "horizons": {
+          "command": "6",
+          "altCommand": "699",
+          "center": "500@10"
+        },
+        "sampleStepDays": 60,
+        "ttlDays": 180,
+        "elementsRef": "standish:saturn"
+      },
+      "display": {
+        "color": "#E6D3A3",
+        "textureKey": "saturn",
+        "ringKey": "saturn_ring",
+        "presets": [
+          "planets8",
+          "kuiper",
+          "deep"
+        ],
+        "priority": 42
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "가스 행성",
+          "summary": "넓고 밝은 고리를 가진 행성.",
+          "badges": [
+            "고리"
+          ]
+        },
+        "en": {
+          "classLabel": "Gas giant",
+          "summary": "Known for its broad, bright ring system.",
+          "badges": [
+            "Rings"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 58232,
+        "massKg": 5.68317E+26,
+        "densityGcc": 0.6871,
+        "rotationPeriodH": 10.65624,
+        "orbitalPeriodD": 10755.6986445,
+        "albedo": 0.47,
+        "surfaceGravityMs2": 10.44,
+        "gmKm3S2": 37931206.2343617,
+        "pole": {
+          "raDeg": 40.589,
+          "decDeg": 83.537
+        },
+        "sources": [
+          "JPL SSD Planetary Physical Parameters",
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      }
+    },
+    {
+      "id": "uranus",
+      "parent": "sun",
+      "kind": "planet",
+      "subclass": "ice_giant",
+      "name": {
+        "en": "Uranus",
+        "ko": "천왕성"
+      },
+      "ids": {
+        "naif": 799,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "planet_outer",
+        "horizons": {
+          "command": "7",
+          "altCommand": "799",
+          "center": "500@10"
+        },
+        "sampleStepDays": 120,
+        "ttlDays": 180,
+        "elementsRef": "standish:uranus"
+      },
+      "display": {
+        "color": "#9FD9DE",
+        "textureKey": "uranus",
+        "presets": [
+          "planets8",
+          "kuiper",
+          "deep"
+        ],
+        "priority": 43
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "얼음 행성",
+          "summary": "자전축이 궤도면에 거의 누워 있는 행성.",
+          "badges": [
+            "누운 자전축"
+          ]
+        },
+        "en": {
+          "classLabel": "Ice giant",
+          "summary": "Its spin axis lies almost in its orbital plane.",
+          "badges": [
+            "Tilted on its side"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 25362,
+        "massKg": 8.68099E+25,
+        "densityGcc": 1.27,
+        "rotationPeriodH": -17.23992,
+        "orbitalPeriodD": 30687.1530015,
+        "albedo": 0.51,
+        "surfaceGravityMs2": 8.87,
+        "gmKm3S2": 5793951.25652721,
+        "pole": {
+          "raDeg": 257.311,
+          "decDeg": -15.175
+        },
+        "sources": [
+          "JPL SSD Planetary Physical Parameters",
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      }
+    },
+    {
+      "id": "neptune",
+      "parent": "sun",
+      "kind": "planet",
+      "subclass": "ice_giant",
+      "name": {
+        "en": "Neptune",
+        "ko": "해왕성"
+      },
+      "ids": {
+        "naif": 899,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "planet_outer",
+        "horizons": {
+          "command": "8",
+          "altCommand": "899",
+          "center": "500@10"
+        },
+        "sampleStepDays": 120,
+        "ttlDays": 180,
+        "elementsRef": "standish:neptune"
+      },
+      "display": {
+        "color": "#5677D8",
+        "textureKey": "neptune",
+        "presets": [
+          "planets8",
+          "kuiper",
+          "deep"
+        ],
+        "priority": 44
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "얼음 행성",
+          "summary": "태양에서 가장 먼 행성.",
+          "badges": [
+            "가장 먼 행성"
+          ]
+        },
+        "en": {
+          "classLabel": "Ice giant",
+          "summary": "The most distant planet from the Sun.",
+          "badges": [
+            "Most distant planet"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 24622,
+        "massKg": 1.024092E+26,
+        "densityGcc": 1.638,
+        "rotationPeriodH": 16.11,
+        "orbitalPeriodD": 60190.02963,
+        "albedo": 0.41,
+        "surfaceGravityMs2": 11.15,
+        "gmKm3S2": 6835103.14546229,
+        "pole": {
+          "raDeg": 299.36,
+          "decDeg": 43.46
+        },
+        "sources": [
+          "JPL SSD Planetary Physical Parameters",
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      }
+    },
+    {
+      "id": "ceres",
+      "parent": "sun",
+      "kind": "dwarf_planet",
+      "subclass": "main_belt",
+      "name": {
+        "en": "Ceres",
+        "ko": "세레스"
+      },
+      "designation": "(1) Ceres",
+      "ids": {
+        "naif": 2000001,
+        "mpc": 1
+      },
+      "ephemeris": {
+        "class": "small_body",
+        "horizons": {
+          "command": "1;",
+          "altCommand": "DES=A801 AA;",
+          "center": "500@10"
+        },
+        "sampleStepDays": 20,
+        "ttlDays": 90,
+        "elementsRef": "ladder:sun",
+        "fallbackElements": {
+          "center": "sun",
+          "frame": "ECLIPJ2000",
+          "model": "osculating",
+          "epochJdTdb": 2461406.75,
+          "aAu": 2.766686748499667,
+          "e": 0.07990825677895862,
+          "iDeg": 10.58607441991268,
+          "nodeDeg": 80.24702737284032,
+          "argpDeg": 73.05916233271437,
+          "m0Deg": 318.8511498018413,
+          "nDegPerDay": 0.2141726887721157,
+          "qAu": 2.545605633373613,
+          "tpJdTdb": 2461598.879306655,
+          "source": "horizons_elements",
+          "solutionId": "JPL#48"
+        }
+      },
+      "display": {
+        "color": "#A9A296",
+        "textureKey": "ceres",
+        "marker": "dwarf",
+        "presets": [
+          "inner",
+          "planets8",
+          "kuiper",
+          "deep"
+        ],
+        "priority": 45
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "왜소행성",
+          "summary": "소행성대에서 가장 큰 천체이자 이 영역의 유일한 왜소행성.",
+          "badges": [
+            "소행성대"
+          ]
+        },
+        "en": {
+          "classLabel": "Dwarf planet",
+          "summary": "The largest object in the asteroid belt and its only dwarf planet.",
+          "badges": [
+            "Asteroid belt"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 469.7,
+        "massKg": 9.38416E+20,
+        "densityGcc": 2.162,
+        "rotationPeriodH": 9.07417008,
+        "orbitalPeriodD": 1683.8025,
+        "albedo": 0.09,
+        "surfaceGravityMs2": 0.27,
+        "gmKm3S2": 62.6288886444099,
+        "pole": {
+          "raDeg": 291.418,
+          "decDeg": 66.764
+        },
+        "sources": [
+          "JPL SSD Planetary Physical Parameters",
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      },
+      "discovery": {
+        "year": 1801,
+        "date": "1801-01-01",
+        "by": "Piazzi, G.",
+        "site": "Palermo",
+        "source": "JPL SBDB"
+      }
+    },
+    {
+      "id": "pluto",
+      "parent": "sun",
+      "kind": "dwarf_planet",
+      "subclass": "plutoid",
+      "tags": [
+        "tno",
+        "plutino"
+      ],
+      "name": {
+        "en": "Pluto",
+        "ko": "명왕성"
+      },
+      "designation": "(134340) Pluto",
+      "ids": {
+        "naif": 999,
+        "mpc": 134340
+      },
+      "ephemeris": {
+        "class": "tno",
+        "horizons": {
+          "command": "9",
+          "altCommand": "999",
+          "center": "500@10"
+        },
+        "sampleStepDays": 120,
+        "ttlDays": 180,
+        "elementsRef": "ladder:ssb",
+        "fallbackElements": {
+          "center": "ssb",
+          "frame": "ECLIPJ2000",
+          "model": "osculating",
+          "epochJdTdb": 2462502.5,
+          "aAu": 39.4894581236878,
+          "e": 0.2490292523694524,
+          "iDeg": 17.14059010540706,
+          "nodeDeg": 110.3009227353719,
+          "argpDeg": 113.775227998718,
+          "m0Deg": 58.3976600982399,
+          "nDegPerDay": 0.003974417523204967,
+          "qAu": 29.65542789067102,
+          "tpJdTdb": 2447809.111658871,
+          "source": "horizons_elements",
+          "solutionId": "DE441"
+        }
+      },
+      "display": {
+        "color": "#D8C3A5",
+        "textureKey": "pluto",
+        "marker": "dwarf",
+        "presets": [
+          "kuiper",
+          "deep"
+        ],
+        "priority": 50
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "왜소행성 · 플루토이드",
+          "summary": "카이퍼 벨트에서 가장 큰 천체 중 하나. 카론과 공통 질량중심을 도는 이중계를 이룬다.",
+          "badges": [
+            "플루티노 2:3",
+            "이중계(Pluto–Charon)"
+          ]
+        },
+        "en": {
+          "classLabel": "Dwarf planet · Plutoid",
+          "summary": "One of the largest Kuiper belt objects; forms a binary system with Charon.",
+          "badges": [
+            "Plutino 2:3",
+            "Binary (Pluto–Charon)"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 1188.3,
+        "massKg": 1.30246E+22,
+        "densityGcc": 1.853,
+        "rotationPeriodH": -153.2928,
+        "orbitalPeriodD": 90553.0174125,
+        "albedo": 0.3,
+        "surfaceGravityMs2": 0.62,
+        "gmKm3S2": 869.613817760875,
+        "pole": {
+          "raDeg": 132.993,
+          "decDeg": -6.163
+        },
+        "sources": [
+          "JPL SSD Planetary Physical Parameters",
+          "NAIF gm_de440.tpc",
+          "IAU WGCCRE 2015 (NAIF pck00011.tpc)"
+        ]
+      },
+      "discovery": {
+        "year": 1930,
+        "date": "1930-01-23",
+        "by": "Tombaugh, C. W.",
+        "site": "Flagstaff",
+        "source": "JPL SBDB"
+      }
+    },
+    {
+      "id": "haumea",
+      "parent": "sun",
+      "kind": "dwarf_planet",
+      "subclass": "plutoid",
+      "tags": [
+        "tno"
+      ],
+      "name": {
+        "en": "Haumea",
+        "ko": "하우메아"
+      },
+      "designation": "(136108) Haumea",
+      "ids": {
+        "naif": null,
+        "mpc": 136108
+      },
+      "ephemeris": {
+        "class": "tno",
+        "horizons": {
+          "command": "136108;",
+          "altCommand": "DES=2003 EL61;",
+          "center": "500@10"
+        },
+        "sampleStepDays": 120,
+        "ttlDays": 180,
+        "elementsRef": "ladder:ssb",
+        "fallbackElements": {
+          "center": "ssb",
+          "frame": "ECLIPJ2000",
+          "model": "osculating",
+          "epochJdTdb": 2462502.5,
+          "aAu": 43.10235221915963,
+          "e": 0.1950290120363603,
+          "iDeg": 28.20483098846053,
+          "nodeDeg": 121.9461749730375,
+          "argpDeg": 239.9472316967708,
+          "m0Deg": 228.6181151842684,
+          "nDegPerDay": 0.003485329145673949,
+          "qAu": 34.6961430494137,
+          "tpJdTdb": 2500198.189366614,
+          "source": "horizons_elements",
+          "solutionId": "JPL#132"
+        }
+      },
+      "display": {
+        "color": "#D9DEE3",
+        "textureKey": null,
+        "surfaceIsArtistic": true,
+        "marker": "dwarf",
+        "presets": [
+          "kuiper",
+          "deep"
+        ],
+        "priority": 52
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "왜소행성 · 플루토이드",
+          "summary": "빠른 자전으로 길쭉한 모양이 된 왜소행성. 고리가 확인되었다.",
+          "badges": [
+            "빠른 자전",
+            "고리"
+          ]
+        },
+        "en": {
+          "classLabel": "Dwarf planet · Plutoid",
+          "summary": "Elongated by its rapid rotation; a ring has been detected around it.",
+          "badges": [
+            "Fast rotator",
+            "Ring"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 715,
+        "massKg": 4.006E+21,
+        "densityGcc": 2.6,
+        "rotationPeriodH": 3.9144,
+        "orbitalPeriodD": 104026.8525,
+        "albedo": 0.72,
+        "surfaceGravityMs2": 0.35,
+        "sources": [
+          "JPL SSD Planetary Physical Parameters"
+        ]
+      },
+      "discovery": {
+        "year": 2003,
+        "date": "2003-03-07",
+        "by": "Aceituno, F. J., Santos-Sanz, P., Ortiz, J. L.",
+        "site": "Sierra Nevada",
+        "source": "JPL SBDB"
+      }
+    },
+    {
+      "id": "makemake",
+      "parent": "sun",
+      "kind": "dwarf_planet",
+      "subclass": "plutoid",
+      "tags": [
+        "tno"
+      ],
+      "name": {
+        "en": "Makemake",
+        "ko": "마케마케"
+      },
+      "designation": "(136472) Makemake",
+      "ids": {
+        "naif": null,
+        "mpc": 136472
+      },
+      "ephemeris": {
+        "class": "tno",
+        "horizons": {
+          "command": "136472;",
+          "altCommand": "DES=2005 FY9;",
+          "center": "500@10"
+        },
+        "sampleStepDays": 120,
+        "ttlDays": 180,
+        "elementsRef": "ladder:ssb",
+        "fallbackElements": {
+          "center": "ssb",
+          "frame": "ECLIPJ2000",
+          "model": "osculating",
+          "epochJdTdb": 2462502.5,
+          "aAu": 45.4986623716844,
+          "e": 0.160386964259001,
+          "iDeg": 29.00211774837586,
+          "nodeDeg": 79.44126474716073,
+          "argpDeg": 296.0645874021145,
+          "m0Deg": 175.3250009824034,
+          "nDegPerDay": 0.003213640647918161,
+          "qAu": 38.2012700360447,
+          "tpJdTdb": 2407945.995340407,
+          "source": "horizons_elements",
+          "solutionId": "JPL#130"
+        }
+      },
+      "display": {
+        "color": "#D59A78",
+        "textureKey": null,
+        "surfaceIsArtistic": true,
+        "marker": "dwarf",
+        "presets": [
+          "kuiper",
+          "deep"
+        ],
+        "priority": 54
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "왜소행성 · 플루토이드",
+          "summary": "메탄 얼음 표면을 가진 밝은 카이퍼 벨트 천체.",
+          "badges": [
+            "메탄 얼음"
+          ]
+        },
+        "en": {
+          "classLabel": "Dwarf planet · Plutoid",
+          "summary": "A bright Kuiper belt object with a methane-ice surface.",
+          "badges": [
+            "Methane ice"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 714,
+        "massKg": 3.1E+21,
+        "densityGcc": 2.1,
+        "rotationPeriodH": 22.488,
+        "orbitalPeriodD": 112328.985,
+        "albedo": 0.81,
+        "surfaceGravityMs2": 0.4,
+        "sources": [
+          "JPL SSD Planetary Physical Parameters"
+        ]
+      },
+      "discovery": {
+        "year": 2005,
+        "date": "2005-03-31",
+        "by": "Brown, M. E., Trujillo, C. A., Rabinowitz, D.",
+        "site": "Palomar",
+        "source": "JPL SBDB"
+      }
+    },
+    {
+      "id": "eris",
+      "parent": "sun",
+      "kind": "dwarf_planet",
+      "subclass": "plutoid",
+      "tags": [
+        "tno",
+        "sdo"
+      ],
+      "name": {
+        "en": "Eris",
+        "ko": "에리스"
+      },
+      "designation": "(136199) Eris",
+      "ids": {
+        "naif": null,
+        "mpc": 136199
+      },
+      "ephemeris": {
+        "class": "tno",
+        "horizons": {
+          "command": "136199;",
+          "altCommand": "DES=2003 UB313;",
+          "center": "500@10"
+        },
+        "sampleStepDays": 120,
+        "ttlDays": 180,
+        "elementsRef": "ladder:ssb",
+        "fallbackElements": {
+          "center": "ssb",
+          "frame": "ECLIPJ2000",
+          "model": "osculating",
+          "epochJdTdb": 2462502.5,
+          "aAu": 67.835117567009,
+          "e": 0.4384311944756318,
+          "iDeg": 43.9929853987495,
+          "nodeDeg": 35.97646868111742,
+          "argpDeg": 151.2210790412381,
+          "m0Deg": 213.1864535900725,
+          "nDegPerDay": 0.001765279111568649,
+          "qAu": 38.09408594471032,
+          "tpJdTdb": 2545669.827731798,
+          "source": "horizons_elements",
+          "solutionId": "JPL#103"
+        }
+      },
+      "display": {
+        "color": "#E4E6E8",
+        "textureKey": null,
+        "surfaceIsArtistic": true,
+        "marker": "dwarf",
+        "presets": [
+          "deep"
+        ],
+        "priority": 56
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "왜소행성 · 플루토이드",
+          "summary": "명왕성보다 무거운 왜소행성. 발견을 계기로 행성의 정의가 새로 정해졌다.",
+          "badges": [
+            "산란원반"
+          ]
+        },
+        "en": {
+          "classLabel": "Dwarf planet · Plutoid",
+          "summary": "More massive than Pluto; its discovery led to the current definition of a planet.",
+          "badges": [
+            "Scattered disc"
+          ]
+        }
+      },
+      "physical": {
+        "radiusKm": 1200,
+        "massKg": 1.66E+22,
+        "densityGcc": 2.3,
+        "rotationPeriodH": 25.896,
+        "orbitalPeriodD": 203648.79,
+        "albedo": 0.84,
+        "surfaceGravityMs2": 0.77,
+        "sources": [
+          "JPL SSD Planetary Physical Parameters"
+        ]
+      },
+      "discovery": {
+        "year": 2003,
+        "date": "2003-10-21",
+        "by": "Brown, M. E., Trujillo, C. A., Rabinowitz, D.",
+        "site": "Palomar",
+        "source": "JPL SBDB"
+      }
+    },
+    {
+      "id": "orcus",
+      "parent": "sun",
+      "kind": "dwarf_candidate",
+      "subclass": "plutino",
+      "tags": [
+        "tno"
+      ],
+      "name": {
+        "en": "Orcus",
+        "ko": "오르쿠스"
+      },
+      "designation": "(90482) Orcus",
+      "provisionalDesignation": "2004 DW",
+      "ids": {
+        "naif": null,
+        "mpc": 90482
+      },
+      "ephemeris": {
+        "class": "tno",
+        "horizons": {
+          "command": "90482;",
+          "altCommand": "DES=2004 DW;",
+          "center": "500@10"
+        },
+        "sampleStepDays": 120,
+        "ttlDays": 180,
+        "elementsRef": "ladder:ssb",
+        "fallbackElements": {
+          "center": "ssb",
+          "frame": "ECLIPJ2000",
+          "model": "osculating",
+          "epochJdTdb": 2462502.5,
+          "aAu": 39.27987706133951,
+          "e": 0.2238456799538182,
+          "iDeg": 20.56751606318109,
+          "nodeDeg": 268.5827693293198,
+          "argpDeg": 73.02224449730305,
+          "m0Deg": 194.9625149907311,
+          "nDegPerDay": 0.004006268713823324,
+          "qAu": 30.48724627204158,
+          "tpJdTdb": 2503697.311631037,
+          "source": "horizons_elements",
+          "solutionId": "JPL#61"
+        }
+      },
+      "display": {
+        "color": "#B9C4CF",
+        "textureKey": null,
+        "surfaceIsArtistic": true,
+        "marker": "candidate",
+        "presets": [
+          "kuiper",
+          "deep"
+        ],
+        "priority": 60
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "왜소행성 후보 · 플루티노",
+          "summary": "해왕성과 2:3 공명을 이루는 카이퍼 벨트 천체. 궤도가 명왕성과 거의 같지만 위상이 반대여서 '반(反)명왕성'으로 불린다.",
+          "badges": [
+            "플루티노 2:3",
+            "위성 반트(Vanth)"
+          ]
+        },
+        "en": {
+          "classLabel": "Dwarf planet candidate · Plutino",
+          "summary": "In 2:3 resonance with Neptune. Its orbit mirrors Pluto's but with opposite phase, earning the nickname 'anti-Pluto'.",
+          "badges": [
+            "Plutino 2:3",
+            "Moon: Vanth"
+          ]
+        }
+      },
+      "physical": {
+        "rotationPeriodH": 13.188,
+        "sources": [
+          "JPL SBDB (LCDB)"
+        ]
+      },
+      "discovery": {
+        "year": 2004,
+        "date": "2004-02-17",
+        "by": "Brown, M., Trujillo, C.",
+        "site": "Palomar",
+        "source": "JPL SBDB"
+      }
+    },
+    {
+      "id": "quaoar",
+      "parent": "sun",
+      "kind": "dwarf_candidate",
+      "subclass": "cubewano",
+      "tags": [
+        "tno"
+      ],
+      "name": {
+        "en": "Quaoar",
+        "ko": "콰오아"
+      },
+      "designation": "(50000) Quaoar",
+      "provisionalDesignation": "2002 LM60",
+      "ids": {
+        "naif": null,
+        "mpc": 50000
+      },
+      "ephemeris": {
+        "class": "tno",
+        "horizons": {
+          "command": "50000;",
+          "altCommand": "DES=2002 LM60;",
+          "center": "500@10"
+        },
+        "sampleStepDays": 120,
+        "ttlDays": 180,
+        "elementsRef": "ladder:ssb",
+        "fallbackElements": {
+          "center": "ssb",
+          "frame": "ECLIPJ2000",
+          "model": "osculating",
+          "epochJdTdb": 2462502.5,
+          "aAu": 43.33476378624582,
+          "e": 0.03692688617015091,
+          "iDeg": 7.99082123096855,
+          "nodeDeg": 188.9125159782187,
+          "argpDeg": 157.5585389728103,
+          "m0Deg": 303.0231850363359,
+          "nDegPerDay": 0.003457328170849391,
+          "qAu": 41.73454589670075,
+          "tpJdTdb": 2478982.513509873,
+          "source": "horizons_elements",
+          "solutionId": "JPL#52"
+        }
+      },
+      "display": {
+        "color": "#C08A70",
+        "textureKey": null,
+        "surfaceIsArtistic": true,
+        "marker": "candidate",
+        "presets": [
+          "kuiper",
+          "deep"
+        ],
+        "priority": 62
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "왜소행성 후보 · 고전 카이퍼 벨트 천체",
+          "summary": "거의 원에 가까운 궤도를 도는 카이퍼 벨트 천체. 로슈 한계 밖에 고리가 있다.",
+          "badges": [
+            "고리",
+            "위성 웨이워트(Weywot)"
+          ]
+        },
+        "en": {
+          "classLabel": "Dwarf planet candidate · Classical KBO",
+          "summary": "Follows a nearly circular orbit and has rings beyond its Roche limit.",
+          "badges": [
+            "Rings",
+            "Moon: Weywot"
+          ]
+        }
+      },
+      "physical": {
+        "rotationPeriodH": 8.84,
+        "sources": [
+          "JPL SBDB (LCDB)"
+        ]
+      },
+      "discovery": {
+        "year": 2002,
+        "date": "2002-06-04",
+        "by": "Trujillo, C. A., Brown, M. E.",
+        "site": "Palomar",
+        "source": "JPL SBDB"
+      }
+    },
+    {
+      "id": "gonggong",
+      "parent": "sun",
+      "kind": "dwarf_candidate",
+      "subclass": "resonant",
+      "tags": [
+        "tno",
+        "sdo"
+      ],
+      "name": {
+        "en": "Gonggong",
+        "ko": "공공"
+      },
+      "designation": "(225088) Gonggong",
+      "provisionalDesignation": "2007 OR10",
+      "ids": {
+        "naif": null,
+        "mpc": 225088
+      },
+      "ephemeris": {
+        "class": "tno",
+        "horizons": {
+          "command": "225088;",
+          "altCommand": "DES=2007 OR10;",
+          "center": "500@10"
+        },
+        "sampleStepDays": 120,
+        "ttlDays": 180,
+        "elementsRef": "ladder:ssb",
+        "fallbackElements": {
+          "center": "ssb",
+          "frame": "ECLIPJ2000",
+          "model": "osculating",
+          "epochJdTdb": 2462502.5,
+          "aAu": 67.0662540164007,
+          "e": 0.5034103396754536,
+          "iDeg": 30.80268664775236,
+          "nodeDeg": 336.8394956655121,
+          "argpDeg": 206.9901766905442,
+          "m0Deg": 113.3295156245681,
+          "nDegPerDay": 0.00179572232110741,
+          "qAu": 33.30440830124418,
+          "tpJdTdb": 2399391.675852824,
+          "source": "horizons_elements",
+          "solutionId": "JPL#25"
+        }
+      },
+      "display": {
+        "color": "#B5564A",
+        "textureKey": null,
+        "surfaceIsArtistic": true,
+        "marker": "candidate",
+        "presets": [
+          "deep"
+        ],
+        "priority": 64
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "왜소행성 후보 · 공명 천체",
+          "summary": "붉은 표면을 가진 먼 천체. 해왕성과 3:10 공명 관계에 있다.",
+          "badges": [
+            "공명 3:10",
+            "위성 샹류(Xiangliu)"
+          ]
+        },
+        "en": {
+          "classLabel": "Dwarf planet candidate · Resonant",
+          "summary": "A distant object with a red surface in a 3:10 resonance with Neptune.",
+          "badges": [
+            "Resonance 3:10",
+            "Moon: Xiangliu"
+          ]
+        }
+      },
+      "physical": {
+        "rotationPeriodH": 22.4,
+        "sources": [
+          "JPL SBDB (LCDB)"
+        ]
+      },
+      "discovery": {
+        "year": 2007,
+        "date": "2007-07-17",
+        "by": "Schwamb, M. E., Brown, M. E., Rabinowitz, D.",
+        "site": "Palomar",
+        "source": "JPL SBDB"
+      }
+    },
+    {
+      "id": "sedna",
+      "parent": "sun",
+      "kind": "dwarf_candidate",
+      "subclass": "sednoid",
+      "tags": [
+        "tno"
+      ],
+      "name": {
+        "en": "Sedna",
+        "ko": "세드나"
+      },
+      "designation": "(90377) Sedna",
+      "provisionalDesignation": "2003 VB12",
+      "ids": {
+        "naif": null,
+        "mpc": 90377
+      },
+      "ephemeris": {
+        "class": "tno",
+        "horizons": {
+          "command": "90377;",
+          "altCommand": "DES=2003 VB12;",
+          "center": "500@10"
+        },
+        "sampleStepDays": 120,
+        "ttlDays": 365,
+        "elementsRef": "ladder:ssb",
+        "fallbackElements": {
+          "center": "ssb",
+          "frame": "ECLIPJ2000",
+          "model": "osculating",
+          "epochJdTdb": 2460676.25,
+          "aAu": 506.4439928318528,
+          "e": 0.8495559156593785,
+          "iDeg": 11.92852396407032,
+          "nodeDeg": 144.4015948052036,
+          "argpDeg": 311.2847431914369,
+          "m0Deg": 358.3842352001077,
+          "nDegPerDay": 8.653625951310789E-05,
+          "qAu": 76.19150277139629,
+          "tpJdTdb": 2479347.785018769,
+          "source": "horizons_elements",
+          "solutionId": "JPL#51"
+        }
+      },
+      "display": {
+        "color": "#C4533A",
+        "textureKey": null,
+        "surfaceIsArtistic": true,
+        "marker": "candidate",
+        "presets": [
+          "deep"
+        ],
+        "priority": 66
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "왜소행성 후보 · 세드나족",
+          "summary": "해왕성의 영향권 밖을 도는 극단적인 타원 궤도의 천체. 2076년 무렵 근일점을 지난다.",
+          "badges": [
+            "근일점 접근 중"
+          ]
+        },
+        "en": {
+          "classLabel": "Dwarf planet candidate · Sednoid",
+          "summary": "On an extreme orbit detached from Neptune's influence; reaches perihelion around 2076.",
+          "badges": [
+            "Approaching perihelion"
+          ]
+        }
+      },
+      "physical": {
+        "rotationPeriodH": 10.273,
+        "sources": [
+          "JPL SBDB (LCDB)"
+        ]
+      },
+      "discovery": {
+        "year": 2003,
+        "date": "2003-11-14",
+        "by": "Brown, M. E., Trujillo, C. A., Rabinowitz, D.",
+        "site": "Palomar",
+        "source": "JPL SBDB"
+      }
+    },
+    {
+      "id": "moon",
+      "parent": "earth",
+      "kind": "moon",
+      "name": {
+        "en": "Moon",
+        "ko": "달"
+      },
+      "ids": {
+        "naif": 301,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "horizons": {
+          "command": "301",
+          "center": "500@399"
+        },
+        "sampleStepDays": 0.125,
+        "ttlDays": 14
+      },
+      "display": {
+        "color": "#C9C7C2",
+        "textureKey": "moon",
+        "presets": [
+          "inner"
+        ],
+        "priority": 70,
+        "showOnMain": true,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "지구의 유일한 자연 위성.",
+          "badges": [
+            "지구의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "Earth's only natural satellite.",
+          "badges": [
+            "Moon of Earth"
+          ]
+        }
+      },
+      "physical": {
+        "gmKm3S2": 4902.80011845755,
+        "radiusKm": 1737.4,
+        "densityGcc": 3.344,
+        "sources": [
+          "NAIF gm_de440.tpc",
+          "JPL SSD Planetary Satellite Physical Parameters"
+        ]
+      },
+      "moonOrbit": {
+        "mode": "horizons",
+        "aKm": 384400,
+        "e": 0.0554,
+        "periodD": 27.322,
+        "incDeg": 5.16,
+        "nodeDeg": 125.08,
+        "argpDeg": 318.15,
+        "m0Deg": 135.27,
+        "epochJdTdb": 2451545,
+        "refPlane": "ecliptic",
+        "source": "JPL SSD Planetary Satellite Mean Elements (DE405/LE405)"
+      }
+    },
+    {
+      "id": "io",
+      "parent": "jupiter",
+      "kind": "moon",
+      "name": {
+        "en": "Io",
+        "ko": "이오"
+      },
+      "ids": {
+        "naif": 501,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 0.0367
+      },
+      "display": {
+        "color": "#E8D56B",
+        "textureKey": null,
+        "priority": 71,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "태양계에서 화산 활동이 가장 활발한 천체.",
+          "badges": [
+            "목성의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "The most volcanically active body in the Solar System.",
+          "badges": [
+            "Moon of Jupiter"
+          ]
+        }
+      },
+      "physical": {
+        "gmKm3S2": 5959.91546618054,
+        "radiusKm": 1821.49,
+        "densityGcc": 3.5276,
+        "sources": [
+          "NAIF gm_de440.tpc",
+          "JPL SSD Planetary Satellite Physical Parameters"
+        ]
+      },
+      "moonOrbit": {
+        "mode": "kepler",
+        "aKm": 421800,
+        "e": 0.004,
+        "periodD": 1.762732,
+        "incDeg": 0,
+        "nodeDeg": 0,
+        "argpDeg": 49.1,
+        "m0Deg": 330.9,
+        "epochJdTdb": 2451545,
+        "refPlane": "laplace",
+        "refPole": {
+          "raDeg": 268.1,
+          "decDeg": 64.5
+        },
+        "source": "JPL SSD Planetary Satellite Mean Elements (JUP365)"
+      }
+    },
+    {
+      "id": "europa",
+      "parent": "jupiter",
+      "kind": "moon",
+      "name": {
+        "en": "Europa",
+        "ko": "유로파"
+      },
+      "ids": {
+        "naif": 502,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 0.0734
+      },
+      "display": {
+        "color": "#D9CDB8",
+        "textureKey": null,
+        "priority": 72,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "얼음 껍질 아래에 바다가 있을 것으로 추정되는 위성.",
+          "badges": [
+            "목성의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "Thought to hide an ocean beneath its icy shell.",
+          "badges": [
+            "Moon of Jupiter"
+          ]
+        }
+      },
+      "physical": {
+        "gmKm3S2": 3202.71209960729,
+        "radiusKm": 1560.8,
+        "densityGcc": 3.013,
+        "sources": [
+          "NAIF gm_de440.tpc",
+          "JPL SSD Planetary Satellite Physical Parameters"
+        ]
+      },
+      "moonOrbit": {
+        "mode": "kepler",
+        "aKm": 671100,
+        "e": 0.009,
+        "periodD": 3.525463,
+        "incDeg": 0.5,
+        "nodeDeg": 184,
+        "argpDeg": 45,
+        "m0Deg": 345.4,
+        "epochJdTdb": 2451545,
+        "refPlane": "laplace",
+        "refPole": {
+          "raDeg": 268.1,
+          "decDeg": 64.5
+        },
+        "source": "JPL SSD Planetary Satellite Mean Elements (JUP365)"
+      }
+    },
+    {
+      "id": "ganymede",
+      "parent": "jupiter",
+      "kind": "moon",
+      "name": {
+        "en": "Ganymede",
+        "ko": "가니메데"
+      },
+      "ids": {
+        "naif": 503,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 0.1491
+      },
+      "display": {
+        "color": "#A89C8C",
+        "textureKey": null,
+        "priority": 73,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "태양계에서 가장 큰 위성.",
+          "badges": [
+            "목성의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "The largest moon in the Solar System.",
+          "badges": [
+            "Moon of Jupiter"
+          ]
+        }
+      },
+      "physical": {
+        "gmKm3S2": 9887.83275271964,
+        "radiusKm": 2631.2,
+        "densityGcc": 1.9416,
+        "sources": [
+          "NAIF gm_de440.tpc",
+          "JPL SSD Planetary Satellite Physical Parameters"
+        ]
+      },
+      "moonOrbit": {
+        "mode": "kepler",
+        "aKm": 1070400,
+        "e": 0.001,
+        "periodD": 7.155588,
+        "incDeg": 0.2,
+        "nodeDeg": 58.5,
+        "argpDeg": 198.3,
+        "m0Deg": 324.8,
+        "epochJdTdb": 2451545,
+        "refPlane": "laplace",
+        "refPole": {
+          "raDeg": 268.2,
+          "decDeg": 64.6
+        },
+        "source": "JPL SSD Planetary Satellite Mean Elements (JUP365)"
+      }
+    },
+    {
+      "id": "callisto",
+      "parent": "jupiter",
+      "kind": "moon",
+      "name": {
+        "en": "Callisto",
+        "ko": "칼리스토"
+      },
+      "ids": {
+        "naif": 504,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 0.3477
+      },
+      "display": {
+        "color": "#7D7266",
+        "textureKey": null,
+        "priority": 74,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "충돌구가 빽빽한 오래된 표면을 가진 위성.",
+          "badges": [
+            "목성의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "Has an ancient, heavily cratered surface.",
+          "badges": [
+            "Moon of Jupiter"
+          ]
+        }
+      },
+      "physical": {
+        "gmKm3S2": 7179.28340257984,
+        "radiusKm": 2410.3,
+        "densityGcc": 1.834,
+        "sources": [
+          "NAIF gm_de440.tpc",
+          "JPL SSD Planetary Satellite Physical Parameters"
+        ]
+      },
+      "moonOrbit": {
+        "mode": "kepler",
+        "aKm": 1882700,
+        "e": 0.007,
+        "periodD": 16.69044,
+        "incDeg": 0.3,
+        "nodeDeg": 309.1,
+        "argpDeg": 43.8,
+        "m0Deg": 87.4,
+        "epochJdTdb": 2451545,
+        "refPlane": "laplace",
+        "refPole": {
+          "raDeg": 268.7,
+          "decDeg": 64.8
+        },
+        "source": "JPL SSD Planetary Satellite Mean Elements (JUP365)"
+      }
+    },
+    {
+      "id": "titan",
+      "parent": "saturn",
+      "kind": "moon",
+      "name": {
+        "en": "Titan",
+        "ko": "타이탄"
+      },
+      "ids": {
+        "naif": 606,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 0.3322
+      },
+      "display": {
+        "color": "#D8A84E",
+        "textureKey": null,
+        "priority": 75,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "짙은 질소 대기와 메탄 호수를 가진 위성.",
+          "badges": [
+            "토성의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "Has a dense nitrogen atmosphere and methane lakes.",
+          "badges": [
+            "Moon of Saturn"
+          ]
+        }
+      },
+      "physical": {
+        "gmKm3S2": 8978.13709552105,
+        "radiusKm": 2574.76,
+        "densityGcc": 1.8814,
+        "sources": [
+          "NAIF gm_de440.tpc",
+          "JPL SSD Planetary Satellite Physical Parameters"
+        ]
+      },
+      "moonOrbit": {
+        "mode": "kepler",
+        "aKm": 1221900,
+        "e": 0.029,
+        "periodD": 15.945448,
+        "incDeg": 0.3,
+        "nodeDeg": 78.6,
+        "argpDeg": 78.3,
+        "m0Deg": 11.7,
+        "epochJdTdb": 2451545,
+        "refPlane": "laplace",
+        "refPole": {
+          "raDeg": 36.4,
+          "decDeg": 84
+        },
+        "source": "JPL SSD Planetary Satellite Mean Elements (SAT441)"
+      }
+    },
+    {
+      "id": "triton",
+      "parent": "neptune",
+      "kind": "moon",
+      "name": {
+        "en": "Triton",
+        "ko": "트리톤"
+      },
+      "ids": {
+        "naif": 801,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 0.1225
+      },
+      "display": {
+        "color": "#CDB9B0",
+        "textureKey": null,
+        "priority": 76,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "해왕성의 자전과 반대 방향으로 도는 큰 위성.",
+          "badges": [
+            "해왕성의 위성",
+            "역행 궤도"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "A large moon orbiting opposite to Neptune's rotation.",
+          "badges": [
+            "Moon of Neptune",
+            "Retrograde orbit"
+          ]
+        }
+      },
+      "physical": {
+        "gmKm3S2": 1428.49546291046,
+        "radiusKm": 1352.6,
+        "densityGcc": 2.0649,
+        "sources": [
+          "NAIF gm_de440.tpc",
+          "JPL SSD Planetary Satellite Physical Parameters"
+        ]
+      },
+      "moonOrbit": {
+        "mode": "kepler",
+        "aKm": 354800,
+        "e": 0,
+        "periodD": 5.8792,
+        "incDeg": 157.3,
+        "nodeDeg": 177.7,
+        "argpDeg": 0,
+        "m0Deg": 63,
+        "epochJdTdb": 2451545,
+        "refPlane": "parent_equator",
+        "source": "JPL SSD Planetary Satellite Mean Elements (NEP098)"
+      }
+    },
+    {
+      "id": "charon",
+      "parent": "pluto",
+      "kind": "moon",
+      "name": {
+        "en": "Charon",
+        "ko": "카론"
+      },
+      "ids": {
+        "naif": 901,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 0.1331
+      },
+      "display": {
+        "color": "#A79F98",
+        "textureKey": null,
+        "priority": 77,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "명왕성 지름의 절반에 이르는 위성. 두 천체는 서로 같은 면을 마주 본다.",
+          "badges": [
+            "명왕성의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "Half the diameter of Pluto; the two are mutually tidally locked.",
+          "badges": [
+            "Moon of Pluto"
+          ]
+        }
+      },
+      "physical": {
+        "gmKm3S2": 105.879988860188,
+        "radiusKm": 606,
+        "sources": [
+          "NAIF gm_de440.tpc",
+          "JPL SSD Planetary Satellite Physical Parameters"
+        ]
+      },
+      "moonOrbit": {
+        "mode": "kepler",
+        "aKm": 19600,
+        "e": 0,
+        "periodD": 6.387222,
+        "incDeg": 0,
+        "nodeDeg": 0,
+        "argpDeg": 0,
+        "m0Deg": 304.1,
+        "epochJdTdb": 2451545,
+        "refPlane": "parent_equator",
+        "source": "JPL SSD Planetary Satellite Mean Elements (PLU060)"
+      }
+    },
+    {
+      "id": "vanth",
+      "parent": "orcus",
+      "kind": "moon",
+      "name": {
+        "en": "Vanth",
+        "ko": "반트"
+      },
+      "designation": "(90482) Orcus I Vanth",
+      "ids": {
+        "naif": null,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 1
+      },
+      "display": {
+        "color": "#9A8F8A",
+        "surfaceIsArtistic": true,
+        "priority": 90,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "오르쿠스의 큰 위성.",
+          "badges": [
+            "오르쿠스의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "A large moon of Orcus.",
+          "badges": [
+            "Moon of Orcus"
+          ]
+        }
+      },
+      "discovery": {
+        "year": 2005,
+        "source": "JPL Small-Body Satellites API: Brown and Suer (2007), IAUC 8812"
+      },
+      "moonOrbit": {
+        "mode": "schematic"
+      }
+    },
+    {
+      "id": "dysnomia",
+      "parent": "eris",
+      "kind": "moon",
+      "name": {
+        "en": "Dysnomia",
+        "ko": "디스노미아"
+      },
+      "designation": "(136199) Eris I Dysnomia",
+      "ids": {
+        "naif": null,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 1
+      },
+      "display": {
+        "color": "#8F8A86",
+        "surfaceIsArtistic": true,
+        "priority": 91,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "에리스의 위성.",
+          "badges": [
+            "에리스의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "The moon of Eris.",
+          "badges": [
+            "Moon of Eris"
+          ]
+        }
+      },
+      "discovery": {
+        "year": 2005,
+        "source": "JPL Small-Body Satellites API: Brown et al. (2005), IAUC 8610"
+      },
+      "moonOrbit": {
+        "mode": "schematic"
+      }
+    },
+    {
+      "id": "hiiaka",
+      "parent": "haumea",
+      "kind": "moon",
+      "name": {
+        "en": "Hi'iaka",
+        "ko": "히이아카"
+      },
+      "designation": "(136108) Haumea I Hi'iaka",
+      "ids": {
+        "naif": null,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 1
+      },
+      "display": {
+        "color": "#C7CDD2",
+        "surfaceIsArtistic": true,
+        "priority": 92,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "하우메아의 두 위성 중 바깥쪽의 큰 위성.",
+          "badges": [
+            "하우메아의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "The larger, outer moon of Haumea.",
+          "badges": [
+            "Moon of Haumea"
+          ]
+        }
+      },
+      "discovery": {
+        "year": 2005,
+        "source": "JPL Small-Body Satellites API: Brown et al. (2005), IAUC 8577"
+      },
+      "moonOrbit": {
+        "mode": "schematic"
+      }
+    },
+    {
+      "id": "namaka",
+      "parent": "haumea",
+      "kind": "moon",
+      "name": {
+        "en": "Namaka",
+        "ko": "나마카"
+      },
+      "designation": "(136108) Haumea II Namaka",
+      "ids": {
+        "naif": null,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 1
+      },
+      "display": {
+        "color": "#C0C6CB",
+        "surfaceIsArtistic": true,
+        "priority": 93,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "하우메아의 두 위성 중 안쪽의 작은 위성.",
+          "badges": [
+            "하우메아의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "The smaller, inner moon of Haumea.",
+          "badges": [
+            "Moon of Haumea"
+          ]
+        }
+      },
+      "discovery": {
+        "year": 2005,
+        "source": "JPL Small-Body Satellites API: Brown et al. (2005), IAUC 8636"
+      },
+      "moonOrbit": {
+        "mode": "schematic"
+      }
+    },
+    {
+      "id": "mk2",
+      "parent": "makemake",
+      "kind": "moon",
+      "name": {
+        "en": "S/2015 (136472) 1",
+        "ko": "MK2"
+      },
+      "designation": "S/2015 (136472) 1",
+      "ids": {
+        "naif": null,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 1
+      },
+      "display": {
+        "color": "#6E6660",
+        "surfaceIsArtistic": true,
+        "priority": 94,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "마케마케의 어두운 위성. 궤도가 아직 확정되지 않았다.",
+          "badges": [
+            "마케마케의 위성",
+            "궤도 미확정"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "A dark moon of Makemake whose orbit is not yet settled.",
+          "badges": [
+            "Moon of Makemake",
+            "Orbit undetermined"
+          ]
+        }
+      },
+      "discovery": {
+        "year": 2015,
+        "source": "JPL Small-Body Satellites API: Parker et al. (2015), CBET 4275"
+      },
+      "moonOrbit": {
+        "mode": "schematic"
+      }
+    },
+    {
+      "id": "weywot",
+      "parent": "quaoar",
+      "kind": "moon",
+      "name": {
+        "en": "Weywot",
+        "ko": "웨이워트"
+      },
+      "designation": "(50000) Quaoar I Weywot",
+      "ids": {
+        "naif": null,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 1
+      },
+      "display": {
+        "color": "#8C7468",
+        "surfaceIsArtistic": true,
+        "priority": 95,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "콰오아의 위성.",
+          "badges": [
+            "콰오아의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "A moon of Quaoar.",
+          "badges": [
+            "Moon of Quaoar"
+          ]
+        }
+      },
+      "discovery": {
+        "year": 2006,
+        "source": "JPL Small-Body Satellites API: Brown and Suer (2007), IAUC 8812"
+      },
+      "moonOrbit": {
+        "mode": "schematic"
+      }
+    },
+    {
+      "id": "xiangliu",
+      "parent": "gonggong",
+      "kind": "moon",
+      "name": {
+        "en": "Xiangliu",
+        "ko": "샹류"
+      },
+      "designation": "(225088) Gonggong I Xiangliu",
+      "ids": {
+        "naif": null,
+        "mpc": null
+      },
+      "ephemeris": {
+        "class": "moon",
+        "ttlDays": 30,
+        "sampleStepDays": 1
+      },
+      "display": {
+        "color": "#8A6A62",
+        "surfaceIsArtistic": true,
+        "priority": 96,
+        "showOnMain": false,
+        "showWhenSelected": true
+      },
+      "i18n": {
+        "ko": {
+          "classLabel": "위성",
+          "summary": "공공의 위성.",
+          "badges": [
+            "공공의 위성"
+          ]
+        },
+        "en": {
+          "classLabel": "Moon",
+          "summary": "The moon of Gonggong.",
+          "badges": [
+            "Moon of Gonggong"
+          ]
+        }
+      },
+      "discovery": {
+        "year": 2010,
+        "source": "JPL Small-Body Satellites API: Kiss et al. (2017), ApJL 838"
+      },
+      "moonOrbit": {
+        "mode": "schematic"
+      }
+    }
+  ]
+}

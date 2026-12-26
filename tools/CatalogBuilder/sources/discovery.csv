@@ -1,0 +1,17 @@
+body_id|date|by|site|source
+ceres|1801-01-01|Piazzi, G.|Palermo|JPL SBDB
+pluto|1930-01-23|Tombaugh, C. W.|Flagstaff|JPL SBDB
+haumea|2003-03-07|Aceituno, F. J., Santos-Sanz, P., Ortiz, J. L.|Sierra Nevada|JPL SBDB
+makemake|2005-03-31|Brown, M. E., Trujillo, C. A., Rabinowitz, D.|Palomar|JPL SBDB
+eris|2003-10-21|Brown, M. E., Trujillo, C. A., Rabinowitz, D.|Palomar|JPL SBDB
+orcus|2004-02-17|Brown, M., Trujillo, C.|Palomar|JPL SBDB
+quaoar|2002-06-04|Trujillo, C. A., Brown, M. E.|Palomar|JPL SBDB
+gonggong|2007-07-17|Schwamb, M. E., Brown, M. E., Rabinowitz, D.|Palomar|JPL SBDB
+sedna|2003-11-14|Brown, M. E., Trujillo, C. A., Rabinowitz, D.|Palomar|JPL SBDB
+vanth|2005|||JPL Small-Body Satellites API: Brown and Suer (2007), IAUC 8812
+dysnomia|2005|||JPL Small-Body Satellites API: Brown et al. (2005), IAUC 8610
+hiiaka|2005|||JPL Small-Body Satellites API: Brown et al. (2005), IAUC 8577
+namaka|2005|||JPL Small-Body Satellites API: Brown et al. (2005), IAUC 8636
+mk2|2015|||JPL Small-Body Satellites API: Parker et al. (2015), CBET 4275
+weywot|2006|||JPL Small-Body Satellites API: Brown and Suer (2007), IAUC 8812
+xiangliu|2010|||JPL Small-Body Satellites API: Kiss et al. (2017), ApJL 838
