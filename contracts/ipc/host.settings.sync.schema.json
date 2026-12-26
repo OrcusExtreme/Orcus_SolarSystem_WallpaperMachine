@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.settings.sync.schema.json",
+  "title": "전체 설정. 값의 규칙은 settings.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["settings"],
+  "properties": { "settings": { "type": "object", "required": ["view.preset", "view.mode", "view.scaleLaw", "layers.orbits", "layers.moons"] } }
+}

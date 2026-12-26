@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/ui.settings.patch.schema.json",
+  "title": "설정 변경 요청. 키와 값은 settings.schema.json으로 다시 검증",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["patch"],
+  "properties": { "patch": { "type": "object", "minProperties": 1 } }
+}

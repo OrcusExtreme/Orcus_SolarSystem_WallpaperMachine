@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\SystemBG.Core\SystemBG.Core.csproj" />
+    <ProjectReference Include="..\SystemBG.Data\SystemBG.Data.csproj" />
+    <ProjectReference Include="..\SystemBG.Ephemeris\SystemBG.Ephemeris.csproj" />
+  </ItemGroup>
+</Project>

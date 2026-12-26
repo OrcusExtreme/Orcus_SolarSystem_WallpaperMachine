@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.ephem.segment.schema.json",
+  "title": "한 천체의 균일 간격 표본",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bodyId", "center", "jdStart", "stepDays", "n", "source", "accuracy", "solutionId", "dataB64"],
+  "properties": {
+    "bodyId": { "type": "string" },
+    "center": { "type": "string" },
+    "jdStart": { "type": "number" },
+    "stepDays": { "type": "number", "exclusiveMinimum": 0 },
+    "n": { "type": "integer", "minimum": 2, "maximum": 4000 },
+    "source": { "enum": ["horizons", "seed", "kepler"] },
+    "accuracy": { "enum": ["precise", "approx", "approx-longterm"] },
+    "solutionId": { "type": ["string", "null"] },
+    "dataB64": { "type": "string", "contentEncoding": "base64", "description": "n × (x, y, z, vx, vy, vz), float64 LE, AU와 AU/day" }
+  }
+}

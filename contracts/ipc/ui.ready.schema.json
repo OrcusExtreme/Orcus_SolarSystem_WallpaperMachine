@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/ui.ready.schema.json",
+  "title": "화면이 메시지를 받을 준비가 됨",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "role", "webgl2", "maxTextureSize", "dpr", "viewport", "uiBuild"],
+  "properties": {
+    "protocol": { "type": "integer" },
+    "role": { "const": "preview" },
+    "webgl2": { "type": "boolean" },
+    "maxTextureSize": { "type": "integer" },
+    "dpr": { "type": "number", "exclusiveMinimum": 0, "maximum": 16 },
+    "viewport": {
+      "type": "object", "additionalProperties": false, "required": ["w", "h"],
+      "properties": { "w": { "type": "number", "minimum": 0 }, "h": { "type": "number", "minimum": 0 } }
+    },
+    "uiBuild": { "type": "string" }
+  }
+}

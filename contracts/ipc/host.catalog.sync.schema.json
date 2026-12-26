@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.catalog.sync.schema.json",
+  "title": "천체, 위성, 탐사, 스케일 표, 별자리. 모르는 값은 null",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["chunk", "bodies", "moons", "missions", "scale", "constellations"],
+  "properties": {
+    "chunk": { "type": "object", "required": ["index", "total"], "properties": { "index": { "type": "integer" }, "total": { "type": "integer" } } },
+    "bodies": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/body" } },
+    "moons": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/body" }, { "properties": { "kind": { "const": "moon" }, "moon": { "type": "object" }, "parentId": { "type": "string" } } }] } },
+    "missions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["missionId", "nameEn", "nameKo", "agency", "launchDate", "status", "eventType", "eventDate"],
+          "properties": {
+            "missionId": { "type": "string" }, "nameEn": { "type": "string" }, "nameKo": { "type": "string" },
+            "agency": { "type": ["string", "null"] }, "launchDate": { "type": ["string", "null"] }, "status": { "type": ["string", "null"] },
+            "eventType": { "type": "string" }, "eventDate": { "type": "string" }
+          }
+        }
+      }
+    },
+    "scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["r0Au", "presets"],
+      "properties": { "r0Au": { "type": "number", "exclusiveMinimum": 0 }, "presets": { "type": "array", "minItems": 4, "maxItems": 4 } }
+    },
+    "constellations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["names", "boundaries"],
+      "properties": {
+        "names": {
+          "type": "object",
+          "additionalProperties": { "type": "object", "required": ["la", "ko"], "properties": { "la": { "type": "string" }, "ko": { "type": ["string", "null"] } } }
+        },
+        "boundaries": { "type": "array", "items": { "type": "array", "minItems": 4, "maxItems": 4 } }
+      }
+    }
+  },
+  "$defs": {
+    "nullableNumber": { "type": ["number", "null"] },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "parentId", "kind", "nameKo", "nameEn", "designation", "classLabel", "summary", "badges", "color", "presets",
+        "showOnMain", "surfaceIsArtistic", "physical", "discovery", "moon"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "parentId": { "type": ["string", "null"] },
+        "kind": { "enum": ["star", "planet", "dwarf_planet", "dwarf_candidate", "moon", "asteroid", "comet", "spacecraft"] },
+        "nameKo": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "designation": { "type": ["string", "null"] },
+        "classLabel": { "type": "string" },
+        "summary": { "type": ["string", "null"] },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "presets": { "type": "array", "items": { "enum": ["inner", "planets8", "kuiper", "deep"] } },
+        "showOnMain": { "type": "boolean" },
+        "surfaceIsArtistic": { "type": "boolean" },
+        "physical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["radiusKm", "massKg", "gmKm3S2", "surfaceGravityMs2", "densityGcc", "rotationPeriodH", "albedo"],
+          "properties": {
+            "radiusKm": { "$ref": "#/$defs/nullableNumber" }, "massKg": { "$ref": "#/$defs/nullableNumber" },
+            "gmKm3S2": { "$ref": "#/$defs/nullableNumber" }, "surfaceGravityMs2": { "$ref": "#/$defs/nullableNumber" },
+            "densityGcc": { "$ref": "#/$defs/nullableNumber" }, "rotationPeriodH": { "$ref": "#/$defs/nullableNumber" },
+            "albedo": { "$ref": "#/$defs/nullableNumber" }
+          }
+        },
+        "discovery": {
+          "type": ["object", "null"],
+          "required": ["year", "by"],
+          "properties": { "year": { "type": "integer" }, "by": { "type": ["string", "null"] } }
+        },
+        "moon": {
+          "type": ["object", "null"],
+          "required": ["mode", "aKm", "periodD"],
+          "properties": {
+            "mode": { "enum": ["horizons", "kepler", "schematic"] },
+            "aKm": { "$ref": "#/$defs/nullableNumber" }, "periodD": { "$ref": "#/$defs/nullableNumber" }
+          }
+        }
+      }
+    }
+  }
+}

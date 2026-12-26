@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/ui.error.report.schema.json",
+  "title": "화면 오류. message는 500자까지",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "message", "stackHash", "fatal"],
+  "properties": {
+    "code": { "type": "string", "maxLength": 64 },
+    "message": { "type": "string", "maxLength": 500 },
+    "stackHash": { "type": ["string", "null"] },
+    "fatal": { "type": "boolean" }
+  }
+}

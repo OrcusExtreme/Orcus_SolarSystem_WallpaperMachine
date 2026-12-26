@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/ui.firstFrame.schema.json",
+  "title": "첫 화면을 그림",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["msSinceNavigation"],
+  "properties": { "msSinceNavigation": { "type": "number", "minimum": 0 } }
+}

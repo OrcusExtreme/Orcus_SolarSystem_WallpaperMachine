@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/ui.hitRegions.sync.schema.json",
+  "title": "천체의 히트 영역. 창 기준 물리 픽셀",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["monitorId", "epoch", "regions", "tooltipSizePx"],
+  "properties": {
+    "monitorId": { "type": "string" },
+    "epoch": { "type": "integer" },
+    "regions": {
+      "type": "array", "maxItems": 256,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "cx", "cy", "r", "z"],
+        "properties": { "id": { "type": "string" }, "cx": { "type": "number" }, "cy": { "type": "number" }, "r": { "type": "number", "exclusiveMinimum": 0 }, "z": { "type": "integer" } }
+      }
+    },
+    "tooltipSizePx": { "type": "object", "additionalProperties": false, "required": ["w", "h"], "properties": { "w": { "type": "number" }, "h": { "type": "number" } } }
+  }
+}

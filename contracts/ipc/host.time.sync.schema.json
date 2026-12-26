@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.time.sync.schema.json",
+  "title": "표시 시각의 기준점. 화면은 rate로 이어 간다",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mode", "utcMs", "jdTdb", "rate", "discontinuity"],
+  "properties": {
+    "mode": { "enum": ["realtime", "simulation"] },
+    "utcMs": { "type": "integer" },
+    "jdTdb": { "type": "number" },
+    "rate": { "type": "number", "description": "실제 1초 동안 흐르는 시간 [s]. 음수면 거꾸로" },
+    "discontinuity": { "type": "boolean" }
+  }
+}

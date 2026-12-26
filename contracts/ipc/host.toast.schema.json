@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.toast.schema.json",
+  "title": "짧은 알림",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["level", "messageKey", "args"],
+  "properties": { "level": { "enum": ["info", "warning", "error"] }, "messageKey": { "type": "string" }, "args": { "type": "object" } }
+}

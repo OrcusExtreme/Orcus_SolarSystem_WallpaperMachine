@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/ui.command.schema.json",
+  "title": "사용자 명령. 지금은 시간 제어만 받는다",
+  "oneOf": [
+    { "$ref": "#/$defs/set" }, { "$ref": "#/$defs/play" }, { "$ref": "#/$defs/plain" }, { "$ref": "#/$defs/step" }
+  ],
+  "$defs": {
+    "set": {
+      "type": "object", "additionalProperties": false, "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "time.set" },
+        "args": {
+          "type": "object", "additionalProperties": false, "required": ["utcMs"],
+          "properties": { "utcMs": { "type": "integer", "minimum": -2208988800000, "maximum": 4133980799000 } }
+        }
+      }
+    },
+    "play": {
+      "type": "object", "additionalProperties": false, "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "time.play" },
+        "args": {
+          "type": "object", "additionalProperties": false, "required": ["rate"],
+          "properties": { "rate": { "enum": [1, 60, 3600, 86400, 604800, 2629800, 31557600, -1, -60, -3600, -86400, -604800, -2629800, -31557600] } }
+        }
+      }
+    },
+    "plain": {
+      "type": "object", "additionalProperties": false, "required": ["name", "args"],
+      "properties": { "name": { "enum": ["time.pause", "time.reset"] }, "args": { "type": "object", "maxProperties": 0 } }
+    },
+    "step": {
+      "type": "object", "additionalProperties": false, "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "time.step" },
+        "args": {
+          "type": "object", "additionalProperties": false, "required": ["unit", "count"],
+          "properties": { "unit": { "enum": ["hour", "day", "month", "year"] }, "count": { "type": "integer", "minimum": -1000, "maximum": 1000 } }
+        }
+      }
+    }
+  }
+}

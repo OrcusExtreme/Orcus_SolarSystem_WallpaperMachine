@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/ui.ephem.requestRange.schema.json",
+  "title": "받아 둔 구간을 벗어난 천체의 위치 요청",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bodies", "jdFrom", "jdTo", "priority"],
+  "properties": {
+    "bodies": { "type": "array", "minItems": 1, "maxItems": 128, "items": { "type": "string" } },
+    "jdFrom": { "type": "number" },
+    "jdTo": { "type": "number" },
+    "priority": { "enum": ["interactive", "background"] }
+  }
+}
