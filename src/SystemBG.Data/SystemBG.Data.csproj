@@ -7,6 +7,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Migrations\app\*.sql" LogicalName="migrations/app/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Migrations\cache\*.sql" LogicalName="migrations/cache/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\contracts\settings.schema.json" LogicalName="settings.schema.json" />
     <EmbeddedResource Include="Migrations\seed\*.sql" LogicalName="migrations/seed/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

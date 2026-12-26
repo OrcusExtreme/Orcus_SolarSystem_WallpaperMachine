@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/settings.schema.json",
+  "title": "System BG 설정",
+  "description": "설정 키·형·범위·기본값의 단일 원본. Host는 이 파일을 내장해 검증한다. 사용할 수 있는 키워드: type, enum, minimum, maximum, pattern, properties, required, additionalProperties, default, description.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "general.language": { "enum": ["auto", "ko", "en"], "default": "auto" },
+    "general.autostart": { "type": "boolean", "default": false, "description": "설치할 때 사용자가 고른다. 고르기 전에는 끔" },
+
+    "view.preset": { "enum": ["inner", "planets8", "kuiper", "deep"], "default": "planets8" },
+    "view.mode": { "enum": ["topdown", "tilt"], "default": "topdown" },
+    "view.tiltElevationDeg": { "type": "number", "minimum": 20, "maximum": 60, "default": 30 },
+    "view.scaleLaw": { "enum": ["piecewise", "log", "power"], "default": "piecewise" },
+
+    "render.theme": { "enum": ["deepSpace"], "default": "deepSpace", "description": "두 번째 테마는 화면 단계에서 추가한다" },
+    "render.brightness": { "type": "integer", "minimum": 40, "maximum": 100, "default": 85 },
+    "render.iconDim": { "type": "integer", "minimum": 0, "maximum": 60, "default": 25 },
+    "render.fpsCap": { "enum": [30, 60, "display"], "default": 60 },
+    "render.quality": { "enum": ["auto", "high", "medium", "low"], "default": "auto" },
+    "render.ambient": { "enum": ["off", "low"], "default": "off" },
+    "render.palette": { "enum": ["default", "colorblind"], "default": "default" },
+
+    "layout.centerOffset": {
+      "type": "object",
+      "properties": {
+        "x": { "type": "number", "minimum": -0.3, "maximum": 0.3 },
+        "y": { "type": "number", "minimum": -0.3, "maximum": 0.3 }
+      },
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "default": { "x": 0, "y": 0 },
+      "description": "Safe Zone 크기에 대한 비율"
+    },
+    "layout.scale": { "type": "number", "minimum": 0.5, "maximum": 1.5, "default": 1, "description": "범위는 화면 단계에서 확정" },
+    "layout.monitors": { "enum": ["primary", "all", "span"], "default": "primary" },
+    "layout.iconAvoidance": { "enum": ["bands", "off"], "default": "bands" },
+
+    "layers.dwarfPlanets": { "type": "boolean", "default": true },
+    "layers.candidates": { "type": "boolean", "default": true },
+    "layers.asteroidBelt": { "type": "boolean", "default": true },
+    "layers.kuiperBelt": { "type": "boolean", "default": true },
+    "layers.orbits": { "type": "boolean", "default": true },
+    "layers.labels": { "enum": ["auto", "all", "none"], "default": "auto" },
+    "layers.moons": { "enum": ["off", "selected", "always"], "default": "selected" },
+    "layers.grid": { "type": "boolean", "default": false },
+    "layers.hud": { "type": "boolean", "default": true },
+
+    "interaction.enabled": { "type": "boolean", "default": true },
+    "interaction.hoverDelayMs": { "type": "integer", "minimum": 0, "maximum": 1000, "default": 90, "description": "범위는 입력 단계에서 확정" },
+    "interaction.hoverRequiresDesktopForeground": { "type": "boolean", "default": false },
+    "interaction.modifierKey": { "enum": ["none", "alt", "ctrl"], "default": "none" },
+    "interaction.iconGuard": { "enum": ["folderView", "uia", "lvmHitTest", "modifierOnly"], "default": "folderView" },
+    "panel.mode": { "enum": ["card", "drawer"], "default": "card" },
+
+    "display.timeZone": { "type": "string", "pattern": "^[A-Za-z0-9_+/-]{1,64}$", "default": "auto", "description": "auto 또는 IANA 시간대 ID(예: Asia/Seoul, UTC)" },
+    "display.clockFormat": { "enum": ["24h", "12h"], "default": "24h" },
+    "display.showSeconds": { "type": "boolean", "default": true },
+    "time.simAutoReturn": { "type": "boolean", "default": true },
+
+    "policy.fullscreenSuspend": { "type": "boolean", "default": true },
+    "policy.deepSleepMinutes": { "type": "integer", "minimum": 0, "maximum": 60, "default": 5, "description": "0이면 딥슬립을 쓰지 않는다" },
+    "policy.batteryFpsCap": { "enum": [15, 30, 60], "default": 30 },
+
+    "data.fetchEnabled": { "type": "boolean", "default": true },
+    "data.meteredFetch": { "type": "boolean", "default": false },
+
+    "a11y.textScale": { "type": "integer", "minimum": 90, "maximum": 150, "default": 100 },
+    "a11y.highContrast": { "enum": ["auto", "on", "off"], "default": "auto" },
+    "a11y.reducedMotion": { "enum": ["auto", "on", "off"], "default": "auto" }
+  }
+}

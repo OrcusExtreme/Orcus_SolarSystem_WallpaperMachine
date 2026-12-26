@@ -34,6 +34,9 @@ public static class MigrationRunner
             if (current == latest)
                 return 0;
 
+            // 첫 테이블을 만들기 전에만 정할 수 있다. 보존 정책이 지운 공간을 파일에서 돌려줄 때 필요하다.
+            if (current == 0)
+                connection.Execute("PRAGMA auto_vacuum = INCREMENTAL");
             if (current > 0)
             {
                 backup = $"{dbPath}.bak-{current}";

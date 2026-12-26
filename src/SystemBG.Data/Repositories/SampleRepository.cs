@@ -5,8 +5,13 @@ using SystemBG.Ephemeris.Samples;
 namespace SystemBG.Data.Repositories;
 
 /// <summary>cache.db의 Horizons 수신 샘플과 커버리지.</summary>
-public sealed class SampleRepository(SystemDatabase db) : IEphemerisCache
+public sealed class SampleRepository(SystemDatabase db, TimeProvider? time = null) : IEphemerisCache
 {
+    // 마지막 접근 시각은 LRU 정리에만 쓰므로 하루에 한 번만 기록한다.
+    private static readonly TimeSpan AccessResolution = TimeSpan.FromDays(1);
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private readonly Dictionary<(string Body, string Center), DateTimeOffset> _accessed = [];
+
     public StoredSamples? TryRead(string bodyId, string center, SampleGrid grid) => db.Use(c =>
     {
         double half = grid.StepDays / 2;
@@ -31,11 +36,12 @@ public sealed class SampleRepository(SystemDatabase db) : IEphemerisCache
             }
         }
 
-        return filled == grid.Count
-            ? new StoredSamples(data, c.Scalar<string>(
-                "SELECT solution_id FROM cache.ephemeris_coverage WHERE body_id = $body AND center = $center",
-                ("$body", bodyId), ("$center", center)))
-            : null;
+        if (filled != grid.Count)
+            return null;
+        Touch(c, bodyId, center);
+        return new StoredSamples(data, c.Scalar<string>(
+            "SELECT solution_id FROM cache.ephemeris_coverage WHERE body_id = $body AND center = $center",
+            ("$body", bodyId), ("$center", center)));
     });
 
     public EphemerisCoverage? GetCoverage(string bodyId, string center) => db.Use(c => c.Query(
@@ -79,8 +85,8 @@ public sealed class SampleRepository(SystemDatabase db) : IEphemerisCache
             c.Execute(
                 """
                 INSERT OR REPLACE INTO cache.ephemeris_coverage(body_id, center, jd_start, jd_end, step_days, source, solution_id,
-                    payload_sha256, fetched_utc, expires_utc, fetch_state, run_id)
-                VALUES ($body, $center, $start, $end, $step, 'horizons', $solution, $sha, $fetched, $expires, 'ok', $run)
+                    payload_sha256, fetched_utc, expires_utc, last_access_utc, fetch_state, run_id)
+                VALUES ($body, $center, $start, $end, $step, 'horizons', $solution, $sha, $fetched, $expires, $fetched, 'ok', $run)
                 """,
                 ("$body", segment.BodyId), ("$center", segment.Center), ("$start", grid.JdStart), ("$end", grid.JdEnd),
                 ("$step", grid.StepDays), ("$solution", segment.SolutionId), ("$sha", payloadSha256),
@@ -97,4 +103,16 @@ public sealed class SampleRepository(SystemDatabase db) : IEphemerisCache
             """,
             ("$body", bodyId), ("$center", center), ("$step", stepDays), ("$now", nowUtc.ToDbUtc()),
             ("$until", untilUtc.ToDbUtc()), ("$run", runId)));
+
+    // db.Use의 잠금 안에서만 호출한다.
+    private void Touch(SqliteConnection c, string bodyId, string center)
+    {
+        DateTimeOffset now = _time.GetUtcNow();
+        if (_accessed.TryGetValue((bodyId, center), out DateTimeOffset last) && (now - last).Duration() < AccessResolution)
+            return;
+        _accessed[(bodyId, center)] = now;
+        c.Execute(
+            "UPDATE cache.ephemeris_coverage SET last_access_utc = $now WHERE body_id = $body AND center = $center",
+            ("$now", now.ToDbUtc()), ("$body", bodyId), ("$center", center));
+    }
 }
