@@ -3,7 +3,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 1.0.1 |
+| 문서 버전 | 1.0.2 |
 | 기준일 | 2026-12-26 (KST) |
 | 상태 | 구현 착수 승인본 — Phase 0부터 순서대로 실행 |
 | 코드네임 / 제품 가칭 | ORCUS / **System BG** |
@@ -1549,7 +1549,7 @@ v(s) = [ (6s² − 6s)·p₀ + (3s² − 4s + 1)·h·v₀ + (−6s² + 6s)·p₁
 | `spacecraft` | 사용자 플러그인 | −30 d … +365 d | 7일 | 395 |
 
 - TTL의 의미: 행성 천체력 자체는 변하지 않는다. TTL은 ① 이동하는 "현재" 주변 창을 앞으로 굴리고 ② 소천체 궤도해 갱신(`Soln.date` 변화)을 반영하며 ③ 탐사선 궤적 업데이트를 받기 위한 것이다. 내행성은 창이 짧아 자주, TNO는 창이 길어 드물게 갱신된다.
-- 갱신 필요 조건: `now > expires_utc` **또는** `coverage.jd_end − now < 창 앞쪽 길이의 50%` **또는** 해 변경 감지.
+- 갱신 필요 조건: `now > expires_utc` **또는** `coverage.jd_end − now < 창 앞쪽 길이의 50%` **또는** `now < coverage.jd_start`(시계를 뒤로 돌린 경우) **또는** 해 변경 감지.
 - 전체 1회전 요청 수: 달 1 + 내행성 4 + Ceres 1 + 외행성 4 + TNO 8 + 태양 1 = **19건**(+플러그인). 간격 1.5초 기준 약 30초.
 - 캐시에 없는 시각은 시드가 받친다. 따라서 **갱신 실패는 사용자에게 보이지 않는다**(상태 배지만 "시드"로 바뀜).
 
@@ -1567,6 +1567,11 @@ RefreshScheduler:
     성공 시: 트랜잭션으로 샘플 upsert + coverage 갱신 + audit 기록 → EphemerisUpdated(bodyId) 게시
              → UiSessionManager가 해당 세그먼트 재전송(UI는 1초 블렌드)
 ```
+
+- 조건은 천체마다 요청 직전에 다시 확인한다. 조건 때문에 멈추면 24시간을 기다리지 않고 15분 뒤에 다시 확인하며, 멈춘 이유는 바뀔 때만 감사 로그에 남긴다.
+- 종량제 여부를 알 수 없으면 종량제로 본다.
+- 시계 불연속(§5.4.4)이나 데이터 설정 변경을 받으면 다음 점검을 1분 뒤로 다시 잡는다.
+- 요청 간격과 브레이커 차단 시간은 **단조 시계**로 잰다. 벽시계로 재면 시계를 10년 뒤로 돌렸을 때 다음 요청이 10년을 기다린다. 일일 상한은 `[now − 24h, now]` 안의 기록만 세어, 시계를 되돌리기 전의 미래 기록이 상한을 채우지 않게 한다.
 
 ### 5.5.5 회복 탄력성 파이프라인
 
@@ -1596,7 +1601,7 @@ RefreshScheduler:
 | `cache.ephemeris_samples` | 천체별로 `[now − 창 뒤쪽 × 2, coverage 끝]` 밖의 행은 월 1회 정리(시드가 덮는 구간이므로 안전) |
 | 플러그인 천체(시드 없음) | 마지막 접근 기준 LRU, `cache.db` 전체 50MB 상한 |
 | `fetch_audit_log` | 90일 또는 5,000행 중 먼저 도달하는 쪽 |
-| 정리 후 | `PRAGMA incremental_vacuum`(유휴 시), WAL 체크포인트 |
+| 정리 후 | `PRAGMA incremental_vacuum`(유휴 시), WAL 체크포인트. 새 DB는 첫 마이그레이션 전에 `auto_vacuum = INCREMENTAL`로 만들어야 파일이 실제로 줄어든다 |
 
 ## 5.6 정적 카탈로그와 동적 천체력의 분리
 
@@ -2412,13 +2417,14 @@ System_BG/
 ├─ contracts/
 │  ├─ ipc/*.schema.json                  IPC 메시지 JSON Schema(계약의 원본)
 │  ├─ catalog.schema.json                천체 카탈로그 JSON Schema
-│  └─ settings.schema.json               설정 키·형·범위·기본값
+│  ├─ missions.schema.json               탐사 임무 JSON Schema
+│  └─ settings.schema.json               설정 키·형·범위·기본값(Data에 내장, 코드에 기본값을 다시 적지 않음)
 │
 ├─ catalog/
 │  ├─ core.catalog.json                  코어 천체(태양·행성·왜소행성·후보·위성) 메타데이터
-│  ├─ missions.json                      탐사 미션과 천체별 이벤트
+│  ├─ missions.json                      탐사 미션과 천체별 이벤트(UTC 날짜, 일자를 확정하지 못하면 YYYY-MM)
 │  ├─ scale_presets.json                 스케일 프리셋 매듭표(§6.1.3)
-│  ├─ constellations_b1875.json          IAU 별자리 경계(B1875) + 국문/영문/라틴명
+│  ├─ constellations_b1875.json          IAU 별자리 경계(B1875) + 라틴명/국문명(국문은 출처를 확인한 것만)
 │  ├─ leap_seconds.json                  ΔAT 표, ΔT 다항식 구간
 │  ├─ link_allowlist.json                외부 링크 허용 도메인
 │  └─ examples/voyager.plugin.json       사용자 플러그인 예시(보이저 1·2, 뉴호라이즌스)
@@ -2433,7 +2439,7 @@ System_BG/
 ├─ src/
 │  ├─ SystemBG.Core/
 │  │  ├─ Result.cs                       예외 없는 성공/실패 결과 타입
-│  │  ├─ ISystemClock.cs / SystemClock.cs  UTC·단조 시계 추상화(테스트 주입점)
+│  │  │                                  (시계 추상화는 .NET의 TimeProvider를 쓴다: 벽시계·단조 시계·타이머를 함께 주입)
 │  │  ├─ AppPaths.cs                     데이터·로그·덤프·포터블 경로 결정
 │  │  ├─ AppOptions.cs                   CLI·환경 옵션 모델
 │  │  ├─ Logging/LogSetup.cs             Serilog 구성(롤링, 크기 상한)
@@ -2603,6 +2609,7 @@ System_BG/
 │        └─ settings/main.tsx, tabs/*.tsx, TimeMachine.tsx
 │
 ├─ tests/
+│  ├─ SystemBG.Core.Tests/               로그 개인정보 제거, 이벤트 버스
 │  ├─ SystemBG.Ephemeris.Tests/          T-EPH-*
 │  ├─ SystemBG.Data.Tests/               T-DATA-*
 │  ├─ SystemBG.Input.Tests/              T-INP-001/002/004/007(논리)
@@ -3600,7 +3607,7 @@ public interface IPowerPolicyMonitor : IDisposable
 | `--quit` / `--settings` | 실행 중 인스턴스에 제어 파이프로 전달 |
 | `--safe-mode` | 레이어·입력 없이 트레이만 |
 | `--no-input` | 상호작용 끄고 기동(진단) |
-| `--diag <layer\|input\|icons\|ephem\|policy\|all>` | 진단 정보를 JSON으로 표준 출력 후 종료 |
+| `--diag <layer\|input\|icons\|ephem\|status\|policy\|all>` | 진단 정보를 JSON으로 표준 출력 후 종료 |
 | `--portable` | 실행 파일 옆 `.\data` 사용(= `portable.flag`) |
 | `--log-level <Verbose\|Debug\|Information\|Warning>` | 로그 수준 |
 
@@ -3731,20 +3738,23 @@ dotnet run --project tools/PoC/PolicyProbe  -- --log docs/poc/V-13.log
 
 **태스크 체크리스트**
 
-- [ ] 솔루션·중앙 패키지 관리·lockfile·분석기(경고=오류)·`build.ps1`
-- [ ] Core: `Result`, `ISystemClock`, `AppPaths`(포터블 포함), 로깅 + `PiiScrubber`, `EventBus`, `Debouncer`
-- [ ] Data: 연결 팩토리(ATTACH·PRAGMA), `MigrationRunner`, `0001_init.sql` 2종, 리포지토리 6종, `SeedReader`
-- [ ] 카탈로그: JSON Schema, `CatalogLoader/Validator/Importer`, 플러그인 폴더 스캔, 거부 사유 보고
-- [ ] `core.catalog.json`: 주 천체 18 + 위성 15(값은 CatalogBuilder 소스 CSV에서 생성, 출처 열 필수)
-- [ ] 시간계: `TimeScales`, `LeapSecondTable`, `DeltaT`, `ClockDiscontinuityMonitor`, `SimClock`
-- [ ] 케플러: `KeplerSolver`(타원·쌍곡선·보편 변수), `KeplerPropagator`, `StandishPlanets`, `ElementLadder`, `SunBarycenter`, `LowPrecisionMoon`, `MoonPropagator`
-- [ ] Horizons: `RequestBuilder`(화이트리스트), `Client`(Polly 파이프라인), `VectorParser`, `ElementsParser`, `ErrorClassifier`
-- [ ] 샘플: `GridMath`(J2000 정렬), `HermiteInterpolator`, `SegmentEncoder`, `SampleRepository` upsert
-- [ ] `EphemerisService`(소스 선택·단일 소스 세그먼트), `RefreshScheduler`(TTL·창·우선순위), `NetworkStatus`
-- [ ] 보존 정책 잡, `cache.db` 손상 복구
-- [ ] CatalogBuilder: `seed`(1900~2100 벡터 → 세그먼트 BLOB, 재개 가능·원문 캐시), `ladder`(ELEMENTS), `verify-standish`(공표 표 대조), `capture-fixtures`(골든 에포크)
-- [ ] 진단 CLI: `--diag ephem [--utc …] [--source auto|kepler]`
-- [ ] 테스트: T-EPH-001~007, 009, 010 / T-DATA-001~004 / 공유 픽스처 생성
+- [x] 솔루션·중앙 패키지 관리·lockfile·분석기(경고=오류)·`build.ps1`
+- [x] Core: `Result`, `AppPaths`(포터블 포함), 로깅 + `PiiScrubber`, `EventBus`. 시계 추상화는 `ISystemClock` 대신 .NET의 `TimeProvider`
+- [ ] Core: `Debouncer`(처음 쓰는 단계에서 구현), `link_allowlist.json`(링크를 여는 단계에서 추가)
+- [x] Data: 연결 팩토리(ATTACH·PRAGMA), `MigrationRunner`, `0001_init.sql` 2종, 리포지토리, `SeedReader`, `SettingsService`
+- [x] 카탈로그: JSON Schema, `CatalogLoader/Validator/Importer`, 플러그인 폴더 스캔, 거부 사유 보고
+- [x] `core.catalog.json`: 주 천체 18 + 위성 15(값은 CatalogBuilder 소스 CSV에서 생성, 출처 열 필수)
+- [x] 탐사 임무 9개·사건 15개, 별자리 88개(경계 357구간, 국문 이름 53개). 출처끼리 날짜가 엇갈리거나 UTC로 바꾸면 하루가 달라지는 사건은 `YYYY-MM`까지만 적고 이유를 `mission_events.csv`에 남긴다. 임무 상태는 종료를 확인한 것만 적고 나머지는 null
+- [x] 시간계: `TimeScales`, `LeapSecondTable`, `DeltaT`, `ClockDiscontinuityMonitor`, `SimClock`
+- [x] 케플러: `KeplerSolver`(타원·쌍곡선·보편 변수), `KeplerPropagator`, `StandishPlanets`, `ElementLadder`, `SunBarycenter`, `LowPrecisionMoon`, `MoonPropagator`
+- [x] Horizons: `RequestBuilder`(화이트리스트), `Client`(Polly 파이프라인), `VectorParser`, `ElementsParser`, `ErrorClassifier`
+- [x] 샘플: `GridMath`(J2000 정렬), `HermiteInterpolator`, `SegmentEncoder`, `SampleRepository` upsert
+- [x] `EphemerisService`(소스 선택·단일 소스 세그먼트), `RefreshScheduler`(TTL·창·우선순위), `NetworkStatus`. 스케줄러를 실제로 시작하고 정책 상태와 창 메시지를 넘기는 일은 상주 모드가 생기는 Phase 2에서 한다
+- [x] 보존 정책 잡(유휴 시 호출은 상주 모드에서), `cache.db` 손상 복구
+- [x] CatalogBuilder: `verify-standish`(공표 표 대조), `capture-fixtures`(골든 에포크), `build-catalog`
+- [ ] CatalogBuilder: `seed`(1900~2100 벡터 → 세그먼트 BLOB, 재개 가능·원문 캐시), `ladder`(ELEMENTS). 대량 조회가 필요하므로 별도 승인 후 실행
+- [x] 진단 CLI: `--diag ephem [--utc …] [--source auto|kepler]`, `--diag status`(설정·네트워크·갱신 대기열, 요청을 보내지 않음)
+- [x] 테스트: T-EPH-001~007, 009, 010 / T-DATA-001~004 / 공유 픽스처 생성
 
 **완료 기준(DoD)**
 
@@ -4158,7 +4168,7 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | T-SEC-001 | E | CSP 위반 0, 외부 네비게이션·새 창·iframe 차단, 외부 리소스 요청 403 | 3, 6 |
 | T-SEC-002 | U | IPC 퍼즈: 잘못된 봉투·미지 타입·과대 메시지·권한 없는 역할·빈도 초과 | 3, 6 |
 | T-SEC-003 | U | 외부 링크: 허용 목록, 스킴, 사용자 정보, IDN 혼동, 길이 | 4 |
-| T-SEC-004 | E | 로그 PII 스캔: 사용자명·프로필 경로·창 제목·파일명 패턴 0건 | 6 |
+| T-SEC-004 | U/E | 로그 PII 스캔: 사용자명·프로필 경로·창 제목·파일명 패턴 0건. 단위 부분(이름·경로·IP·이메일)은 Phase 1에서 자동화 | 1, 6 |
 | T-SEC-005 | U | 주입 문자열: Horizons 응답·플러그인 카탈로그에 `<script>`·이벤트 핸들러·제어문자 → DOM에 텍스트로만 표시 | 1, 3 |
 | T-PKG-001 | M | 깨끗한 VM 설치·제거: 잔여 파일·레지스트리·프로세스·잔상 0 | 6 |
 | T-PKG-002 | M | 자동 시작: 등록·해제·작업 관리자 비활성화 존중, 콜드 부팅 기동 | 5, 6 |
@@ -4400,6 +4410,8 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | `evt` | 수준 | 주요 필드 |
 |---|---|---|
 | `app.start` / `app.stop` | Info | `version`, `osBuild`, `args`(스크러빙), `safeMode`, `recovered`, `exitCode` |
+| `app.fail` / `bus.handler.fail` / `eph.refresh.fail` | Error | 예외(스크러빙) — 실행 실패 / 이벤트 구독자 오류 / 예약 갱신 오류 |
+| `settings.corrected` | Warn | `keys`(규칙에 맞지 않아 기본값으로 되돌린 설정) |
 | `layer.probe` | Info | `topology`, `variantTried`, `progmanExStyle`, `ms` |
 | `layer.bind` / `layer.bind.fail` | Info/Warn | `topology`, `fallbackStep`(F1~F4), `monitors`, `pixelVerify`, `reason` |
 | `layer.health.fail` | Warn | `invariant`(H1~H7), `repair`, `result` |
@@ -4560,6 +4572,7 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 |---|---|---|
 | 1.0.0 | 2026-12-26 | 최초 작성. Phase 0 착수 기준본 |
 | 1.0.1 | 2026-12-26 | Phase 1 검증 결과 반영. 근사 요소의 중심(토성·천왕성·해왕성 = SSB)과 사용 구간(표 1은 1800~2050년, 2051~2100년은 Horizons 격자 → 표 2a+2b), 격자 간격 5종 변경과 시드 용량 재산정, 보간 검증 표본 수, 위성 15개, TNO 위성 7개의 위치 없음과 후보 4개의 제원 공란(nullable), `moons` 스키마 |
+| 1.0.2 | 2026-12-26 | Phase 1 잔여 코어 구현 반영. 체크리스트 상태, 시계 추상화는 `TimeProvider`, 요청 간격·브레이커는 단조 시계, 조건에 막힌 갱신은 15분 뒤 재확인, 시계를 뒤로 돌린 경우의 갱신 조건과 일일 상한, 증분 정리의 전제 조건, 탐사 임무·별자리 데이터의 출처 규칙, 로그 이벤트 4종 추가. 계획에 범위가 없던 설정(`interaction.hoverDelayMs`, `layout.scale`, `policy.deepSleepMinutes`, `policy.batteryFpsCap`)은 `settings.schema.json`에 임시 범위를 두었고 해당 화면 단계에서 확정한다 |
 
 Phase 0 결과로 `[V-nn]` 가정이 바뀌면 해당 절을 고치고 1.0.x로 올린다. Phase 종료 게이트마다 예산표(§8.1)의 "목표"를 실측값과 나란히 기록한다.
 
