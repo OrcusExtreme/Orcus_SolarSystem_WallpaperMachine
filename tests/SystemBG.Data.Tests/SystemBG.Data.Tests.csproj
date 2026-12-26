@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SystemBG.Data\SystemBG.Data.csproj" />
+    <PackageReference Include="JsonSchema.Net" />
+  </ItemGroup>
+</Project>
