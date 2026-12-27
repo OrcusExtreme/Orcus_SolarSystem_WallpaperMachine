@@ -3,7 +3,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 1.0.7 |
+| 문서 버전 | 1.0.8 |
 | 기준일 | 2026-12-26 (KST) |
 | 상태 | 구현 착수 승인본 — Phase 0부터 순서대로 실행 |
 | 코드네임 / 제품 가칭 | ORCUS / **System BG** |
@@ -16,6 +16,7 @@
 - **`[V-nn]`** : 문서 작성 시점에 실측하지 못한 OS/외부 API 동작. 모두 §10.1(Phase 0)의 검증 표에 **절차 · 판정 기준 · 실패 시 확정 대안**이 연결되어 있다. `[V-nn]`이 붙은 문장은 "설계 가정"이며, Phase 0 결과가 가정과 다르면 표에 적힌 대안으로 자동 전환한다(추가 의사결정 불필요).
 - 수치 표기: **목표(Target)** = 반드시 맞춰야 하는 예산, **추정(Est.)** = 근거 있는 추정(실측으로 대체 예정), **공표(Published)** = 외부 출처 값(골든 테스트로 대조).
 - 요구 수준: MUST(필수) / SHOULD(권장) / MAY(선택).
+- **명령과 파일 이름**: §9.1의 배치와 §10.1~§10.6의 "생성·수정 파일", "검증 명령"은 착수 전의 설계다. 구현하면서 합치거나 이름을 바꾼 것이 많아 그대로 실행되지 않는 명령이 있다(예: `LayerProbe`, `npm`, `tools/e2e`). 지금 쓰는 명령은 [DEVELOPMENT.md](DEVELOPMENT.md)와 [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)에 있다.
 - ID 체계: `FR-nn` 기능 요구, `NFR-nn` 비기능 요구, `ADR-nnn` 의사결정, `M-xxx` 모듈, `T-xxx-nnn` 테스트, `INV-n` 설계 불변식, `R-nn` 리스크.
 
 ---
@@ -286,7 +287,7 @@
 - **상태**: 확정 (세부 §5)
 - **결정**:
   1. 위치 데이터의 단일 표현은 **균일 시간 격자의 상태 벡터 샘플**(ECLIPJ2000, AU, AU/day, TDB).
-  2. 소스 우선순위: `cache.db`(Horizons 실시간 수신) → `seed.db`(빌드 시 Horizons에서 생성해 동봉, 1900~2100) → 케플러 전파로 **같은 격자의 샘플을 생성**.
+  2. 소스 우선순위: `cache.db`(Horizons 실시간 수신) → `seed.db`(빌드 시 Horizons에서 생성해 동봉, 1900~2100) → 케플러 전파로 **같은 격자의 샘플을 생성**. **v0.1.0에는 `seed.db`를 넣지 않는다**(1.0.8). 이 문서에서 "시드가 받친다"고 한 자리는 v0.1.0에서 케플러 근사가 맡는다.
   3. Host는 샘플 세그먼트를 UI로 푸시하고, UI는 3차 Hermite 보간만 수행한다. 케플러 솔버는 C#에만 존재(INV-7).
 - **근거**: 시드 DB로 첫 실행·영구 오프라인에서도 정밀 등급을 보장(INV-4). 소스가 무엇이든 UI 알고리즘이 하나. 60FPS 타임 스크럽에 IPC 왕복이 없다.
 - **기각**: 프레임마다 Host가 위치 계산 후 푸시(IPC 과다), UI에서 직접 Horizons 호출(CSP·보안·레이트 제어 불가).
@@ -1545,7 +1546,7 @@ v(s) = [ (6s² − 6s)·p₀ + (3s² − 4s + 1)·h·v₀ + (−6s² + 6s)·p₁
 
 - 측정 범위: 천체당 격자 사이 24개 시각(`golden_*` 픽스처)이며 근일점 부근 같은 최악 시각을 모두 훑은 것은 아니다. 천체당 1,000점 검증은 릴리스 전에 따로 한다(T-EPH-006R).
 
-**시드 용량 메모(1900-01-01~2100-12-31, 행당 6 × float64 = 48B)** — 1.0.6에서 만드는 명령(`CatalogBuilder build-seed`)을 추가했고, 실제 시드는 아직 만들지 않았다. 행 수는 격자 간격으로 계산했고 DB 크기는 같은 크기의 임의 데이터를 `seed.db` 스키마에 넣어 쟀다.
+**시드 용량 메모(1900-01-01~2100-12-31, 행당 6 × float64 = 48B)** — 1.0.6에서 만드는 명령(`CatalogBuilder build-seed`)을 추가했다. 실제 시드는 만들지 않았고 v0.1.0에도 넣지 않는다. 행 수는 격자 간격으로 계산했고 DB 크기는 같은 크기의 임의 데이터를 `seed.db` 스키마에 넣어 쟀다.
 
 | 대상 | 행 수 | 크기 |
 |---|---|---|
@@ -1576,7 +1577,7 @@ v(s) = [ (6s² − 6s)·p₀ + (3s² − 4s + 1)·h·v₀ + (−6s² + 6s)·p₁
 - TTL의 의미: 행성 천체력 자체는 변하지 않는다. TTL은 ① 이동하는 "현재" 주변 창을 앞으로 굴리고 ② 소천체 궤도해 갱신(`Soln.date` 변화)을 반영하며 ③ 탐사선 궤적 업데이트를 받기 위한 것이다. 내행성은 창이 짧아 자주, TNO는 창이 길어 드물게 갱신된다.
 - 갱신 필요 조건: `now > expires_utc` **또는** `coverage.jd_end − now < 창 앞쪽 길이의 50%` **또는** `now < coverage.jd_start`(시계를 뒤로 돌린 경우) **또는** 해 변경 감지.
 - 전체 1회전 요청 수: 달 1 + 내행성 4 + Ceres 1 + 외행성 4 + TNO 8 + 태양 1 = **19건**(+플러그인). 간격 1.5초 기준 약 30초.
-- 캐시에 없는 시각은 시드가 받친다. 따라서 **갱신 실패는 사용자에게 보이지 않는다**(상태 배지만 "시드"로 바뀜).
+- 캐시에 없는 시각은 시드가 받친다. 따라서 **갱신 실패는 사용자에게 보이지 않는다**(상태 배지만 "시드"로 바뀜). 시드가 없는 v0.1.0에서는 케플러 근사가 받치고 "근사"로 표시한다. 갱신은 현재 주변의 창만 받으므로, 창 밖의 타임 머신 시각은 연결되어 있어도 근사다.
 
 ### 5.5.4 갱신 스케줄러
 
@@ -2271,7 +2272,7 @@ function ComputeLayout(monitor, taskbar, iconMap, s /*settings*/) -> Layout
 | Explorer 재시작 → 복구 | ≤ 5s |
 | 전체화면 진입 → 렌더 정지 / 입력 해제 | ≤ 1s / ≤ 250ms |
 
-배포·저장 예산: 설치 크기 ≤ 120MB(self-contained 런타임 포함. 1.0.7 배포본은 시드 없이 141MB로 목표를 넘고, 전체 시드를 넣으면 약 154MB다. UI Automation이 WPF 파일 일부를 부르기 때문이며, 줄이는 방법은 [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md#배포본에서만-난-문제)에 있다), 사용자 데이터 ≤ 150MB(`cache.db` ≤ 50MB, WebView2 사용자 데이터 폴더 ≤ 60MB, 로그 ≤ 10MB), 덤프는 별도 상한 200MB.
+배포·저장 예산: 설치 크기 ≤ 150MB(v0.1.0, self-contained 런타임 포함, 시드 제외. 실측 141MB. 처음 목표는 120MB였으나 UI Automation이 WPF 파일 일부를 부른다. v0.2에서 `IUIAutomation`을 직접 불러 줄이는 방법은 [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md#크기-목표)에 있다), 사용자 데이터 ≤ 150MB(`cache.db` ≤ 50MB, WebView2 사용자 데이터 폴더 ≤ 60MB, 로그 ≤ 10MB), 덤프는 별도 상한 200MB.
 
 ## 8.2 상태별 동적 FPS 정책
 
@@ -3844,8 +3845,7 @@ pwsh build/build.ps1 -Configuration Release                      # restore(locke
 dotnet test tests/SystemBG.Ephemeris.Tests -c Release --collect "XPlat Code Coverage"
 dotnet test tests/SystemBG.Data.Tests -c Release
 dotnet run --project tools/CatalogBuilder -- verify-standish
-dotnet run --project tools/CatalogBuilder -- seed --span 1900:2100 --out seed/seed.db --resume
-dotnet run --project tools/CatalogBuilder -- ladder --out seed/seed.db
+dotnet run --project tools/CatalogBuilder -- build-seed --dry-run   # 요청을 보내지 않음. 실제 생성은 선택(seed/README.md)
 dotnet run --project src/SystemBG.Host -- --diag ephem --utc 2026-12-26T00:00:00Z
 dotnet run --project src/SystemBG.Host -- --diag ephem --utc 2026-12-26T00:00:00Z --source kepler
 # 오프라인 시나리오: 네트워크 어댑터 비활성화 후 위 두 명령 재실행 → 결과 동일(소스만 seed/kepler)
@@ -4145,7 +4145,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 
 1.0.6에서 설치 프로그램 대신 포터블 ZIP만 만든다. 레지스트리와 시작 메뉴를 건드리지 않아 제거가 폴더 삭제로 끝나고, 서명 없이도 내용을 확인하기 쉽다. 결과와 남은 확인은 [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)에 있다.
 
-- [x] 게시(`scripts/publish-portable.ps1`): 자체 포함 win-x64, ReadyToRun, 버전, 빌드 경로 제거, 라이선스 수집, 해시. 전체 시드가 있으면 넣는다. Guardian은 Native AOT가 아니다(ADR-011)
+- [x] 게시(`scripts/publish-portable.ps1`): 자체 포함 win-x64, ReadyToRun, 버전, 빌드 경로 제거, 라이선스 수집, 해시. 전체 시드는 `-IncludeSeed`를 줄 때만 넣으며 v0.1.0에는 넣지 않는다. Guardian은 Native AOT가 아니다(ADR-011)
 - [ ] Inno Setup 설치 프로그램(v1.1)
 - [x] 제거(`Remove-SystemBG.ps1`): 종료 → 바탕화면 복원 → 자동 시작 항목 제거 → 사용자 자료 삭제. 뒤의 둘은 요청할 때만 한다. 프로그램 폴더는 사용자가 지운다
 - [x] 포터블 ZIP: `portable.flag`, 상대 경로 데이터
@@ -4611,7 +4611,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 | D-05 | HUD 초 표시 | 켬(1Hz DOM 갱신, 유휴 예산에 포함) | 설정 기본값 |
 | D-06 | 자동 시작 | 설치 프로그램 체크박스 기본 선택, 포터블은 끔 | 설치 스크립트 |
 | D-07 | 텍스처 출처 | NASA 공개 영상을 가공해 자체 아틀라스 제작. 실측 영상이 없는 천체는 절차적 표현 + 고지. 제3자 라이선스 텍스처는 `LICENSES.md` 고지 후에만 | 에셋 파이프라인 |
-| D-08 | JPL 데이터 동봉(시드 DB) | 출처 표기와 함께 동봉. 공개 배포 전 JPL 데이터 이용 정책을 다시 확인하고, 제약이 있으면 "첫 실행 시 수신"으로 전환(같은 코드 경로: 캐시로 수신, 그 전까지 케플러) | 설치본 구성만 |
+| D-08 | JPL 데이터 동봉(시드 DB) | **v0.1.0은 동봉하지 않음**(1.0.8). 첫 실행 뒤 현재 주변의 구간을 수신하고 그 전과 그 밖은 케플러. `build-seed`는 선택 도구로 유지한다. 뒤의 판에서 동봉하려면 JPL 데이터 이용 정책을 먼저 확인한다 | 설치본 구성만 |
 | D-09 | User-Agent 연락처 | 비움. 공개 배포 시 프로젝트 URL 기입 | 빌드 상수 |
 | D-10 | `LVM_HITTEST` 아이콘 가드 노출 | 설정 → 상호작용 → 고급에 경고 문구와 함께 노출, 기본 꺼짐 | UI 1곳 |
 | D-11 | Guardian 빌드 형태 | Native AOT. 빌드 머신에 MSVC 링커가 없으면 R2R로 자동 대체 | 빌드 스크립트 |
@@ -4631,7 +4631,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 | Explorer 자식 창 방식이 OS 업데이트로 막힘 | 정적 스냅샷 모드를 기본으로 승격(주기 갱신 배경화면 + 독립 패널 창) | 렌더러(숨김 WebView로 캡처), 패널, 천체력 |
 | Raw Input이 특정 환경에서 동작하지 않음 | `IInputSource` 구현 교체(LL 훅, 네이티브 심) | 게이팅·FSM·히트테스트 |
 | `IFolderView` 접근이 막힘 | `IIconGuard` 구현 교체(UIA, 수정자 키) | 나머지 입력 경로 |
-| Horizons API 중단·변경 | `seed.db`만으로 1900~2100 정밀 동작. 갱신 소스는 `HorizonsClient`만 교체하면 된다(`EphemerisService`/`IEphemerisProvider` 뒤에 숨어 있음. 예: SPICE 커널 직접 읽기) | UI·보간·카탈로그 |
+| Horizons API 중단·변경 | `seed.db`를 넣은 판은 그것만으로 1900~2100 정밀 동작, 넣지 않은 v0.1.0은 케플러 근사로 동작. 갱신 소스는 `HorizonsClient`만 교체하면 된다(`EphemerisService`/`IEphemerisProvider` 뒤에 숨어 있음. 예: SPICE 커널 직접 읽기) | UI·보간·카탈로그 |
 
 ## 12.4 리스크 등록부 (요약)
 
@@ -4676,6 +4676,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 | 1.0.5 | 2026-12-27 | Phase 2와 Phase 4 구현 반영. 상주 프로그램은 `SystemBG.App.exe`(§9.1, §9.5.8). UI 스레드 하나와 공유 환경(§2.6), 배경 설정을 바꾸지 않는 폴백(§3.2.4), 쉬는 상태의 동작과 `MemoryUsageTargetLevel` 제외(§8.2, §8.3), 숨은 창 안의 WebView 표시 상태(§8.3), Guardian 시작 방식(ADR-011, §3.7.3). 원격 데스크톱에서는 그리지 않도록 변경. 체크리스트 상태를 갱신했고 실제 바탕화면 확인은 [PHASE2_4_RESULTS.md](PHASE2_4_RESULTS.md)의 절차로 남아 있다 |
 | 1.0.6 | 2026-12-27 | Phase 5와 Phase 6 구현 반영. 시점 조절 모드와 고정한 채로 확대·이동(§1.5, §4.7.5), 설정 창·트레이·타임 머신·링크의 구현 범위(§7.2.3, §7.3, §8.5.4), 배터리와 딥슬립(§8.2, §8.3), 메모리 덤프를 기본으로 만들지 않는 정책(§2.6, §3.7.3, §8.5.6), 실제 로그 이벤트(§11.4.1), 시드 생성 명령과 용량(§5.5.2). 설치 프로그램 대신 포터블 ZIP(§10.7), 정적 스냅샷 모드·`Occluded`·Native AOT는 만들지 않음. 사용자가 V-02, V-03, V-05, V-10, V-13, V-14, V-17을 실제 바탕화면에서 확인했고 V-18은 남아 있다 |
 | 1.0.7 | 2026-12-27 | 배포본이 바탕화면에 붙은 직후 죽던 문제 수정. 크기를 줄이는 규칙이 UI Automation에 필요한 파일까지 뺐다. 닿는 파일을 모두 남겨 배포본이 141MB가 됐다(§8.1). 아이콘 읽기 실패는 앱을 끝내지 않고 `icons.fail`로 남기며, 안전 모드로 시작하면 `app.safeMode`를 남긴다(§11.4.1) |
+| 1.0.8 | 2026-12-27 | v0.1.0 배포 결정 반영. 전체 시드 DB를 배포본에 넣지 않음(ADR-007, §5.5.3, D-08), 설치 크기 목표를 120MB에서 150MB로 변경(§8.1). 시드가 없을 때 왜행성은 요소 한 벌로 계산하며 세레스의 오차가 최대 약 3.3°다. 콜드 스타트 목표 1.2초는 구간별 추정의 합(1.38~1.98초)보다 짧아 실측과 맞지 않으며, 배포본으로 열 번 잰 뒤 다시 정한다. 사용자가 고친 포터블 배포본의 실제 실행과 복원을 확인했다 |
 
 Phase 0 결과로 `[V-nn]` 가정이 바뀌면 해당 절을 고치고 1.0.x로 올린다. Phase 종료 게이트마다 예산표(§8.1)의 "목표"를 실측값과 나란히 기록한다.
 

@@ -18,7 +18,7 @@
 | `src/ui` | 화면: 스케일, 투영, 궤도, 히트테스트, 툴팁, 상세 패널, 설정 |
 | `scripts` | 배포본 만들기, 성능과 클릭 측정, 배포본에 넣는 복구·제거 스크립트 |
 | `tools/PoC/DesktopProbe` | 바탕화면 결합과 전역 입력을 직접 시험하는 도구([결과와 명령](PHASE0_RESULTS.md)) |
-| `tools/CatalogBuilder` | 출처 자료에서 카탈로그, 표면 지도, 시드 DB, 테스트 픽스처 생성 |
+| `tools/CatalogBuilder` | 출처 자료에서 카탈로그, 표면 지도, 시드 DB(선택), 테스트 픽스처 생성 |
 | `catalog`, `contracts` | 생성된 카탈로그, 플러그인 예제, JSON 스키마 |
 
 화면은 `src/ui`의 ES 모듈을 그대로 읽는다. 빌드 단계와 외부 라이브러리가 없다. 천체 본체는 WebGL2 셰이더로, 나머지는 Canvas 2D로 그린다. 계산은 `js/core`에 모여 있고 단위 테스트가 .NET 안에서 그대로 실행한다. 화면과 Host가 주고받는 메시지는 `contracts/ipc`에 있다.
@@ -31,6 +31,8 @@
 .\build\build.ps1             # 복원, 빌드(경고는 오류), 테스트
 .\build\build.ps1 -Coverage   # 커버리지 포함
 ```
+
+Windows의 기본 정책은 `.ps1`을 막는다. 그때는 그 창에서 `Set-ExecutionPolicy -Scope Process Bypass`를 먼저 실행한다.
 
 테스트는 네트워크를 쓰지 않는다. Horizons 응답은 `tests/fixtures/horizons`에 저장된 실제 응답이다.
 
@@ -74,7 +76,7 @@ $app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
 
 ```powershell
 $diag = 'src\SystemBG.Host\bin\Release\net10.0-windows\SystemBG.exe'
-& $diag --diag ephem --portable                       # 현재 시각, 캐시 → 시드 → 케플러 순
+& $diag --diag ephem --portable                       # 현재 시각, 캐시 → 시드(있으면) → 케플러 순
 & $diag --diag ephem --portable --source kepler       # 오프라인 계산만
 & $diag --diag ephem --portable --refresh orcus       # Horizons 요청 1건으로 캐시 갱신
 & $diag --diag status --portable                      # 설정, 네트워크, 갱신 대기열(요청을 보내지 않음)
@@ -92,4 +94,6 @@ tools\CatalogBuilder\bin\Release\net10.0\CatalogBuilder.exe build-catalog
 tools\CatalogBuilder\bin\Release\net10.0\CatalogBuilder.exe build-seed --dry-run   # 1900~2100년 시드의 행 수, 요청 수, 용량만 표시
 ```
 
-실제 시드 만들기는 [seed/README.md](../seed/README.md)를 본다. 출처를 확보하지 못한 값은 비워 둔다. 예를 들어 오르쿠스, 콰오아, 공공, 세드나의 반지름과 질량은 JPL 자료에 없어 비어 있고, 별자리 35개는 국문 이름의 출처를 찾지 못해 라틴명만 있다.
+시드 DB는 없어도 되며 v0.1.0 배포본에도 넣지 않는다. 만들려면 [seed/README.md](../seed/README.md)를 본다.
+
+출처를 확보하지 못한 값은 비워 둔다. 예를 들어 오르쿠스, 콰오아, 공공, 세드나의 반지름과 질량은 JPL 자료에 없어 비어 있고, 별자리 35개는 국문 이름의 출처를 찾지 못해 라틴명만 있다.
