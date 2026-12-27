@@ -7,6 +7,7 @@ internal enum PointerEventKind : byte
     Move,
     Down,
     Up,
+    Wheel,
 }
 
 /// <summary>단추. 사용자가 좌우를 바꿨으면 바꾼 뒤의 의미다.</summary>
@@ -22,10 +23,11 @@ internal enum PointerButtons : byte
 
 /// <param name="At">화면 좌표.</param>
 /// <param name="Time">단조 시계 [ms].</param>
-internal readonly record struct PointerEvent(PointerEventKind Kind, PointerButtons Button, PixelPoint At, long Time);
+/// <param name="Delta">휠을 돌린 양. 한 칸이 120이고 위로 돌리면 양수다.</param>
+internal readonly record struct PointerEvent(PointerEventKind Kind, PointerButtons Button, PixelPoint At, long Time, int Delta = 0);
 
 /// <summary>
-/// 입력 스레드에서 처리 스레드로 넘기는 줄. 이동은 마지막 것만 남기고 단추는 하나도 버리지 않는다.
+/// 입력 스레드에서 처리 스레드로 넘기는 줄. 이동은 마지막 것만 남기고, 휠은 돌린 양을 더하고, 단추는 하나도 버리지 않는다.
 /// 넣는 쪽은 기다리지 않고 몇 마이크로초 안에 끝난다.
 /// </summary>
 internal sealed class PointerQueue : IDisposable
@@ -45,6 +47,8 @@ internal sealed class PointerQueue : IDisposable
         {
             if (e.Kind == PointerEventKind.Move && _pending.Count > 0 && _pending[^1].Kind == PointerEventKind.Move)
                 _pending[^1] = e;
+            else if (e.Kind == PointerEventKind.Wheel && _pending.Count > 0 && _pending[^1].Kind == PointerEventKind.Wheel)
+                _pending[^1] = e with { Delta = _pending[^1].Delta + e.Delta };
             else
                 _pending.Add(e);
         }

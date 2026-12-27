@@ -37,6 +37,9 @@ internal static class DesktopNative
     {
         [FieldOffset(0)] public uint Type;
         [FieldOffset(28)] public ushort ButtonFlags;
+
+        /// <summary>휠이면 돌린 양(부호 있는 16비트).</summary>
+        [FieldOffset(30)] public ushort ButtonData;
         [FieldOffset(36)] public int LastX;
         [FieldOffset(40)] public int LastY;
     }

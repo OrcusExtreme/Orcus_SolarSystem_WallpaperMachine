@@ -62,15 +62,16 @@ internal static class DesktopWindows
 /// <summary>상호작용을 받아들이는 조건.</summary>
 /// <param name="ModifierKey">함께 눌러야 하는 키의 가상 키 코드. 없으면 0.</param>
 /// <param name="AskIcons">지도 대신 매번 UI Automation에 묻는다.</param>
-internal sealed record PointerRules(int ModifierKey, bool RequiresDesktopForeground, bool AskIcons)
+/// <param name="ViewGestures">고정된 바탕화면에서도 Shift+휠과 가운데 단추 끌기로 시점을 바꾼다.</param>
+internal sealed record PointerRules(int ModifierKey, bool RequiresDesktopForeground, bool AskIcons, bool ViewGestures = false)
 {
-    private const int Control = 0x11, Alt = 0x12;
+    public const int Shift = 0x10, Control = 0x11, Alt = 0x12;
 
     /// <param name="modifier">설정 <c>interaction.modifierKey</c>.</param>
     /// <param name="iconGuard">설정 <c>interaction.iconGuard</c>. lvmHitTest는 Explorer의 메모리를 다뤄야 해서 쓰지 않고 uia로 대신한다.</param>
-    public static PointerRules From(string modifier, string iconGuard, bool requiresForeground) => new(
+    public static PointerRules From(string modifier, string iconGuard, bool requiresForeground, bool viewGestures = false) => new(
         modifier switch { "alt" => Alt, "ctrl" => Control, _ => iconGuard == "modifierOnly" ? Alt : 0 },
-        requiresForeground, iconGuard is "uia" or "lvmHitTest");
+        requiresForeground, iconGuard is "uia" or "lvmHitTest", viewGestures);
 }
 
 /// <summary>실제 바탕화면에서 커서 밑에 있는 것(§4.5). 값싼 조건부터 보고, 하나라도 어긋나면 물러난다.</summary>
@@ -126,6 +127,14 @@ internal sealed class DesktopPointerWorld(ICursorProbe cursor, IconTracker icons
             return new PointerTarget(PointerSurface.Open, BodyHit.None);
         return new PointerTarget(PointerSurface.Open, BodyHitTester.Test(layer, at, _selected, hovered));
     }
+
+    /// <summary>
+    /// Ctrl+휠은 바탕화면의 아이콘 크기 조절이고, Shift 없는 휠은 다른 조작과 헷갈리기 쉬우므로 둘 다 바탕화면에 남긴다.
+    /// 아이콘, 작업 표시줄, 다른 창 위에서도 물러난다.
+    /// </summary>
+    public bool AllowsView(PixelPoint at, bool wheel) =>
+        _rules.ViewGestures && !cursor.IsKeyDown(PointerRules.Control) && !cursor.IsKeyDown(PointerRules.Alt)
+        && (!wheel || cursor.IsKeyDown(PointerRules.Shift)) && Probe(at, null).Surface == PointerSurface.Open;
 
     private bool IsDesktop(nint window)
     {

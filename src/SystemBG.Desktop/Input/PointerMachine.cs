@@ -28,6 +28,10 @@ internal interface IPointerWorld
 
     /// <summary>지금 실제로 눌려 있는 단추.</summary>
     PointerButtons Held();
+
+    /// <summary>바탕화면이 고정된 채로 여기서 시점을 바꿔도 되는가. 바탕화면이 쓰는 조작이면 false다.</summary>
+    /// <param name="wheel">true면 휠, false면 가운데 단추 끌기.</param>
+    bool AllowsView(PixelPoint at, bool wheel);
 }
 
 /// <summary>상태 머신이 알리는 일.</summary>
@@ -53,6 +57,14 @@ internal sealed record PressedOutside(PixelPoint At) : PointerAction;
 /// <summary>아이콘이 움직였을 수 있다. 위치 지도를 다시 읽는다.</summary>
 internal sealed record IconsMayHaveMoved : PointerAction;
 
+/// <summary>휠로 확대하거나 축소한다.</summary>
+/// <param name="Delta">한 칸이 120. 양수면 확대다.</param>
+internal sealed record ZoomView(PixelPoint At, int Delta) : PointerAction;
+
+/// <summary>가운데 단추로 끌어 시점을 옮긴다.</summary>
+/// <param name="From">끌기를 시작한 곳. 어느 모니터의 시점인지 찾을 때 쓴다.</param>
+internal sealed record PanView(PixelPoint From, int Dx, int Dy) : PointerAction;
+
 /// <param name="HoverDelay">가리킨 뒤 툴팁이 뜨기까지.</param>
 /// <param name="DragDistance">이보다 움직이면 클릭이 아니라 끌기다 [물리 px].</param>
 internal sealed record PointerTimings(TimeSpan HoverDelay, int DragDistance)
@@ -76,12 +88,15 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
 
         /// <summary>끌기, 다른 단추, 다른 프로그램의 조작. 모든 단추를 놓을 때까지 물러난다.</summary>
         PassThrough,
+
+        /// <summary>빈 바탕화면을 가운데 단추로 끌어 시점을 옮긴다.</summary>
+        Panning,
     }
 
     private readonly List<PointerAction> _actions = [];
     private State _state = State.Suspended;
     private PointerButtons _held;
-    private PixelPoint _last, _pressedAt;
+    private PixelPoint _last, _pressedAt, _pannedTo;
     private BodyHit _hit = BodyHit.None;
     private long _pressedTime;
     private long? _tooltipAt, _leaveAt, _rehoverAt;
@@ -109,6 +124,12 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
                 break;
             case PointerEventKind.Up:
                 OnUp(e);
+                break;
+            case PointerEventKind.Wheel when _state is State.Idle or State.Pending or State.Hovering && world.AllowsView(e.At, wheel: true):
+                // 확대하면 밑에 있던 천체가 달라진다. 가리키기를 거두고 새 위치로 다시 본다.
+                Leave();
+                _rehoverAt = e.Time + PointerTimings.RehoverMs;
+                _actions.Add(new ZoomView(e.At, e.Delta));
                 break;
         }
 
@@ -176,6 +197,15 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
             case State.PassThrough:
                 _moved |= Far(e.At);
                 break;
+            case State.Panning when !world.Held().HasFlag(PointerButtons.Middle):
+                // 볼 수 없는 곳에서 뗐다. 단추 없이 따라다니지 않게 끝낸다.
+                (_state, _held, _rehoverAt) = (State.Idle, PointerButtons.None, e.Time + PointerTimings.RehoverMs);
+                break;
+            case State.Panning when _moved || Far(e.At):
+                _moved = true;
+                _actions.Add(new PanView(_pressedAt, e.At.X - _pannedTo.X, e.At.Y - _pannedTo.Y));
+                _pannedTo = e.At;
+                break;
             case State.Idle or State.Pending or State.Hovering when _rehoverAt is null:
                 Evaluate(e.Time);
                 break;
@@ -210,7 +240,8 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
         }
 
         Leave();
-        _state = State.PassThrough;
+        _state = e.Button == PointerButtons.Middle && world.AllowsView(e.At, wheel: false) ? State.Panning : State.PassThrough;
+        _pannedTo = e.At;
         _actions.Add(new PressedOutside(e.At));
         // 우클릭 메뉴에서 정렬이나 새로 고침을 고르면 아이콘이 움직인다.
         _iconPress |= e.Button == PointerButtons.Right && target.Surface != PointerSurface.Foreign;
@@ -238,11 +269,12 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
             return;
         }
 
-        if (_state != State.PassThrough || _held != PointerButtons.None)
+        if (_state is not (State.PassThrough or State.Panning) || _held != PointerButtons.None)
             return;
+        bool panned = _state == State.Panning;
         (_state, _rehoverAt) = (State.Idle, e.Time + PointerTimings.RehoverMs);
 
-        if (_iconPress || _moved)
+        if (!panned && (_iconPress || _moved))
             _actions.Add(new IconsMayHaveMoved());
     }
 

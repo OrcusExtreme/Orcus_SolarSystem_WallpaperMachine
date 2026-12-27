@@ -26,7 +26,12 @@ public class PointerMachineTests
 
         public PointerButtons Buttons { get; set; }
 
+        /// <summary>시점 조작을 받아들이는가. 아이콘과 다른 창 위에서는 늘 물러난다.</summary>
+        public bool View { get; set; }
+
         public PointerTarget Probe(PixelPoint at, string? hovered) => At(at);
+
+        public bool AllowsView(PixelPoint at, bool wheel) => View && At(at).Surface == PointerSurface.Open;
 
         public PointerButtons Held() => Buttons;
     }
@@ -53,6 +58,8 @@ public class PointerMachineTests
         ClickedBody c => $"click {c.Id}",
         ClickedCluster c => $"pick {string.Join(',', c.Candidates)}",
         PressedOutside => "outside",
+        ZoomView z => $"zoom {z.Delta}",
+        PanView p => $"pan {p.From.X} {p.Dx},{p.Dy}",
         _ => "icons",
     }));
 
@@ -82,6 +89,9 @@ public class PointerMachineTests
         _world.Buttons &= ~button;
         Note(_machine.Handle(new PointerEvent(PointerEventKind.Up, button, new PixelPoint(x, 0), _now)));
     }
+
+    private void Wheel(int x, int delta) =>
+        Note(_machine.Handle(new PointerEvent(PointerEventKind.Wheel, PointerButtons.None, new PixelPoint(x, 0), _now, delta)));
 
     private void Expect(params string[] actions)
     {
@@ -304,6 +314,99 @@ public class PointerMachineTests
     }
 
     [Fact]
+    public void The_wheel_zooms_only_where_the_view_may_change()
+    {
+        Wheel(Empty, 120);
+        Expect(); // 허락되지 않았다
+
+        _world.View = true;
+        Wheel(Empty, 120);
+        Wheel(Empty, -240);
+        Wheel(Icon, 120);
+        Wheel(Foreign, 120);
+        Expect("zoom 120", "zoom -240");
+    }
+
+    [Fact]
+    public void Zooming_ends_the_hover_and_looks_again()
+    {
+        _world.View = true;
+        Move(Mars);
+        Wait(200);
+        _log.Clear();
+
+        Wheel(Mars, 120);
+        Expect("leave", "zoom 120");
+        Wait(100);
+        Expect("hover mars x1");
+    }
+
+    [Fact]
+    public void The_wheel_does_nothing_while_a_button_is_down()
+    {
+        _world.View = true;
+        Down(Empty);
+        Wheel(Empty, 120);
+        Expect("outside");
+    }
+
+    [Fact]
+    public void The_middle_button_drags_the_view()
+    {
+        _world.View = true;
+        Down(Empty, PointerButtons.Middle);
+        Move(Empty + 3); // 아직 끌기가 아니다
+        Expect("outside");
+
+        Move(Empty + 10, 4);
+        Move(Foreign, 4); // 끄는 동안에는 다른 창 위로 가도 이어진다
+        Up(Foreign, PointerButtons.Middle);
+        Expect("pan 350 10,4", "pan 350 140,0");
+        Move(Empty);
+        Wait(1000);
+        Expect();
+    }
+
+    [Theory]
+    [InlineData(Icon, true)]
+    [InlineData(Foreign, true)]
+    [InlineData(Empty, false)]
+    public void The_middle_button_is_left_alone_elsewhere(int x, bool allowed)
+    {
+        _world.View = allowed;
+        Down(x, PointerButtons.Middle);
+        Move(Mars, 30);
+        Assert.DoesNotContain(_log, a => a.StartsWith("pan", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_middle_button_released_out_of_sight_stops_dragging()
+    {
+        _world.View = true;
+        Down(Empty, PointerButtons.Middle);
+        Move(Empty + 20);
+        _world.Buttons = PointerButtons.None;
+        _log.Clear();
+
+        Move(Empty + 40);
+        Move(Empty + 60);
+        Expect();
+    }
+
+    [Fact]
+    public void Another_button_ends_the_middle_drag()
+    {
+        _world.View = true;
+        Down(Empty, PointerButtons.Middle);
+        Move(Empty + 20);
+        _log.Clear();
+
+        Down(Empty + 20, PointerButtons.Left);
+        Move(Empty + 40);
+        Expect();
+    }
+
+    [Fact]
     public void Suspending_clears_everything_and_resuming_looks_again()
     {
         Move(Mars);
@@ -347,6 +450,20 @@ public class PointerQueueTests
         Assert.Equal(1004, queue.Received);
     }
 
+    [Fact]
+    public void Wheel_turns_add_up_and_keep_their_place()
+    {
+        static PointerEvent Wheel(int delta) => new(PointerEventKind.Wheel, PointerButtons.None, default, 0, delta);
+        using var queue = new PointerQueue();
+        queue.Add(Wheel(120));
+        queue.Add(Wheel(120));
+        queue.Add(Wheel(-30));
+        queue.Add(Move(5));
+        queue.Add(Wheel(-120));
+
+        Assert.Equal([210, 0, -120], queue.TakeAll().Select(e => e.Delta));
+    }
+
     [Theory]
     [InlineData(0x001, false, "Down Left")]
     [InlineData(0x002, false, "Up Left")]
@@ -355,19 +472,33 @@ public class PointerQueueTests
     [InlineData(0x003, false, "Down Left,Up Left")] // 한 묶음에 눌림과 뗌이 함께 왔다
     [InlineData(0x005, false, "Down Left,Down Right")]
     [InlineData(0x120, false, "Up Middle,Down Extra")]
-    [InlineData(0x400, false, "")]                   // 휠
+    [InlineData(0x400, false, "Wheel None")]
+    [InlineData(0x411, true, "Down Right,Down Middle,Wheel None")]
+    [InlineData(0x800, false, "")]                   // 가로 휠
     public void Raw_button_flags_are_decoded(int flags, bool swapped, string expected) => Assert.Equal(
-        expected, string.Join(',', RawMouse.Decode((ushort)flags, swapped, default, 0).Select(e => $"{e.Kind} {e.Button}")));
+        expected, string.Join(',', RawMouse.Decode((ushort)flags, 120, swapped, default, 0).Select(e => $"{e.Kind} {e.Button}")));
 
     [Fact]
     public void Wheel_flags_are_not_buttons() => Assert.Equal(0, RawMouse.AnyButton & 0xC00);
+
+    [Theory]
+    [InlineData(120, 120)]
+    [InlineData(0xFF88, -120)]
+    [InlineData(30, 30)] // 정밀 휠은 한 칸보다 잘게 알린다
+    public void The_wheel_amount_is_signed(int data, int delta)
+    {
+        Assert.Equal(delta, Assert.Single(RawMouse.Decode(RawMouse.Wheel, (ushort)data, false, default, 0)).Delta);
+        Assert.Equal(delta, LowLevelHookSource.WheelDelta((uint)data << 16));
+        Assert.All(RawMouse.Decode(0x001, (ushort)data, false, default, 0), e => Assert.Equal(0, e.Delta));
+    }
 
     [Theory]
     [InlineData(0x200, "Move None")]
     [InlineData(0x201, "Down Left")]
     [InlineData(0x205, "Up Right")]
     [InlineData(0x20B, "Down Extra")]
-    [InlineData(0x20A, null)] // 휠
+    [InlineData(0x20A, "Wheel None")]
+    [InlineData(0x20E, null)] // 가로 휠
     public void Hook_messages_are_decoded(int message, string? expected) =>
         Assert.Equal(expected, LowLevelHookSource.Decode(message) is { } d ? $"{d.Kind} {d.Button}" : null);
 
@@ -376,6 +507,7 @@ public class PointerQueueTests
     public void The_raw_input_layout_matches_x64()
     {
         Assert.Equal(48, System.Runtime.InteropServices.Marshal.SizeOf<DesktopNative.RawMouseInput>());
+        Assert.Equal(30, System.Runtime.InteropServices.Marshal.OffsetOf<DesktopNative.RawMouseInput>("ButtonData"));
         Assert.Equal(16, System.Runtime.InteropServices.Marshal.SizeOf<DesktopNative.RawInputDevice>());
         Assert.Equal(32, System.Runtime.InteropServices.Marshal.SizeOf<DesktopNative.LowLevelMouse>());
     }
@@ -458,6 +590,9 @@ public class DesktopPointerWorldTests
 
         public int Key { get; set; }
 
+        /// <summary><see cref="Key"/>와 함께 눌린 키.</summary>
+        public int SecondKey { get; set; }
+
         public nint WindowAt(PixelPoint at) => Window;
 
         public nint RootOf(nint window) => window == ListView ? Progman : window;
@@ -466,7 +601,7 @@ public class DesktopPointerWorldTests
 
         public nint Foreground() => Active;
 
-        public bool IsKeyDown(int key) => key == Key;
+        public bool IsKeyDown(int key) => key == Key || key == SecondKey;
 
         public PointerButtons Held() => PointerButtons.None;
     }
@@ -539,6 +674,31 @@ public class DesktopPointerWorldTests
     }
 
     [Fact]
+    public void The_view_changes_only_with_gestures_the_desktop_does_not_use()
+    {
+        var empty = new PixelPoint(600, 700);
+        _cursor.Key = PointerRules.Shift;
+        Assert.False(_world.AllowsView(empty, wheel: true)); // 설정이 꺼져 있다
+
+        _world.Rules = PointerRules.From("none", "folderView", false, viewGestures: true);
+        Assert.True(_world.AllowsView(empty, wheel: true));
+        Assert.True(_world.AllowsView(OnBody, wheel: true));
+        Assert.False(_world.AllowsView(OnIcon, wheel: true));
+        Assert.False(_world.AllowsView(OnIcon, wheel: false));
+        Assert.False(_world.AllowsView(new PixelPoint(2000, 500), wheel: true));
+
+        _cursor.SecondKey = PointerRules.Control; // 아이콘 크기 조절
+        Assert.False(_world.AllowsView(empty, wheel: true));
+        Assert.False(_world.AllowsView(empty, wheel: false));
+
+        (_cursor.Key, _cursor.SecondKey) = (0, 0);
+        Assert.False(_world.AllowsView(empty, wheel: true));
+        Assert.True(_world.AllowsView(empty, wheel: false));
+        _cursor.Window = Taskbar;
+        Assert.False(_world.AllowsView(empty, wheel: false));
+    }
+
+    [Fact]
     public void The_desktop_can_be_required_to_be_active()
     {
         _world.Rules = PointerRules.From("none", "folderView", requiresForeground: true);
@@ -568,6 +728,8 @@ public class PointerRouterTests
             at.X >= 100 ? new(PointerSurface.Open, new BodyHit("mars", ["mars"], false)) : new(PointerSurface.Open, BodyHit.None);
 
         public PointerButtons Held() => PointerButtons.None;
+
+        public bool AllowsView(PixelPoint at, bool wheel) => false;
     }
 
     private sealed class Source(Exception? fails) : IMouseSource

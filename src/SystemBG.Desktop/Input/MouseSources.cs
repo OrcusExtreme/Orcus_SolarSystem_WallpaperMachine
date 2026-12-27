@@ -109,14 +109,14 @@ internal sealed class RawInputSource(PointerQueue queue, TimeProvider time) : Mo
                     && data.Type == 0 && DesktopNative.GetCursorPos(out NativeMethods.Point at))
                 {
                     var point = new PixelPoint(at.X, at.Y);
-                    if ((data.ButtonFlags & RawMouse.AnyButton) == 0)
+                    if ((data.ButtonFlags & (RawMouse.AnyButton | RawMouse.Wheel)) == 0)
                     {
                         queue.Add(new PointerEvent(PointerEventKind.Move, PointerButtons.None, point, time.Milliseconds()));
                     }
                     else
                     {
                         bool swapped = NativeMethods.GetSystemMetrics(NativeMethods.SmSwapButton) != 0;
-                        foreach (PointerEvent e in RawMouse.Decode(data.ButtonFlags, swapped, point, time.Milliseconds()))
+                        foreach (PointerEvent e in RawMouse.Decode(data.ButtonFlags, data.ButtonData, swapped, point, time.Milliseconds()))
                             queue.Add(e);
                     }
                 }
@@ -127,11 +127,14 @@ internal sealed class RawInputSource(PointerQueue queue, TimeProvider time) : Mo
     }
 }
 
-/// <summary>RAWMOUSE의 단추 플래그 해석.</summary>
+/// <summary>RAWMOUSE의 단추와 휠 해석.</summary>
 internal static class RawMouse
 {
     /// <summary>단추 변화 비트. 휠은 들지 않는다.</summary>
     public const ushort AnyButton = 0x3FF;
+
+    /// <summary>RI_MOUSE_WHEEL. 가로 휠(0x800)은 쓰지 않는다.</summary>
+    public const ushort Wheel = 0x400;
 
     private static readonly (ushort Down, ushort Up, PointerButtons Button)[] Flags =
     [
@@ -140,8 +143,9 @@ internal static class RawMouse
     ];
 
     /// <param name="swapped">Raw Input은 물리 단추를 알려 주므로, 좌우를 바꾼 사용자에게는 뜻을 바꿔 준다.</param>
-    /// <returns>단추 변화. 없으면 비어 있다.</returns>
-    public static IEnumerable<PointerEvent> Decode(ushort flags, bool swapped, PixelPoint at, long time)
+    /// <param name="data">휠을 돌린 양. 휠 비트가 있을 때만 뜻이 있다.</param>
+    /// <returns>단추 변화와 휠. 없으면 비어 있다.</returns>
+    public static IEnumerable<PointerEvent> Decode(ushort flags, ushort data, bool swapped, PixelPoint at, long time)
     {
         foreach ((ushort down, ushort up, PointerButtons physical) in Flags)
         {
@@ -158,6 +162,9 @@ internal static class RawMouse
             if ((flags & up) != 0)
                 yield return new PointerEvent(PointerEventKind.Up, button, at, time);
         }
+
+        if ((flags & Wheel) != 0)
+            yield return new PointerEvent(PointerEventKind.Wheel, PointerButtons.None, at, time, (short)data);
     }
 }
 
@@ -194,12 +201,16 @@ internal sealed class LowLevelHookSource(PointerQueue queue, TimeProvider time) 
     {
         if (code == 0 && Decode((int)message) is { } kind)
         {
-            NativeMethods.Point at = Marshal.PtrToStructure<DesktopNative.LowLevelMouse>(data).At;
-            queue.Add(new PointerEvent(kind.Kind, kind.Button, new PixelPoint(at.X, at.Y), time.Milliseconds()));
+            DesktopNative.LowLevelMouse mouse = Marshal.PtrToStructure<DesktopNative.LowLevelMouse>(data);
+            int delta = kind.Kind == PointerEventKind.Wheel ? WheelDelta(mouse.Data) : 0;
+            queue.Add(new PointerEvent(kind.Kind, kind.Button, new PixelPoint(mouse.At.X, mouse.At.Y), time.Milliseconds(), delta));
         }
 
         return DesktopNative.CallNextHookEx(_hook, code, message, data);
     }
+
+    /// <summary>MSLLHOOKSTRUCT.mouseData의 위쪽 16비트가 돌린 양이다.</summary>
+    internal static int WheelDelta(uint data) => (short)(data >> 16);
 
     /// <summary>훅의 단추는 이미 좌우 교환이 적용된 값이다.</summary>
     internal static (PointerEventKind Kind, PointerButtons Button)? Decode(int message) => message switch
@@ -211,6 +222,7 @@ internal sealed class LowLevelHookSource(PointerQueue queue, TimeProvider time) 
         0x205 => (PointerEventKind.Up, PointerButtons.Right),
         0x207 => (PointerEventKind.Down, PointerButtons.Middle),
         0x208 => (PointerEventKind.Up, PointerButtons.Middle),
+        0x20A => (PointerEventKind.Wheel, PointerButtons.None),
         0x20B => (PointerEventKind.Down, PointerButtons.Extra),
         0x20C => (PointerEventKind.Up, PointerButtons.Extra),
         _ => null,
