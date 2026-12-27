@@ -10,6 +10,17 @@
   color-scheme: dark;
 }
 
+/* 고대비: 흐린 글자와 비치는 바탕을 없앤다. */
+:root.contrast {
+  --surface: #000;
+  --line: rgba(255, 255, 255, 0.6);
+  --text-1: #fff;
+  --text-2: #e6e9f0;
+  --accent: #9fd0ff;
+}
+.contrast .label { background: #000; }
+.contrast #tooltip, .contrast #panel, .contrast #panel header { background: #000; }
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
@@ -101,13 +112,15 @@ body { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 #panel header { position: sticky; top: 0; display: flex; align-items: center; gap: 8px; margin: 0 -16px; padding: 14px 16px 10px; background: #10121a; }
 #panel h2 { margin: 0; font-size: 18px; }
 #panel h2 small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--text-2); }
-#panel header button { margin-left: auto; }
+#panel header .spring { flex: 1; }
+#panel header .pin[aria-pressed="false"] { filter: grayscale(1); }
 #panel h3 { margin: 16px 0 4px; font-size: 13px; color: var(--accent); }
 #panel p { margin: 6px 0 0; color: var(--text-2); }
 #panel dl { display: grid; grid-template-columns: minmax(96px, auto) 1fr; gap: 3px 12px; margin: 0; }
 #panel dt { color: var(--text-2); }
 #panel dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 #panel dd.unknown { color: var(--text-2); font-style: italic; }
+#panel .open { min-height: 0; margin-left: 6px; padding: 0 6px; line-height: 1.3; color: var(--accent); }
 #panel .link { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin-top: 4px; text-align: left; }
 #panel .link span:last-child { color: var(--text-2); }
 
@@ -124,7 +137,7 @@ body { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .slider { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; color: var(--text-2); white-space: nowrap; }
 .slider input { flex: 1; min-width: 0; accent-color: var(--accent); }
 
-button, select, input[type="date"], summary {
+button, select, input[type="date"], input[type="time"], summary {
   font: inherit;
   color: var(--text-1);
   background: #171a25;

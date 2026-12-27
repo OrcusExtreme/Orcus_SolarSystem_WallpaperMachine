@@ -1,13 +1,15 @@
 // 태양계 화면 한 벌: 프레임, 이름, 고리, 툴팁, HUD. 미리보기와 바탕화면이 함께 쓴다.
 // 마우스를 읽는 방법과 상세 패널은 화면마다 달라 여기서 다루지 않는다.
-import { applyCamera, clampCamera, HOME } from '../core/camera.js';
-import { dateText } from '../core/format.js';
+import { applyCamera, clampCamera, fromSaved, HOME, sameView, toSaved } from '../core/camera.js';
 import { distanceText, sizeText } from '../core/hud.js';
+import { t } from '../core/i18n.js';
 import { visibleBodies } from '../core/model.js';
 import { isApproximate } from '../core/panel-model.js';
 import { computeLayout, createProjection, easeInOut, elevationOf } from '../core/projection.js';
 import { blendScales, createScale } from '../core/scale.js';
+import { clockText } from '../core/timezone.js';
 import { createScene } from '../render/scene.js';
+import { applyAppearance, useLocale } from './appearance.js';
 import { byId } from './dom.js';
 import { createLabels, createTooltip, updateRing } from './overlays.js';
 import { createState } from './state.js';
@@ -27,14 +29,16 @@ function blendCamera(from, to, t) {
  * @param page openPage의 결과
  * @param monitorId 히트 영역을 알릴 때 붙이는 이름
  * @param area (view) => {safe, clear, avoid}. 태양계를 맞출 영역, 글자와 툴팁을 둘 수 있는 영역, 피해야 할 사각형 [CSS px]
- * @param on {drawn, second, time, settings, catalog} 화면마다 다른 뒷일
+ * @param on {drawn, second, time, settings, catalog, camera, locale} 화면마다 다른 뒷일. camera는 사용자가 시점을 바꿨을 때 저장할 모양으로 부른다
  */
 export function createStage({ page, monitorId, area = wholeView, on = {} }) {
   const canvas = byId('scene'), root = byId('stage');
   const state = createState(page), scene = createScene(canvas, requestFrame, message => page.reportError('WEBGL', message));
   const tooltip = createTooltip(), labels = createLabels();
 
-  let scale = null, elevation = 90, camera = HOME, transition = null;
+  // 시점은 저장하는 모양(표시 반경에 대한 비율)으로 갖는다. 창이나 배치가 바뀌어도 같은 곳을 본다.
+  let scale = null, elevation = 90, aim = HOME, transition = null;
+  let policy = { fpsCap: null, reducedMotion: false }; // Host가 전력 상태에 따라 정한다
   let shown = null; // 마지막으로 그린 화면 {scale, camera, base, project}
   let regions = [], selectedId = null, hoveredId = null, clusterCount = 1;
   let lastRangeAt = 0, lastRegionsAt = 0, regionTimer = 0, regionEpoch = 0, regionKey = '';
@@ -42,7 +46,7 @@ export function createStage({ page, monitorId, area = wholeView, on = {} }) {
 
   const reducedMotion = () => {
     const setting = state.settings['a11y.reducedMotion'];
-    return setting === 'on' || (setting === 'auto' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    return policy.reducedMotion || setting === 'on' || (setting === 'auto' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   };
   const view = () => ({ w: Math.max(1, root.clientWidth), h: Math.max(1, root.clientHeight), dpr: window.devicePixelRatio || 1 });
   const targetScale = () => createScale(
@@ -56,20 +60,31 @@ export function createStage({ page, monitorId, area = wholeView, on = {} }) {
     if (shown && !reducedMotion()) transition = { scale: shown.scale, camera: shown.camera, elevation, at: performance.now() };
   }
 
-  /** 직접 조작은 곧바로 따라간다. 천체가 커서 밑에서 움직이므로 호버는 다음 프레임에서 다시 판정한다. */
+  /**
+   * 직접 조작은 곧바로 따라간다. 천체가 커서 밑에서 움직이므로 호버는 다음 프레임에서 다시 판정한다.
+   * @param next 화면 픽셀로 적은 시점
+   */
   function moveCamera(next) {
     transition = null;
-    camera = clampCamera(shown.base, next, view());
+    aim = toSaved(shown.base, clampCamera(shown.base, next, view()));
+    setHover(null);
+    requestFrame();
+    on.camera?.(aim);
+  }
+
+  /** 저장된 시점으로 부드럽게 옮긴다. 사용자가 이 화면에서 바꾼 것이 아니므로 알리지 않는다. */
+  function aimAt(saved) {
+    if (sameView(aim, saved)) return;
+    startTransition();
+    aim = saved;
     setHover(null);
     requestFrame();
   }
 
   function goHome() {
-    if (!state.ready || camera === HOME) return;
-    startTransition();
-    camera = HOME;
-    setHover(null);
-    requestFrame();
+    if (!state.ready || sameView(aim, HOME)) return;
+    aimAt(HOME);
+    on.camera?.(aim);
   }
 
   // ── 프레임 ───────────────────────────────────────────────────────
@@ -83,32 +98,33 @@ export function createStage({ page, monitorId, area = wholeView, on = {} }) {
   function onFrame(now) {
     frameRequested = false;
     if (paused) return;
-    const cap = state.settings['render.fpsCap'];
-    if (cap !== 'display' && now - lastFrameAt < 1000 / cap - 2) {
+    const chosen = state.settings['render.fpsCap'], cap = Math.min(chosen === 'display' ? Infinity : chosen, policy.fpsCap ?? Infinity);
+    if (now - lastFrameAt < 1000 / cap - 2) {
       requestFrame();
       return;
     }
     lastFrameAt = now;
 
-    let frameScale = scale, frameCamera = camera;
+    let frameScale = scale, blend = null; // 옮겨 가는 중이면 어디까지 왔는지
     if (transition) {
       const s = easeInOut((now - transition.at) / PRESET_MS), e = easeInOut((now - transition.at) / VIEW_MS);
       frameScale = blendScales(transition.scale, scale, s);
-      frameCamera = blendCamera(transition.camera, camera, s);
+      blend = { from: transition.camera, s };
       elevation = transition.elevation + (targetElevation() - transition.elevation) * e;
       if (s >= 1 && e >= 1) transition = null;
     } else {
       elevation = targetElevation();
     }
-    draw(now, frameScale, frameCamera, state.now());
+    draw(now, frameScale, blend, state.now());
 
     const time = state.now();
     if (transition || (!time.live && time.rate !== 0)) requestFrame(); // 그 밖에는 예약하지 않는다(유휴 0 FPS).
   }
 
-  function draw(now, frameScale, frameCamera, time) {
+  function draw(now, frameScale, blend, time) {
     const { settings, catalog, store } = state, v = view(), { safe, clear, avoid } = area(v);
-    const base = computeLayout(safe, elevation, settings['layout.centerOffset'], settings['layout.scale']), layout = applyCamera(base, frameCamera);
+    const base = computeLayout(safe, elevation, settings['layout.centerOffset'], settings['layout.scale']);
+    const target = fromSaved(base, aim), frameCamera = blend ? blendCamera(blend.from, target, blend.s) : target, layout = applyCamera(base, frameCamera);
     const project = createProjection(frameScale, layout, elevation), { bodies, moons } = visibleBodies(catalog, settings, selectedId);
     const projectionKey = [
       settings['view.preset'], settings['view.scaleLaw'], elevation.toFixed(2), layout.cx, layout.cy, layout.rMaxPx, transition ? now : '',
@@ -207,11 +223,12 @@ export function createStage({ page, monitorId, area = wholeView, on = {} }) {
   // ── 시각과 축척 표시 ─────────────────────────────────────────────
 
   function updateTime() {
-    const time = state.now(), local = new Date(time.utcMs), pad = n => String(n).padStart(2, '0');
-    byId('hud-date').textContent =
-      `${dateText({ year: local.getFullYear(), month: local.getMonth() + 1, day: local.getDate() })} ${pad(local.getHours())}:${pad(local.getMinutes())}:${pad(local.getSeconds())}`;
+    const time = state.now(), { settings } = state;
+    byId('hud-date').textContent = clockText(time.utcMs, {
+      zone: settings['display.timeZone'], format: settings['display.clockFormat'], seconds: settings['display.showSeconds'],
+    });
     const badge = byId('hud-mode');
-    badge.textContent = time.live ? '실시간' : 'SIM';
+    badge.textContent = t(time.live ? 'hud.live' : 'hud.sim');
     badge.className = time.live ? 'badge' : 'badge sim';
     on.time?.(time);
   }
@@ -224,9 +241,7 @@ export function createStage({ page, monitorId, area = wholeView, on = {} }) {
   function updateSource() {
     const planets = visibleBodies(state.catalog, state.settings, null).bodies.filter(b => b.kind !== 'star');
     const approximate = planets.filter(b => isApproximate(state.store.get(b.id))).length;
-    byId('hud-source').textContent = approximate === 0
-      ? '위치: JPL Horizons 자료'
-      : `위치: ${planets.length}개 중 ${approximate}개는 궤도 요소로 계산한 근사값`;
+    byId('hud-source').textContent = approximate === 0 ? t('hud.sourceExact') : t('hud.sourceApprox', planets.length, approximate);
   }
 
   setInterval(() => {
@@ -241,17 +256,24 @@ export function createStage({ page, monitorId, area = wholeView, on = {} }) {
   // ── Host 메시지 ──────────────────────────────────────────────────
 
   const handlers = {
-    'host.hello'() {},
-    'host.settings.sync'({ settings }) {
+    'host.hello'({ locale }) {
+      useLocale(locale);
+    },
+    'host.settings.sync'({ settings, locale }) {
+      if (useLocale(locale)) {
+        labels.clear();
+        on.locale?.();
+      }
       const before = state.settings, changed = (...keys) => keys.some(k => before?.[k] !== settings[k]);
       const distance = changed('view.preset', 'view.scaleLaw'), angle = changed('view.mode', 'view.tiltElevationDeg');
       state.setSettings(settings);
-      document.documentElement.style.setProperty('--scale', String(settings['a11y.textScale'] / 100));
+      applyAppearance(settings);
       on.settings?.(settings);
       if (!state.catalog) return;
+      updateTime();
       if (distance || angle) startTransition();
       if (distance) {
-        camera = HOME;
+        aim = HOME; // 저장된 시점도 Host가 함께 되돌린다
         scale = targetScale();
       }
       updateSource();
@@ -270,6 +292,10 @@ export function createStage({ page, monitorId, area = wholeView, on = {} }) {
       if (state.ready) updateTime();
       requestFrame();
     },
+    'host.policy.sync'(payload) {
+      policy = payload;
+      requestFrame();
+    },
     'host.ephem.segment'(payload) {
       if (!state.putSegment(payload)) return;
       updateSource();
@@ -285,10 +311,12 @@ export function createStage({ page, monitorId, area = wholeView, on = {} }) {
     get regions() { return regions; },
     get shown() { return shown; },
     get scale() { return scale; },
-    get camera() { return camera; },
+    /** 화면 픽셀로 적은 시점. 한 번도 그리지 않았으면 처음 위치 */
+    get camera() { return shown ? fromSaved(shown.base, aim) : HOME; },
     get renderer() { return scene.renderer; },
     maxTextureSize: scene.maxTextureSize,
     moveCamera,
+    aimAt,
     goHome,
     requestFrame,
     setHover,
@@ -311,6 +339,6 @@ export function createStage({ page, monitorId, area = wholeView, on = {} }) {
     },
 
     /** 자동 점검이 읽는 상태. 화면을 바꾸는 기능은 없다. */
-    status: () => ({ renderer: scene.renderer, frames, paused, zoom: shown?.camera.zoom ?? 0, ...scene.stats() }),
+    status: () => ({ renderer: scene.renderer, frames, paused, zoom: shown?.camera.zoom ?? 0, aim, fpsCap: policy.fpsCap, ...scene.stats() }),
   };
 }

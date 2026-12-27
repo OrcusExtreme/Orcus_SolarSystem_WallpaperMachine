@@ -14,6 +14,9 @@ public enum UiRole
 
     /// <summary>상세 패널 창.</summary>
     Panel,
+
+    /// <summary>설정 창. 설정과 시각을 바꿀 수 있다.</summary>
+    Settings,
 }
 
 /// <summary>검증을 통과한 화면 → Host 메시지.</summary>
@@ -48,6 +51,30 @@ public sealed record PanelSelectBody(string BodyId) : PanelRequest;
 
 public sealed record PanelResize(double HeightCssPx) : PanelRequest;
 
+public sealed record PanelPin(bool Pinned) : PanelRequest;
+
+/// <summary>외부 링크를 열어 달라. 화면은 주소가 아니라 이름만 안다.</summary>
+public sealed record LinkOpen(string LinkId) : UiMessage;
+
+/// <summary>설정 창이 Host에 부탁하는 일.</summary>
+public abstract record SettingsRequest : UiMessage;
+
+public sealed record SettingsClose : SettingsRequest;
+
+/// <summary>모든 설정을 기본값으로 되돌린다.</summary>
+public sealed record SettingsReset : SettingsRequest;
+
+/// <summary>저장하는 시점. 이동은 표시 반경에 대한 비율이다. 설정 <c>view.camera</c>와 같은 모양이다.</summary>
+public sealed record UiCamera(double Zoom, double X, double Y) : UiMessage
+{
+    public const double MinZoom = 0.5, MaxZoom = 1000, MaxOffset = 2000;
+
+    public static UiCamera Home { get; } = new(1, 0, 0);
+
+    // 속성으로 두면 화면에 보내는 JSON에 섞인다.
+    public bool InRange() => Zoom is >= MinZoom and <= MaxZoom && Math.Abs(X) <= MaxOffset && Math.Abs(Y) <= MaxOffset;
+}
+
 /// <summary><c>ui.command</c>의 시간 제어 명령.</summary>
 public abstract record TimeCommand : UiMessage;
 
@@ -69,6 +96,13 @@ public readonly record struct UiRect(int X, int Y, int W, int H);
 /// <param name="WorkAreaPx">이름과 툴팁을 둘 수 있는 영역.</param>
 /// <param name="IconRectsPx">가리지 않을 아이콘 자리.</param>
 public sealed record UiLayout(string MonitorId, UiRect SafeZonePx, UiRect WorkAreaPx, IReadOnlyList<UiRect> IconRectsPx);
+
+/// <param name="FpsCap">설정보다 낮춰야 하면 그 값. 제한이 없으면 null.</param>
+/// <param name="ReducedMotion">전환 효과를 끈다.</param>
+public sealed record UiPolicy(int? FpsCap, bool ReducedMotion);
+
+/// <summary>설정 창에 보일 상태. 값은 <c>host.app.status</c> 계약을 따른다.</summary>
+public sealed record UiAppStatus(string Version, string Status, string Hotkey, string Autostart);
 
 public enum UiPointerKind
 {

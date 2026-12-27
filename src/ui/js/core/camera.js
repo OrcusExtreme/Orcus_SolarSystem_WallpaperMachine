@@ -30,6 +30,31 @@ export function panBy(camera, dx, dy) {
   return { zoom: camera.zoom, x: camera.x + dx, y: camera.y + dy };
 }
 
+/**
+ * 저장하는 시점. 이동을 표시 반경에 대한 비율로 적어, 해상도나 배치가 바뀌어도 같은 곳을 본다.
+ * 설정 view.camera와 같은 모양이다.
+ */
+export function toSaved(base, camera) {
+  const keep = v => Math.round(v * 1e6) / 1e6;
+  return { zoom: keep(camera.zoom), x: keep(camera.x / base.rMaxPx), y: keep(camera.y / base.rMaxPx) };
+}
+
+export function fromSaved(base, saved) {
+  return { zoom: clamp(saved.zoom, MIN_ZOOM, MAX_ZOOM), x: saved.x * base.rMaxPx, y: saved.y * base.rMaxPx };
+}
+
+export const sameView = (a, b) => a.zoom === b.zoom && a.x === b.x && a.y === b.y;
+
+/** 화면 가운데가 보는 곳을 그대로 두고 확대율만 바꾼다. 저장하는 시점끼리의 계산이다. */
+export function withZoom(saved, zoom) {
+  const next = clamp(zoom, MIN_ZOOM, MAX_ZOOM), k = next / saved.zoom;
+  return { zoom: next, x: saved.x * k, y: saved.y * k };
+}
+
+/** 확대율과 슬라이더(0~1). 0.5배에서 1000배까지라 로그로 나눈다. */
+export const zoomToSlider = zoom => Math.log(zoom / MIN_ZOOM) / Math.log(MAX_ZOOM / MIN_ZOOM);
+export const sliderToZoom = value => MIN_ZOOM * (MAX_ZOOM / MIN_ZOOM) ** clamp(value, 0, 1);
+
 /** 표시 범위가 화면 밖으로 완전히 나가지 않게 한다. */
 export function clampCamera(base, camera, view) {
   const reach = base.rMaxPx * camera.zoom, keep = 40;

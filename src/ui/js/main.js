@@ -1,6 +1,7 @@
 // 미리보기 화면의 진입점: 창 안의 마우스, 확대와 이동, 상세 패널, 하단 조작 막대.
 import { panBy, zoomAt } from './core/camera.js';
 import { hitTest } from './core/hit.js';
+import { getLocale, t } from './core/i18n.js';
 import { jdOfUtc } from './core/model.js';
 import { liveRows } from './core/panel-model.js';
 import { createControls } from './view/controls.js';
@@ -8,14 +9,13 @@ import { byId } from './view/dom.js';
 import { createPanel } from './view/overlays.js';
 import { openPage } from './view/page.js';
 import { createStage } from './view/stage.js';
+import { createScrubber } from './view/time-controls.js';
 
-const TOASTS = {
-  'settings.rejected': '설정을 바꾸지 못했습니다.',
-};
-const SCRUB_MS = 40, DRAG_FROM_PX = 4, WHEEL_SPEED = 0.0022, PICKER_MAX = 12;
+const DRAG_FROM_PX = 4, WHEEL_SPEED = 0.0022, PICKER_MAX = 12;
 
 let selectedId = null, hoverTimer = 0, pointer = null;
-let drag = null, dragged = false, scrubbing = false, lastScrubSent = 0;
+let drag = null, dragged = false;
+let controls = null; // 어느 말을 쓸지 안 뒤에 만든다
 
 const page = openPage('preview');
 const stage = createStage({
@@ -24,9 +24,10 @@ const stage = createStage({
   on: {
     drawn: () => { if (pointer) hover(); },
     second: updatePanel,
-    time: time => controls.setTime(time, scrubbing),
+    time: time => controls.setTime(time, scrubber.active),
     settings: settings => controls.applySettings(settings),
     catalog: catalog => controls.setCatalog(catalog),
+    locale: () => location.reload(), // 조작 막대를 처음부터 다시 만든다
   },
 });
 const { canvas, root, state } = stage;
@@ -80,27 +81,11 @@ function updatePanel() {
     panel.updateLive(liveRows(body, state.telemetryOf(body, state.now().jdTdb), state.store.get(selectedId), state.catalog.constellations));
 }
 
-const controls = createControls(
-  {
-    patch: patch => page.send('ui.settings.patch', { patch }),
-    command: (name, args = {}) => page.send('ui.command', { name, args }),
-  },
-  { move: utcMs => scrubTo(utcMs, false), end: utcMs => scrubTo(utcMs, true) },
-  select,
-  cameraControls);
-
-/** 끄는 동안은 화면을 먼저 옮기고 Host에는 초당 25번까지만 알린다. 놓으면 마지막 값을 반드시 보낸다. */
-function scrubTo(utcMs, done) {
-  const now = performance.now(), before = state.now();
-  state.setTime({ mode: 'simulation', utcMs, jdTdb: before.jdTdb + jdOfUtc(utcMs) - jdOfUtc(before.utcMs), rate: 0 });
-  if (done || now - lastScrubSent >= SCRUB_MS) {
-    page.send('ui.command', { name: 'time.set', args: { utcMs } });
-    lastScrubSent = now;
-  }
-  scrubbing = !done;
+const command = (name, args = {}) => page.send('ui.command', { name, args });
+const scrubber = createScrubber(state, command, jdOfUtc, () => {
   stage.updateTime();
   stage.requestFrame();
-}
+});
 
 // ── 포인터 ─────────────────────────────────────────────────────────
 
@@ -175,12 +160,18 @@ document.addEventListener('keydown', e => {
 
 page.listen({
   ...stage.handlers,
+  'host.hello'(payload) {
+    const before = getLocale();
+    stage.handlers['host.hello'](payload);
+    if (controls && before !== getLocale()) location.reload();
+    controls ??= createControls({ patch: patch => page.send('ui.settings.patch', { patch }), command }, scrubber, select, cameraControls);
+  },
   'host.time.sync'(payload) {
-    if (!scrubbing) stage.handlers['host.time.sync'](payload); // 끄는 동안에는 놓을 때 보낸 마지막 값의 응답을 기다린다.
+    if (!scrubber.active) stage.handlers['host.time.sync'](payload);
   },
   'host.toast'({ messageKey }) {
     const node = byId('toast');
-    node.textContent = TOASTS[messageKey] ?? messageKey;
+    node.textContent = t(`toast.${messageKey}`);
     node.hidden = false;
     setTimeout(() => { node.hidden = true; }, 4000);
   },

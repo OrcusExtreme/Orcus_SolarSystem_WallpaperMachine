@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.app.status.schema.json",
+  "title": "설정 창에 보일 프로그램의 상태",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "status", "hotkey", "autostart"],
+  "properties": {
+    "version": { "type": "string" },
+    "status": { "type": "string", "description": "트레이에 보이는 한 줄 상태" },
+    "hotkey": { "enum": ["ok", "failed", "off"], "description": "시점 조절 모드 단축키. off = 쓰지 않거나 화면이 쉬는 중" },
+    "autostart": { "enum": ["off", "on", "blocked", "moved"], "description": "blocked = Windows의 시작 앱에서 끔, moved = 다른 위치의 실행 파일이 등록됨" }
+  }
+}

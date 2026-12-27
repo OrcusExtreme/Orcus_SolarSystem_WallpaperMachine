@@ -7,7 +7,7 @@
   "required": ["protocol", "role", "webgl2", "maxTextureSize", "dpr", "viewport", "uiBuild"],
   "properties": {
     "protocol": { "type": "integer" },
-    "role": { "enum": ["preview", "layer", "panel"] },
+    "role": { "enum": ["preview", "layer", "panel", "settings"] },
     "webgl2": { "type": "boolean" },
     "maxTextureSize": { "type": "integer" },
     "dpr": { "type": "number", "exclusiveMinimum": 0, "maximum": 16 },

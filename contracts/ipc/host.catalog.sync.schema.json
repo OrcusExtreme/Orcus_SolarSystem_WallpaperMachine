@@ -16,11 +16,11 @@
         "items": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["missionId", "nameEn", "nameKo", "agency", "launchDate", "status", "eventType", "eventDate"],
+          "required": ["missionId", "nameEn", "nameKo", "agency", "launchDate", "status", "eventType", "eventDate", "linkId"],
           "properties": {
             "missionId": { "type": "string" }, "nameEn": { "type": "string" }, "nameKo": { "type": "string" },
             "agency": { "type": ["string", "null"] }, "launchDate": { "type": ["string", "null"] }, "status": { "type": ["string", "null"] },
-            "eventType": { "type": "string" }, "eventDate": { "type": "string" }
+            "eventType": { "type": "string" }, "eventDate": { "type": "string" }, "linkId": { "type": ["string", "null"] }
           }
         }
       }
@@ -51,7 +51,7 @@
       "additionalProperties": false,
       "required": [
         "id", "parentId", "kind", "nameKo", "nameEn", "designation", "classLabel", "summary", "badges", "color", "presets",
-        "showOnMain", "surfaceIsArtistic", "physical", "discovery", "moon"
+        "showOnMain", "surfaceIsArtistic", "physical", "discovery", "moon", "en"
       ],
       "properties": {
         "id": { "type": "string" },
@@ -63,6 +63,12 @@
         "classLabel": { "type": "string" },
         "summary": { "type": ["string", "null"] },
         "badges": { "type": "array", "items": { "type": "string" } },
+        "en": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["classLabel", "summary", "badges"],
+          "properties": { "classLabel": { "type": "string" }, "summary": { "type": ["string", "null"] }, "badges": { "type": "array", "items": { "type": "string" } } }
+        },
         "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
         "presets": { "type": "array", "items": { "enum": ["inner", "planets8", "kuiper", "deep"] } },
         "showOnMain": { "type": "boolean" },

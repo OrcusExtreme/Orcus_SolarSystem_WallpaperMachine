@@ -1,2 +1,6 @@
 /* HUD는 아이콘과 작업 표시줄을 피해 스크립트가 옮긴다. */
 #hud { left: 0; top: 0; }
+
+/* 아이콘 뒤의 어두운 판. 판끼리 겹쳐도 더 어두워지지 않도록 투명도는 한꺼번에 건다. */
+#plates { position: absolute; inset: 0; pointer-events: none; }
+.plate { position: absolute; left: 0; top: 0; background: #05060a; border-radius: 8px; box-shadow: 0 0 10px 6px #05060a; }

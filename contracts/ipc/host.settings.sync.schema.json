@@ -4,6 +4,9 @@
   "title": "전체 설정. 값의 규칙은 settings.schema.json",
   "type": "object",
   "additionalProperties": false,
-  "required": ["settings"],
-  "properties": { "settings": { "type": "object", "required": ["view.preset", "view.mode", "view.scaleLaw", "layers.orbits", "layers.moons"] } }
+  "required": ["settings", "locale"],
+  "properties": {
+    "settings": { "type": "object", "required": ["view.preset", "view.mode", "view.scaleLaw", "view.camera", "layers.orbits", "layers.moons"] },
+    "locale": { "enum": ["ko", "en"], "description": "general.language가 auto면 Host가 Windows의 표시 언어로 정한다" }
+  }
 }

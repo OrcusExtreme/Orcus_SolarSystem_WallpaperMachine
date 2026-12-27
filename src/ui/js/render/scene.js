@@ -4,13 +4,14 @@ import { hitRadius } from '../core/hit.js';
 import { schematicMoonRadius } from '../core/model.js';
 import { hasPosition } from '../core/panel-model.js';
 import { orbitDetail, orbitVertices, osculatingEllipse } from '../core/orbit.js';
+import { t } from '../core/i18n.js';
+import { orbitColor, orbitDash } from '../core/palette.js';
 import { createSizing, visualRadius } from '../core/sizes.js';
 import { extentOf, sunDirection } from '../core/surfaces.js';
 import { createBodyRenderer } from './bodies-gl.js';
 import { createCache, drawBackground, drawBelts } from './caches.js';
 
 const TAIL_STEPS = 16;
-const DASH = { dwarf_planet: [6, 4], dwarf_candidate: [2, 4] };
 /** 2D로 그린 토성 고리의 바깥 반경(본체 = 1) */
 const FLAT_RING = 2.1;
 
@@ -44,7 +45,7 @@ export function createScene(canvas, changed, report) {
   }
 
   function drawOrbit(ctx, orbit, body, phase, frame, emphasis) {
-    const { project, scale, mode, view } = frame, v = orbit.vertices, count = v.length / 4, at = {};
+    const { project, scale, mode, view } = frame, palette = frame.settings['render.palette'], v = orbit.vertices, count = v.length / 4, at = {};
     const xs = new Float32Array(count + 1), ys = new Float32Array(count + 1), alpha = new Float32Array(count);
     for (let i = 0; i <= count; i++) {
       const k = (i % count) * 4;
@@ -66,9 +67,9 @@ export function createScene(canvas, changed, report) {
         || Math.max(ys[i], ys[i + 1]) < -4 || Math.min(ys[i], ys[i + 1]) > view.h + 4) alpha[i] = 0;
     }
 
-    ctx.strokeStyle = body.color;
+    ctx.strokeStyle = orbitColor(body, palette);
     ctx.lineWidth = emphasis === 'selected' ? 2.5 : emphasis === 'hover' ? 1.75 : 1.25;
-    ctx.setLineDash(DASH[body.kind] ?? []);
+    ctx.setLineDash(orbitDash(body, palette));
     const base = emphasis === 'dimmed' ? 0.22 : emphasis === 'none' ? 0.62 : 1;
     // 밝기를 단계로 묶어 획의 수를 줄인다.
     for (let start = 0; start < count;) {
@@ -109,13 +110,13 @@ export function createScene(canvas, changed, report) {
     ctx.fillStyle = 'rgba(255, 210, 140, 0.9)';
     ctx.font = '11px "Segoe UI Variable Text", "Malgun Gothic", "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('행성과 같은 배율의 태양 (지구의 109배)', x, Math.min(view.h - 8, Math.max(16, y - radius - 6)));
+    ctx.fillText(t('scene.trueSun'), x, Math.min(view.h - 8, Math.max(16, y - radius - 6)));
     ctx.textAlign = 'start';
   }
 
-  function drawGlow(ctx, { body, x, y, rendered }, active) {
+  function drawGlow(ctx, { body, x, y, rendered }, active, palette) {
     const reach = rendered + Math.min(rendered * 1.6, 10), glow = ctx.createRadialGradient(x, y, rendered * 0.6, x, y, reach);
-    glow.addColorStop(0, body.color);
+    glow.addColorStop(0, orbitColor(body, palette));
     glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.globalAlpha = active ? 0.5 : 0.28;
     ctx.fillStyle = glow;
@@ -160,9 +161,9 @@ export function createScene(canvas, changed, report) {
   }
 
   /** 색에 기대지 않는 분류 표시: 왜소행성은 실선 고리, 후보는 점선 고리. 크기를 모르는 천체는 이 고리와 점이 표식이다. */
-  function drawClassRing(ctx, { body, x, y, rendered }) {
+  function drawClassRing(ctx, { body, x, y, rendered }, palette) {
     if (body.kind !== 'dwarf_planet' && body.kind !== 'dwarf_candidate') return;
-    ctx.strokeStyle = body.color;
+    ctx.strokeStyle = orbitColor(body, palette);
     ctx.lineWidth = 1;
     ctx.setLineDash(body.kind === 'dwarf_candidate' ? [2, 2] : []);
     ctx.beginPath();
@@ -288,7 +289,7 @@ export function createScene(canvas, changed, report) {
       // 천체가 반 픽셀 이상 움직였을 때만 궤도 꼬리를 다시 그린다.
       const moved = items.map(i => `${i.id}:${Math.round(i.x * 2)},${Math.round(i.y * 2)}`).join(';');
       const focus = items.some(i => i.id === selectedId) ? selectedId : null;
-      blit(orbitLayer.get([frame.projectionKey, focus, hoveredId, moved].join('|'), view, ctx => {
+      blit(orbitLayer.get([frame.projectionKey, settings['render.palette'], focus, hoveredId, moved].join('|'), view, ctx => {
         ctx.clearRect(0, 0, view.w, view.h);
         for (const item of items) {
           if (item.kind === 'star' || store.get(item.id)?.center !== 'sun') continue;
@@ -311,11 +312,11 @@ export function createScene(canvas, changed, report) {
     const raised = i => active(i.id) || active(i.parentId);
     const order = [...visible, ...moons.items].filter(onScreen)
       .sort((a, b) => raised(a) - raised(b) || a.depth - b.depth || b.rendered - a.rendered);
-    for (const item of order) if (item.kind !== 'star' && item.kind !== 'moon') drawGlow(context, item, active(item.id));
+    for (const item of order) if (item.kind !== 'star' && item.kind !== 'moon') drawGlow(context, item, active(item.id), settings['render.palette']);
     if (useGl()) blit(gl.render(view, order, jd, elevationDeg), view);
     else for (const item of order) flatBody(context, item, item.x, item.y, item.rendered, elevationDeg);
     drawMoonPaths(context, moons.paths, true);
-    for (const item of order) drawClassRing(context, item);
+    for (const item of order) drawClassRing(context, item, settings['render.palette']);
     return { regions: [...visible, ...moons.items].filter(onScreen), sizing };
   }
 

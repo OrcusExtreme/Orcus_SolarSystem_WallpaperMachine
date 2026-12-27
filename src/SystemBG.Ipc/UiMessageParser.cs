@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using SystemBG.Core;
 using SystemBG.Ephemeris.Time;
 
@@ -11,7 +12,7 @@ namespace SystemBG.Ipc;
 /// 화면이 보낸 메시지의 검증(§9.4.1): 오리진 → 크기 → 봉투 → 형식 허용 목록 → 페이로드(모르는 필드 거부) → 범위.
 /// 화면은 신뢰하지 않는 입력으로 다룬다. 오류 코드는 로그의 사유 코드로 쓴다.
 /// </summary>
-public static class UiMessageParser
+public static partial class UiMessageParser
 {
     public const int Protocol = 1;
     public const string Host = "app.systembg.example";
@@ -48,6 +49,10 @@ public static class UiMessageParser
 
     private sealed record BodyArgs(string BodyId);
 
+    private sealed record PinArgs(bool Pinned);
+
+    private sealed record LinkArgs(string LinkId);
+
     /// <param name="source">메시지를 보낸 문서의 주소(WebMessageReceived의 Source).</param>
     /// <param name="role">이 WebView에 정해 둔 역할.</param>
     public static Result<UiMessage> Parse(string source, string json, UiRole role = UiRole.Preview)
@@ -60,14 +65,23 @@ public static class UiMessageParser
     private static bool Allowed(UiRole role, UiMessage message) => message switch
     {
         UiReady ready => ready.Role == NameOf(role),
-        UiFirstFrame or UiHitRegions or UiRequestRange => role != UiRole.Panel,
-        UiSettingsPatch or TimeCommand => role == UiRole.Preview,
+        UiFirstFrame or UiHitRegions or UiRequestRange => role is UiRole.Preview or UiRole.Layer,
+        UiSettingsPatch or TimeCommand => role is UiRole.Preview or UiRole.Settings,
+        UiCamera => role == UiRole.Layer,
         PanelRequest => role == UiRole.Panel,
+        SettingsRequest => role == UiRole.Settings,
+        LinkOpen => role is UiRole.Panel or UiRole.Settings,
         UiErrorReport => true,
         _ => false,
     };
 
-    internal static string NameOf(UiRole role) => role switch { UiRole.Layer => "layer", UiRole.Panel => "panel", _ => "preview" };
+    internal static string NameOf(UiRole role) => role switch
+    {
+        UiRole.Layer => "layer",
+        UiRole.Panel => "panel",
+        UiRole.Settings => "settings",
+        _ => "preview",
+    };
 
     private static Result<UiMessage> Parse(string source, string json)
     {
@@ -84,7 +98,7 @@ public static class UiMessageParser
             JsonObject payload = envelope.Payload;
             return envelope.Type switch
             {
-                "ui.ready" => Checked<UiReady>(payload, m => m is { Dpr: > 0 and <= 16, Role: "preview" or "layer" or "panel", Viewport: { W: >= 0, H: >= 0 } }),
+                "ui.ready" => Checked<UiReady>(payload, m => m is { Dpr: > 0 and <= 16, Role: "preview" or "layer" or "panel" or "settings", Viewport: { W: >= 0, H: >= 0 } }),
                 "ui.firstFrame" => Checked<UiFirstFrame>(payload, m => m.MsSinceNavigation >= 0),
                 "ui.hitRegions.sync" => Checked<UiHitRegions>(payload, m => m.Regions.Count <= MaxRegions && m.Regions.All(r => r.R > 0)),
                 "ui.settings.patch" => Checked<UiSettingsPatch>(payload, m => m.Patch.Count > 0),
@@ -92,6 +106,7 @@ public static class UiMessageParser
                     m.Bodies.Count is > 0 and <= MaxBodies && m.JdFrom <= m.JdTo && m.Priority is "interactive" or "background"
                     && m.JdFrom >= MinJd - RangeMarginDays && m.JdTo <= MaxJd + RangeMarginDays),
                 "ui.error.report" => Checked<UiErrorReport>(payload, m => m.Message.Length <= MaxErrorLength && m.Code.Length <= 64),
+                "ui.camera.changed" => Checked<UiCamera>(payload, m => m.InRange()),
                 "ui.panel.resize" => Checked<PanelResize>(payload, m => m.HeightCssPx is >= 0 and <= MaxPanelHeight),
                 "ui.command" => ParseCommand(payload.Deserialize<Command>(Strict)!),
                 _ => Reject("type"),
@@ -143,6 +158,17 @@ public static class UiMessageParser
                 return new PanelClose();
             case "panel.selectBody":
                 return new PanelSelectBody(command.Args.Deserialize<BodyArgs>(Strict)!.BodyId);
+            case "panel.pin":
+                return new PanelPin(command.Args.Deserialize<PinArgs>(Strict)!.Pinned);
+            case "link.open":
+                string link = command.Args.Deserialize<LinkArgs>(Strict)!.LinkId;
+                return LinkName().IsMatch(link) ? new LinkOpen(link) : Reject("range");
+            case "settings.close":
+                command.Args.Deserialize<NoArgs>(Strict);
+                return new SettingsClose();
+            case "settings.reset":
+                command.Args.Deserialize<NoArgs>(Strict);
+                return new SettingsReset();
             default:
                 return Reject("command");
         }
@@ -153,6 +179,9 @@ public static class UiMessageParser
         T message = payload.Deserialize<T>(Strict)!;
         return valid(message) ? message : Reject("range");
     }
+
+    [GeneratedRegex(@"\A[a-zA-Z0-9_.]{1,64}\z")]
+    private static partial Regex LinkName();
 
     private static Error Reject(string code) => new(code, $"화면 메시지를 거부했습니다: {code}");
 }

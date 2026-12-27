@@ -22,9 +22,14 @@ public class DesktopSessionTests
                 ("ui.firstFrame", """{"msSinceNavigation":1}""", [UiRole.Preview, UiRole.Layer]),
                 ("ui.hitRegions.sync", """{"monitorId":"m","epoch":1,"regions":[],"tooltipSizePx":{"w":1,"h":1}}""", [UiRole.Preview, UiRole.Layer]),
                 ("ui.ephem.requestRange", """{"bodies":["earth"],"jdFrom":2461000,"jdTo":2462000,"priority":"interactive"}""", [UiRole.Preview, UiRole.Layer]),
-                ("ui.error.report", """{"code":"SCRIPT","message":"x","stackHash":null,"fatal":false}""", [UiRole.Preview, UiRole.Layer, UiRole.Panel]),
-                ("ui.settings.patch", """{"patch":{"view.preset":"kuiper"}}""", [UiRole.Preview]),
-                ("ui.command", """{"name":"time.pause","args":{}}""", [UiRole.Preview]),
+                ("ui.error.report", """{"code":"SCRIPT","message":"x","stackHash":null,"fatal":false}""", [UiRole.Preview, UiRole.Layer, UiRole.Panel, UiRole.Settings]),
+                ("ui.settings.patch", """{"patch":{"view.preset":"kuiper"}}""", [UiRole.Preview, UiRole.Settings]),
+                ("ui.command", """{"name":"time.pause","args":{}}""", [UiRole.Preview, UiRole.Settings]),
+                ("ui.command", """{"name":"panel.pin","args":{"pinned":true}}""", [UiRole.Panel]),
+                ("ui.command", """{"name":"link.open","args":{"linkId":"source.horizons"}}""", [UiRole.Panel, UiRole.Settings]),
+                ("ui.command", """{"name":"settings.close","args":{}}""", [UiRole.Settings]),
+                ("ui.command", """{"name":"settings.reset","args":{}}""", [UiRole.Settings]),
+                ("ui.camera.changed", """{"zoom":2,"x":0,"y":0}""", [UiRole.Layer]),
                 ("ui.command", """{"name":"panel.close","args":{}}""", [UiRole.Panel]),
                 ("ui.command", """{"name":"panel.selectBody","args":{"bodyId":"mars"}}""", [UiRole.Panel]),
                 ("ui.panel.resize", """{"heightCssPx":10}""", [UiRole.Panel]),
@@ -167,6 +172,128 @@ public class DesktopSessionTests
 
         Assert.Equal(["range"], ui.Rejected);
         Assert.Equal([new PanelSelectBody("mars"), new PanelResize(640), new PanelClose()], requests);
+    }
+
+    [Fact]
+    public void Pinning_keeps_the_content_and_travels_with_the_next_body()
+    {
+        using var ui = new UiFixture(UiRole.Panel);
+        ui.Ready();
+        ui.Session.SetPinned(false, show: true);
+        Assert.Empty(ui.Payloads("host.panel.open")); // 아직 띄운 것이 없다
+
+        ui.Session.OpenDetail("mars");
+        ui.Session.SetPinned(true, show: true);
+        ui.Session.OpenDetail("venus");
+        ui.Session.SetPinned(false, show: false);
+        ui.Session.OpenDetail("earth");
+
+        AssertContracts(ui);
+        Assert.Equal(
+            [("mars", false), ("mars", true), ("venus", true), ("earth", false)],
+            ui.Payloads("host.panel.open").Select(p => (p["bodyId"]!.GetValue<string>(), p["pinned"]!.GetValue<bool>())));
+    }
+
+    [Fact]
+    public void View_gestures_and_limits_match_the_contract()
+    {
+        using var ui = new UiFixture(UiRole.Layer);
+        ui.Session.SetPolicy(new UiPolicy(30, ReducedMotion: false));
+        ui.Ready();
+        Assert.Equal(30, ui.Payloads("host.policy.sync").Single()["fpsCap"]!.GetValue<int>());
+        ui.Sent.Clear();
+
+        ui.Session.ZoomView(1.25, 900, 400);
+        ui.Session.PanView(-12, 30);
+        ui.Session.ResetView();
+        ui.Session.SetCamera(new UiCamera(4, 0.5, -0.25));
+        ui.Session.SetPolicy(new UiPolicy(30, ReducedMotion: false)); // 그대로면 보내지 않는다
+        ui.Session.SetPolicy(new UiPolicy(null, ReducedMotion: true));
+
+        AssertContracts(ui);
+        Assert.Equal(["zoom", "pan", "home"], ui.Payloads("host.camera.gesture").Select(p => p["kind"]!.GetValue<string>()));
+        Assert.Equal("""{"zoom":4,"x":0.5,"y":-0.25}""", ui.Payloads("host.camera.sync").Single().ToJsonString());
+        Assert.Null(ui.Payloads("host.policy.sync").Single()["fpsCap"]);
+    }
+
+    [Fact]
+    public void A_view_changed_while_suspended_arrives_once_on_resume()
+    {
+        using var ui = new UiFixture(UiRole.Layer);
+        ui.Ready();
+        ui.Session.Suspend(releaseGpu: false);
+        ui.Session.ZoomView(2, 0, 0);
+        ui.Session.SetCamera(new UiCamera(9, 0, 0));
+        ui.Session.SetCamera(new UiCamera(3, 0, 0));
+        ui.Sent.Clear();
+
+        ui.Session.Resume();
+        Assert.Equal(3, ui.Payloads("host.camera.sync").Single()["zoom"]!.GetValue<double>());
+        Assert.Empty(ui.Payloads("host.camera.gesture"));
+
+        ui.Session.Suspend(releaseGpu: false);
+        ui.Sent.Clear();
+        ui.Session.Resume();
+        Assert.Empty(ui.Payloads("host.camera.sync"));
+    }
+
+    [Fact]
+    public void The_layer_reports_the_view_the_user_chose()
+    {
+        using var ui = new UiFixture(UiRole.Layer);
+        UiCamera? seen = null;
+        ui.Session.CameraChanged += c => seen = c;
+
+        ui.Receive("ui.camera.changed", Object("""{"zoom":12.5,"x":-3.25,"y":0.5}"""));
+
+        Assert.Equal(new UiCamera(12.5, -3.25, 0.5), seen);
+    }
+
+    [Fact]
+    public void The_settings_window_gets_no_catalog_or_positions()
+    {
+        using var ui = new UiFixture(UiRole.Settings);
+        ui.Session.SetStatus(new UiAppStatus("0.1.0", "실행 중", "ok", "off"));
+
+        ui.Ready();
+        ui.Session.SyncSegments(["mars"]);
+
+        AssertContracts(ui);
+        Assert.Equal(["host.hello", "host.settings.sync", "host.app.status", "host.time.sync"], Types(ui));
+    }
+
+    [Fact]
+    public void Requests_from_the_settings_window_reach_the_host()
+    {
+        using var ui = new UiFixture(UiRole.Settings);
+        var requests = new List<UiMessage>();
+        ui.Session.SettingsRequested += requests.Add;
+        ui.Session.LinkRequested += id => requests.Add(new LinkOpen(id));
+        ui.Ready();
+
+        ui.Receive("ui.command", Object("""{"name":"settings.reset","args":{}}"""));
+        ui.Receive("ui.command", Object("""{"name":"link.open","args":{"linkId":"source.horizons"}}"""));
+        ui.Receive("ui.command", Object("""{"name":"settings.close","args":{}}"""));
+        ui.Receive("ui.command", Object("""{"name":"time.set","args":{"utcMs":0}}"""));
+        ui.Session.Toast("link.rejected");
+
+        Assert.Equal([new SettingsReset(), new LinkOpen("source.horizons"), new SettingsClose()], requests);
+        Assert.Equal(0, ui.Clock.Read().Utc.ToUnixTimeMilliseconds());
+        AssertContracts(ui);
+    }
+
+    [Theory]
+    [InlineData("ko")]
+    [InlineData("en")]
+    public void The_chosen_language_is_sent_with_the_settings(string locale)
+    {
+        using var ui = new UiFixture(UiRole.Layer);
+        ui.Settings.Patch(new JsonObject { ["general.language"] = locale });
+
+        ui.Ready();
+
+        Assert.Equal(locale, ui.Payloads("host.hello").Single()["locale"]!.GetValue<string>());
+        Assert.Equal(locale, ui.Payloads("host.settings.sync").Single()["locale"]!.GetValue<string>());
     }
 
     [Theory]

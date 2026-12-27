@@ -1,9 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://app.systembg.example/contracts/ipc/ui.command.schema.json",
-  "title": "사용자 명령. time.*은 미리보기, panel.*은 상세 패널에서만 받는다",
+  "title": "사용자 명령. time.*은 미리보기와 설정 창, panel.*은 상세 패널, settings.*은 설정 창에서만 받는다",
   "oneOf": [
-    { "$ref": "#/$defs/set" }, { "$ref": "#/$defs/play" }, { "$ref": "#/$defs/plain" }, { "$ref": "#/$defs/step" }, { "$ref": "#/$defs/select" }
+    { "$ref": "#/$defs/set" }, { "$ref": "#/$defs/play" }, { "$ref": "#/$defs/plain" }, { "$ref": "#/$defs/step" }, { "$ref": "#/$defs/select" },
+    { "$ref": "#/$defs/pin" }, { "$ref": "#/$defs/link" }
   ],
   "$defs": {
     "set": {
@@ -28,13 +29,30 @@
     },
     "plain": {
       "type": "object", "additionalProperties": false, "required": ["name", "args"],
-      "properties": { "name": { "enum": ["time.pause", "time.reset", "panel.close"] }, "args": { "type": "object", "maxProperties": 0 } }
+      "properties": { "name": { "enum": ["time.pause", "time.reset", "panel.close", "settings.close", "settings.reset"] }, "args": { "type": "object", "maxProperties": 0 } }
     },
     "select": {
       "type": "object", "additionalProperties": false, "required": ["name", "args"],
       "properties": {
         "name": { "const": "panel.selectBody" },
         "args": { "type": "object", "additionalProperties": false, "required": ["bodyId"], "properties": { "bodyId": { "type": "string" } } }
+      }
+    },
+    "pin": {
+      "type": "object", "additionalProperties": false, "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "panel.pin" },
+        "args": { "type": "object", "additionalProperties": false, "required": ["pinned"], "properties": { "pinned": { "type": "boolean" } } }
+      }
+    },
+    "link": {
+      "type": "object", "additionalProperties": false, "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "link.open" },
+        "args": {
+          "type": "object", "additionalProperties": false, "required": ["linkId"],
+          "properties": { "linkId": { "type": "string", "pattern": "^[a-zA-Z0-9_.]{1,64}$", "description": "주소가 아니라 이름. 주소는 Host가 찾아 허용 목록으로 검사한다" } }
+        }
       }
     },
     "step": {

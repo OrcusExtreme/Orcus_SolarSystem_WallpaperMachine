@@ -180,7 +180,7 @@ public partial class UiStateTests
     [Fact]
     public void Time_limits_and_speeds_agree_with_the_host_clock()
     {
-        JsonNode r = Js.Run("return { min: model.MIN_UTC_MS, max: model.MAX_UTC_MS, speeds: controls.SPEEDS.map(s => s[0]) };");
+        JsonNode r = Js.Run("return { min: model.MIN_UTC_MS, max: model.MAX_UTC_MS, speeds: timeControls.SPEEDS };");
 
         Assert.Equal(SimClock.MinUtc.ToUnixTimeMilliseconds(), r["min"]!.GetValue<double>());
         Assert.Equal(SimClock.MaxUtc.ToUnixTimeMilliseconds(), r["max"]!.GetValue<double>());
@@ -217,7 +217,7 @@ public partial class UiStateTests
     }
 
     /// <summary>페이지와 그 진입점.</summary>
-    public static TheoryData<string, string> Pages => new() { { "preview.html", "main.js" }, { "layer.html", "layer.js" }, { "panel.html", "panel.js" } };
+    public static TheoryData<string, string> Pages => new() { { "preview.html", "main.js" }, { "layer.html", "layer.js" }, { "panel.html", "panel.js" }, { "settings.html", "settings.js" } };
 
     [Theory]
     [MemberData(nameof(Pages))]
@@ -242,8 +242,12 @@ public partial class UiStateTests
         HashSet<string> ids = [.. Regex.Matches(html, "\\sid=\"([^\"]+)\"").Select(m => m.Groups[1].Value)];
         // 페이지마다 쓰는 모듈만 본다. overlays.js는 함수마다 다른 요소를 찾으므로 실제로 부르는 함수만 넣는다.
         string code = File.ReadAllText(Path.Combine(Js.Root, script));
-        foreach (string module in new[] { "stage", "controls" }.Where(m => code.Contains($"view/{m}.js", StringComparison.Ordinal)))
-            code += File.ReadAllText(Path.Combine(Js.Root, "view", module + ".js"));
+        foreach (string module in new[] { "stage", "controls", "time-controls" })
+        {
+            if (code.Contains($"/{module}.js'", StringComparison.Ordinal))
+                code += File.ReadAllText(Path.Combine(Js.Root, "view", module + ".js"));
+        }
+
         code += string.Concat(File.ReadAllText(Path.Combine(Js.Root, "view", "overlays.js")).Split("export function ").Skip(1)
             .Where(f => code.Contains(f[..f.IndexOf('(')], StringComparison.Ordinal)));
 

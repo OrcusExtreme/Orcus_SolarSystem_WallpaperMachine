@@ -33,9 +33,12 @@ public class IpcTests
     private static string Code(string source, string json, UiRole role = UiRole.Preview) =>
         UiMessageParser.Parse(source, json, role) is { IsOk: false } r ? r.Error.Code : "ok";
 
-    /// <summary>계약 검사에서 쓸 역할. 상세 패널만 보내는 메시지는 패널로 보낸다.</summary>
+    /// <summary>계약 검사에서 쓸 역할. 그 메시지를 보낼 수 있는 역할을 고른다.</summary>
     private static UiRole RoleOf(string type, string payload) =>
-        type == "ui.panel.resize" || payload.Contains("panel.", StringComparison.Ordinal) ? UiRole.Panel : UiRole.Preview;
+        type == "ui.camera.changed" ? UiRole.Layer
+        : payload.Contains("\"settings.", StringComparison.Ordinal) ? UiRole.Settings
+        : type == "ui.panel.resize" || payload.Contains("panel.", StringComparison.Ordinal) || payload.Contains("link.", StringComparison.Ordinal) ? UiRole.Panel
+        : UiRole.Preview;
 
     [Fact]
     public void Ready_sends_the_whole_state_in_order_and_every_message_matches_the_contract()
@@ -126,6 +129,11 @@ public class IpcTests
         { "ui.command", """{"name":"time.step","args":{"unit":"month","count":-1}}""" },
         { "ui.command", """{"name":"panel.close","args":{}}""" },
         { "ui.command", """{"name":"panel.selectBody","args":{"bodyId":"mars"}}""" },
+        { "ui.command", """{"name":"panel.pin","args":{"pinned":true}}""" },
+        { "ui.command", """{"name":"link.open","args":{"linkId":"mission.voyager_1"}}""" },
+        { "ui.command", """{"name":"settings.close","args":{}}""" },
+        { "ui.command", """{"name":"settings.reset","args":{}}""" },
+        { "ui.camera.changed", """{"zoom":12.5,"x":-3.25,"y":0}""" },
         { "ui.panel.resize", """{"heightCssPx":612.5}""" },
     };
 
@@ -160,6 +168,15 @@ public class IpcTests
         { "ui.command", """{"name":"panel.close","args":{"bodyId":"mars"}}""", "payload" },
         { "ui.command", """{"name":"panel.selectBody","args":{}}""", "payload" },
         { "ui.command", """{"name":"panel.selectBody","args":{"bodyId":null}}""", "payload" },
+        { "ui.command", """{"name":"panel.pin","args":{}}""", "payload" },
+        { "ui.command", """{"name":"panel.pin","args":{"pinned":1}}""", "payload" },
+        { "ui.command", """{"name":"link.open","args":{"linkId":"https://evil.example/"}}""", "range" },
+        { "ui.command", """{"name":"link.open","args":{"linkId":""}}""", "range" },
+        { "ui.command", """{"name":"link.open","args":{"url":"https://nasa.gov/"}}""", "payload" },
+        { "ui.command", """{"name":"settings.reset","args":{"keys":[]}}""", "payload" },
+        { "ui.camera.changed", """{"zoom":0.4,"x":0,"y":0}""", "range" },
+        { "ui.camera.changed", """{"zoom":1,"x":2001,"y":0}""", "range" },
+        { "ui.camera.changed", """{"zoom":1,"x":0}""", "payload" },
         { "ui.panel.resize", """{"heightCssPx":-1}""", "range" },
         { "ui.panel.resize", """{"heightCssPx":100001}""", "range" },
         { "ui.panel.resize", """{"heightCssPx":10,"widthCssPx":10}""", "payload" },

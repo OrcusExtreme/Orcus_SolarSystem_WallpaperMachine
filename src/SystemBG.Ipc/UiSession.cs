@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using SystemBG.Core;
@@ -39,7 +40,11 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
     private bool _ready, _suspended, _needsAll, _panelPending;
     private UiLayout? _layout;
     private string? _selected;
-    private object? _panel; // 패널에 마지막으로 띄운 내용
+    private (string? Body, IReadOnlyList<string> Candidates)? _panel; // 패널에 마지막으로 띄운 내용
+    private bool _pinned;
+    private UiCamera? _camera; // 쉬는 동안 바뀐 시점
+    private UiPolicy? _policy;
+    private UiAppStatus? _status;
     private SimClockState? _sent;
     private long _sentAt, _tokensAt = time.GetTimestamp();
     private double _tokens = MessageBurst;
@@ -56,6 +61,14 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
 
     /// <summary>상세 패널의 부탁. 없는 천체를 고른 것은 걸러진다.</summary>
     public event Action<PanelRequest>? PanelRequested;
+
+    /// <summary>사용자가 이 화면에서 시점을 바꿨다.</summary>
+    public event Action<UiCamera>? CameraChanged;
+
+    /// <summary>외부 링크를 열어 달라는 부탁. 이름만 온다.</summary>
+    public event Action<string>? LinkRequested;
+
+    public event Action<SettingsRequest>? SettingsRequested;
 
     /// <summary>화면이 마지막으로 알린 천체 위치.</summary>
     public UiHitRegions? HitRegions { get; private set; }
@@ -99,6 +112,15 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
                 break;
             case PanelRequest request:
                 PanelRequested?.Invoke(request);
+                break;
+            case UiCamera camera:
+                CameraChanged?.Invoke(camera);
+                break;
+            case LinkOpen link:
+                LinkRequested?.Invoke(link.LinkId);
+                break;
+            case SettingsRequest request:
+                SettingsRequested?.Invoke(request);
                 break;
             case UiErrorReport report:
                 ErrorReported?.Invoke(report);
@@ -158,12 +180,55 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
     public void SendPointer(UiPointerKind kind, string? bodyId, int clusterCount) => WhenReady(() =>
         Send("host.pointer.event", new { kind = kind.ToString().ToLowerInvariant(), bodyId, clusterCount }));
 
+    /// <param name="factor">곱할 배율.</param>
+    /// <param name="x">레이어의 왼쪽 위에서 잰 물리 픽셀. 이 지점을 그 자리에 둔 채 확대한다.</param>
+    public void ZoomView(double factor, int x, int y) => SendGesture("zoom", x, y, factor);
+
+    /// <summary>시점을 물리 픽셀만큼 옮긴다.</summary>
+    public void PanView(int dx, int dy) => SendGesture("pan", dx, dy, 1);
+
+    /// <summary>시점을 처음으로 되돌린다.</summary>
+    public void ResetView() => SendGesture("home", 0, 0, 1);
+
+    /// <summary>이 화면 밖에서 바뀐 시점을 알린다. 쉬는 중이면 깨어날 때 보낸다.</summary>
+    public void SetCamera(UiCamera camera)
+    {
+        _camera = camera;
+        WhenReady(SendCamera);
+    }
+
+    public void SetPolicy(UiPolicy policy)
+    {
+        if (policy == _policy)
+            return;
+        _policy = policy;
+        WhenReady(SendPolicy);
+    }
+
+    public void SetStatus(UiAppStatus status)
+    {
+        if (status == _status)
+            return;
+        _status = status;
+        WhenReady(SendStatus);
+    }
+
+    /// <param name="messageKey">화면의 문구 표에 있는 열쇠.</param>
+    public void Toast(string messageKey) => WhenReady(() => Send("host.toast", new { level = "warning", messageKey, args = new { } }));
+
     /// <summary>패널에 천체 하나를 띄운다.</summary>
-    public void OpenDetail(string bodyId) => OpenPanel(new { mode = "detail", bodyId, candidates = Array.Empty<string>() });
+    public void OpenDetail(string bodyId) => OpenPanel((bodyId, []));
 
     /// <summary>패널에 겹친 천체의 목록을 띄운다.</summary>
-    public void OpenPicker(IEnumerable<string> candidates) =>
-        OpenPanel(new { mode = "picker", bodyId = (string?)null, candidates = candidates.Take(MaxCandidates) });
+    public void OpenPicker(IEnumerable<string> candidates) => OpenPanel((null, [.. candidates.Take(MaxCandidates)]));
+
+    /// <summary>패널의 고정 표시. 내용이 떠 있으면 바로 다시 보낸다.</summary>
+    public void SetPinned(bool pinned, bool show)
+    {
+        _pinned = pinned;
+        if (show && _panel is not null)
+            WhenReady(SendPanel);
+    }
 
     /// <summary>화면을 쉬게 한다. 이 뒤로는 <see cref="Resume"/>할 때까지 아무것도 보내지 않는다.</summary>
     /// <param name="releaseGpu">그래픽 메모리도 돌려준다.</param>
@@ -193,6 +258,9 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
             SendLayout();
         if (role == UiRole.Layer)
             SendSelection();
+        if (_camera is not null)
+            SendCamera();
+        SendState();
         SendTime(discontinuity: true);
         SendCurrentSegments(_staleSegments);
         _staleSegments.Clear();
@@ -204,20 +272,52 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
     {
         _needsAll = false;
         _staleSegments.Clear();
-        Send("host.hello", new { protocol = UiMessageParser.Protocol, app = new { version }, role = UiMessageParser.NameOf(role), locale = "ko" });
+        Send("host.hello", new { protocol = UiMessageParser.Protocol, app = new { version }, role = UiMessageParser.NameOf(role), locale = Locale });
         SendSettings();
+        _camera = null; // 설정에 이미 들어 있다
+        if (role == UiRole.Settings)
+        {
+            // 설정 창은 천체를 그리지 않는다. 카탈로그와 위치 자료를 보내지 않아 가볍게 뜬다.
+            SendState();
+            SendTime(discontinuity: false);
+            return;
+        }
+
         SendCatalog();
         if (_layout is not null)
             SendLayout();
         if (role == UiRole.Layer)
             SendSelection();
+        SendState();
         SendTime(discontinuity: false);
         SendCurrentSegments(sources.Bodies.Bodies.Select(b => b.Id));
         if (_panel is not null)
             SendPanel();
     }
 
-    private void OpenPanel(object content)
+    private string Locale => UiLocale.Resolve(sources.Settings.Get<string>(SettingKeys.Language), CultureInfo.CurrentUICulture);
+
+    private void SendState()
+    {
+        if (_policy is not null)
+            SendPolicy();
+        if (_status is not null)
+            SendStatus();
+    }
+
+    private void SendGesture(string kind, int x, int y, double factor) => WhenReady(() => Send("host.camera.gesture", new { kind, x, y, factor }));
+
+    private void SendCamera()
+    {
+        Send("host.camera.sync", _camera!);
+        _camera = null;
+    }
+
+    private void SendPolicy() => Send("host.policy.sync", _policy!);
+
+    private void SendStatus() => Send("host.app.status", _status!);
+
+    private void OpenPanel((string? Body, IReadOnlyList<string> Candidates) content)
     {
         (_panel, _panelPending) = (content, true);
         WhenReady(SendPanel);
@@ -226,7 +326,8 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
     private void SendPanel()
     {
         _panelPending = false;
-        Send("host.panel.open", _panel!);
+        (string? bodyId, IReadOnlyList<string> candidates) = _panel!.Value;
+        Send("host.panel.open", new { mode = bodyId is null ? "picker" : "detail", bodyId, candidates, pinned = _pinned });
     }
 
     private void WhenReady(Action send)
@@ -241,11 +342,13 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
 
     private void SendCurrentSegments(IEnumerable<string> bodies)
     {
+        if (role == UiRole.Settings)
+            return;
         double jd = sources.Clock.Read().JdTdb;
         SendSegments(bodies.Where(b => sources.Bodies.Find(b) is { Kind: not "star" }), jd - PastDays, jd + FutureDays);
     }
 
-    private void SendSettings() => Send("host.settings.sync", new { settings = sources.Settings.Snapshot() });
+    private void SendSettings() => Send("host.settings.sync", new { settings = sources.Settings.Snapshot(), locale = Locale });
 
     private void SendCatalog()
     {

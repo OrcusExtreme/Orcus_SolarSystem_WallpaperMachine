@@ -19,6 +19,10 @@ internal static class Js
         import * as projection from './core/projection.js';
         import * as orbit from './core/orbit.js';
         import * as telemetry from './core/telemetry.js';
+        import * as i18n from './core/i18n.js';
+        import * as timezone from './core/timezone.js';
+        import * as palette from './core/palette.js';
+        import * as settingsModel from './core/settings-model.js';
         import * as format from './core/format.js';
         import * as hit from './core/hit.js';
         import * as desktop from './core/desktop.js';
@@ -34,6 +38,7 @@ internal static class Js
         import * as textures from './render/textures.js';
         import * as caches from './render/caches.js';
         import * as controls from './view/controls.js';
+        import * as timeControls from './view/time-controls.js';
 
         const digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
         const values = new Map([...digits].map((c, i) => [c, i]));
@@ -50,7 +55,7 @@ internal static class Js
 
         """;
 
-    // 모듈은 순수 함수뿐이라 스레드마다 엔진 하나를 다시 쓴다. 매번 만들면 테스트 시간이 대부분 준비에 든다.
+    // 스레드마다 엔진 하나를 다시 쓴다. 매번 만들면 테스트 시간이 대부분 준비에 든다. 모듈이 기억하는 것은 화면의 말뿐이라 실행할 때마다 되돌린다.
     [ThreadStatic]
     private static Engine? _engine;
 
@@ -62,7 +67,7 @@ internal static class Js
         Engine engine = _engine ??= new Engine(o => o.EnableModules(new CachedLoader()).TimeoutInterval(TimeSpan.FromSeconds(30)));
         string name = $"test{Interlocked.Increment(ref _runs)}";
         engine.SetValue("inputJson", JsonSerializer.Serialize(input, InputJson));
-        engine.Modules.Add(name, $"{Prelude}\nconst input = JSON.parse(inputJson);\nexport const result = JSON.stringify((() => {{\n{body}\n}})());");
+        engine.Modules.Add(name, $"{Prelude}\nconst input = JSON.parse(inputJson);\nexport const result = JSON.stringify((() => {{\ni18n.setLocale('ko');\n{body}\n}})());");
         return JsonNode.Parse(engine.Modules.Import(name).Get("result").AsString())!;
     }
 

@@ -1,7 +1,7 @@
 // 페이지마다 같은 시작 절차: 오류 보고, Host 메시지 수신, 준비 알림.
 import { createSender, parseEnvelope, PROTOCOL } from '../core/ipc.js';
 
-/** @param role Host가 이 WebView에 정해 둔 역할(preview, layer, panel) */
+/** @param role Host가 이 WebView에 정해 둔 역할(preview, layer, panel, settings) */
 export function openPage(role) {
   const webview = window.chrome.webview;
   const send = createSender(message => webview.postMessage(message), () => Date.now());

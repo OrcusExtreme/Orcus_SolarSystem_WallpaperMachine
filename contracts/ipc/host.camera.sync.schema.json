@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.camera.sync.schema.json",
+  "title": "이 화면 밖에서 바뀐 시점(설정 창, 초기화, 다른 모니터). 부드럽게 옮겨 간다",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["zoom", "x", "y"],
+  "properties": {
+    "zoom": { "type": "number", "minimum": 0.5, "maximum": 1000 },
+    "x": { "type": "number", "minimum": -2000, "maximum": 2000 },
+    "y": { "type": "number", "minimum": -2000, "maximum": 2000 }
+  }
+}

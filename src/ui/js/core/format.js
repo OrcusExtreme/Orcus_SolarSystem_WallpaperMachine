@@ -1,7 +1,8 @@
 // 표시용 문자열. 값이 없으면 숨기거나 0으로 두지 않고 모른다고 적는다.
+import { getLocale, t, UNKNOWN } from './i18n.js';
 import { AU_KM } from './orbit.js';
 
-export const UNKNOWN = '자료 미확인';
+export { UNKNOWN };
 
 export const isNumber = v => typeof v === 'number' && Number.isFinite(v);
 
@@ -45,7 +46,7 @@ export function kilometres(au, approximate) {
   const km = au * AU_KM;
   if (!approximate) return `${groupThousands(km.toFixed(0))} km`;
   const unit = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(km, 1))) - 3));
-  return `약 ${groupThousands((Math.round(km / unit) * unit).toFixed(0))} km`;
+  return t('approx', `${groupThousands((Math.round(km / unit) * unit).toFixed(0))} km`);
 }
 
 /** 빛이 가는 시간. 큰 단위 두 개까지만 적고, 적지 않는 단위는 반올림한다. */
@@ -55,24 +56,24 @@ export function duration(seconds) {
   if (total >= 3600) total = Math.round(total / 60) * 60;
   if (total >= 86400) total = Math.round(total / 3600) * 3600;
   const d = Math.floor(total / 86400), h = Math.floor(total / 3600) % 24, m = Math.floor(total / 60) % 60, s = total % 60;
-  if (d > 0) return h ? `${d}일 ${h}시간` : `${d}일`;
-  if (h > 0) return m ? `${h}시간 ${m}분` : `${h}시간`;
-  if (m > 0) return s ? `${m}분 ${s}초` : `${m}분`;
-  return seconds > 0 && seconds < 10 ? `${seconds.toFixed(1)}초` : `${s}초`;
+  if (d > 0) return h ? t('dur.dh', d, h) : t('dur.d', d);
+  if (h > 0) return m ? t('dur.hm', h, m) : t('dur.h', h);
+  if (m > 0) return s ? t('dur.ms', m, s) : t('dur.m', m);
+  return t('dur.s', seconds > 0 && seconds < 10 ? seconds.toFixed(1) : s);
 }
 
 /** 자전·공전 주기 [일]. 음수는 역행이다. */
 export function period(days) {
   if (!isNumber(days)) return UNKNOWN;
-  const abs = Math.abs(days), suffix = days < 0 ? ' (역행)' : '';
-  if (abs >= 1000) return `${significant(abs / 365.25, 4)}년${suffix}`;
-  return abs >= 2 ? `${significant(abs, 4)}일${suffix}` : `${significant(abs * 24, 4)}시간${suffix}`;
+  const abs = Math.abs(days);
+  const text = abs >= 1000 ? t('per.y', significant(abs / 365.25, 4)) : abs >= 2 ? t('per.d', significant(abs, 4)) : t('per.h', significant(abs * 24, 4));
+  return days < 0 ? t('per.retro', text) : text;
 }
 
 /** 국문 이름의 출처가 없으면 라틴명만 보여 준다. */
 export function constellationName(name) {
   if (!name) return UNKNOWN;
-  return name.ko ? `${name.ko} (${name.la})` : name.la;
+  return name.ko && getLocale() === 'ko' ? `${name.ko} (${name.la})` : name.la;
 }
 
 export function dateText(d) {
