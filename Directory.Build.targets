@@ -4,10 +4,14 @@
     <Reference Remove="@(Reference->WithMetadataValue('Filename', 'Microsoft.Web.WebView2.Wpf'))" />
     <Reference Remove="@(Reference->WithMetadataValue('Filename', 'Microsoft.Web.WebView2.WinForms'))" />
   </ItemGroup>
-  <!-- 자체 포함 배포에는 데스크톱 런타임이 통째로 들어간다. 쓰지 않는 WPF 45MB를 뺀다(목록은 런타임의 RuntimeList.xml에서 Profile이 WPF인 파일). -->
+  <!--
+    자체 포함 배포에는 데스크톱 런타임이 통째로 들어간다. 우리 코드에서 참조를 따라가도 닿지 않는 WPF 파일만 뺀다.
+    SystemBG.Desktop이 아이콘의 경계를 UI Automation으로 읽고, UI Automation은 처음 불릴 때 PresentationCore와 DirectWriteForwarder, 네이티브 파일(*_cor3)까지 부른다.
+    그래서 닿는 것은 쓰지 않는 듯 보여도 남긴다. 목록은 PackageTests와 배포본의 자체 점검이 확인한다.
+  -->
   <Target Name="RemoveUnusedWpf" AfterTargets="ResolveRuntimePackAssets" Condition="'$(UseWPF)' != 'true'">
     <PropertyGroup>
-      <WpfFiles>^(Presentation.*|WindowsBase|WindowsFormsIntegration|DirectWriteForwarder|ReachFramework|System\.Xaml|System\.Printing|System\.Windows\.(Controls\.Ribbon|Input\.Manipulations|Presentation|Primitives)|UIAutomation.*|.*_cor3)$</WpfFiles>
+      <WpfFiles>^(PresentationFramework.*|PresentationUI|WindowsFormsIntegration|ReachFramework|System\.Printing|System\.Windows\.(Controls\.Ribbon|Presentation))$</WpfFiles>
     </PropertyGroup>
     <ItemGroup>
       <UnusedWpf Include="@(RuntimePackAsset)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '$(WpfFiles)'))" />
