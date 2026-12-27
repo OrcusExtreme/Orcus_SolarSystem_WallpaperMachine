@@ -12,7 +12,7 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- 배포본(scripts/publish-portable.ps1)도 같은 잠금 파일로 복원한다. -->
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Product>Orcus SolarSystem WallpaperMachine</Product>
     <Company>Orcus SolarSystem WallpaperMachine</Company>
   </PropertyGroup>

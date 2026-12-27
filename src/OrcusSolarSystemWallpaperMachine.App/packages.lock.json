@@ -41,10 +41,10 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Web.WebView2": "[1.0.4402.50, )",
-          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.0, )",
-          "OrcusSolarSystemWallpaperMachine.Data": "[0.1.0, )",
-          "OrcusSolarSystemWallpaperMachine.Ephemeris": "[0.1.0, )",
-          "OrcusSolarSystemWallpaperMachine.Ipc": "[0.1.0, )"
+          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.1, )",
+          "OrcusSolarSystemWallpaperMachine.Data": "[0.1.1, )",
+          "OrcusSolarSystemWallpaperMachine.Ephemeris": "[0.1.1, )",
+          "OrcusSolarSystemWallpaperMachine.Ipc": "[0.1.1, )"
         }
       },
       "orcussolarsystemwallpapermachine.core": {
@@ -58,36 +58,36 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Data.Sqlite": "[10.0.16, )",
-          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.0, )",
-          "OrcusSolarSystemWallpaperMachine.Ephemeris": "[0.1.0, )"
+          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.1, )",
+          "OrcusSolarSystemWallpaperMachine.Ephemeris": "[0.1.1, )"
         }
       },
       "orcussolarsystemwallpapermachine.desktop": {
         "type": "Project",
         "dependencies": {
-          "OrcusSolarSystemWallpaperMachine": "[0.1.0, )",
-          "OrcusSolarSystemWallpaperMachine.Ipc": "[0.1.0, )"
+          "OrcusSolarSystemWallpaperMachine": "[0.1.1, )",
+          "OrcusSolarSystemWallpaperMachine.Ipc": "[0.1.1, )"
         }
       },
       "orcussolarsystemwallpapermachine.ephemeris": {
         "type": "Project",
         "dependencies": {
-          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.0, )",
+          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.1, )",
           "Polly.Core": "[8.9.1, )"
         }
       },
       "orcussolarsystemwallpapermachine.guardian": {
         "type": "Project",
         "dependencies": {
-          "OrcusSolarSystemWallpaperMachine.Desktop": "[0.1.0, )"
+          "OrcusSolarSystemWallpaperMachine.Desktop": "[0.1.1, )"
         }
       },
       "orcussolarsystemwallpapermachine.ipc": {
         "type": "Project",
         "dependencies": {
-          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.0, )",
-          "OrcusSolarSystemWallpaperMachine.Data": "[0.1.0, )",
-          "OrcusSolarSystemWallpaperMachine.Ephemeris": "[0.1.0, )"
+          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.1, )",
+          "OrcusSolarSystemWallpaperMachine.Data": "[0.1.1, )",
+          "OrcusSolarSystemWallpaperMachine.Ephemeris": "[0.1.1, )"
         }
       },
       "Microsoft.Data.Sqlite": {
