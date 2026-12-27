@@ -53,6 +53,9 @@ internal interface IGuardedProcess
 /// <summary>상주 프로그램이 죽으면 바탕화면을 되돌리고 다시 시작한다. 감시 대상을 끝내는 일은 하지 않는다.</summary>
 internal sealed class GuardianLoop(IGuardedProcess target, RunFiles files, DesktopRestorer restorer, TimeProvider time)
 {
+    /// <summary>감시하던 프로세스가 끝나 할 일을 정했다(종료 코드, 결정). 기록용이다.</summary>
+    public event Action<int?, GuardianDecision>? Decided;
+
     public GuardianVerdict Run(int pid)
     {
         while (true)
@@ -61,6 +64,7 @@ internal sealed class GuardianLoop(IGuardedProcess target, RunFiles files, Deskt
             // 종료 코드를 모르면 결합 표시가 남았는지로 판단한다.
             bool clean = !files.HasLock && code is 0 or null;
             GuardianDecision decision = GuardianPolicy.Decide(clean, files.SafeMode, files.ReadCrashes(), time.GetUtcNow());
+            Decided?.Invoke(code, decision);
             if (decision.Verdict == GuardianVerdict.Finished)
                 return decision.Verdict;
 

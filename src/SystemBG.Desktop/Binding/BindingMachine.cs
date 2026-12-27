@@ -53,7 +53,7 @@ internal sealed class BindingMachine
 
     public BindingAction Start()
     {
-        (State, _repairs, Failures, _shellSince) = (BindingState.Backoff, 0, 0, null);
+        (State, _repairs, Failures, _shellSince, _retryAt) = (BindingState.Backoff, 0, 0, null, TimeSpan.Zero);
         return BindingAction.Bind;
     }
 
@@ -82,6 +82,15 @@ internal sealed class BindingMachine
 
         (State, _retryAt) = (BindingState.Backoff, now + TimeSpan.FromSeconds(0.5 * Math.Pow(2, Failures))); // 1, 2, 4, 8, 16초
         return BindingAction.Drop;
+    }
+
+    /// <summary>곧바로 다시 시도해도 소용없는 실패(화면 프로세스가 잇따라 죽음). 5분 뒤에 다시 확인한다.</summary>
+    public BindingAction GiveUp(TimeSpan now)
+    {
+        if (State == BindingState.Stopped)
+            return BindingAction.None;
+        (State, _retryAt, Failures) = (BindingState.Degraded, now + DegradedInterval, MaxFailures);
+        return BindingAction.Degrade;
     }
 
     /// <summary>레이어 창이 밖에서 파괴됐거나 Explorer가 끝났다.</summary>

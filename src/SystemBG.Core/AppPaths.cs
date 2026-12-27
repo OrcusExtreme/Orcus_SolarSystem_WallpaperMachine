@@ -9,6 +9,7 @@ public sealed record AppPaths(string Root, string InstallDir)
     public string DataDir => Path.Combine(Root, "data");
     public string AppDb => Path.Combine(DataDir, "app.db");
     public string CacheDb => Path.Combine(DataDir, "cache.db");
+    public string RunDir => Path.Combine(Root, "run");
     public string LogDir => Path.Combine(Root, "logs");
     public string UserCatalogDir => Path.Combine(Root, "catalog.d");
     public string SeedDb => Path.Combine(InstallDir, "seed", "seed.db");

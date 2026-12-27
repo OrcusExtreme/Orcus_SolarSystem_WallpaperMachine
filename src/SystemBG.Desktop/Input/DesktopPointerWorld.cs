@@ -49,6 +49,16 @@ internal sealed class Win32CursorProbe : ICursorProbe
     }
 }
 
+internal static class DesktopWindows
+{
+    /// <summary>바탕화면에 속한 창인가. Explorer가 창을 다시 만들어 핸들이 달라졌어도 클래스로 알아본다.</summary>
+    public static bool IsDesktop(ICursorProbe cursor, nint window)
+    {
+        nint root = window == 0 ? 0 : cursor.RootOf(window);
+        return root != 0 && cursor.ClassOf(root) is "Progman" or "WorkerW";
+    }
+}
+
 /// <summary>상호작용을 받아들이는 조건.</summary>
 /// <param name="ModifierKey">함께 눌러야 하는 키의 가상 키 코드. 없으면 0.</param>
 /// <param name="AskIcons">지도 대신 매번 UI Automation에 묻는다.</param>
@@ -107,7 +117,7 @@ internal sealed class DesktopPointerWorld(ICursorProbe cursor, IconTracker icons
         PointerRules rules = _rules;
         if (layer is null || !IsDesktop(cursor.WindowAt(at)))
             return PointerTarget.Foreign;
-        if (rules.RequiresDesktopForeground && !IsDesktopRoot(cursor.RootOf(cursor.Foreground())))
+        if (rules.RequiresDesktopForeground && !DesktopWindows.IsDesktop(cursor, cursor.Foreground()))
             return PointerTarget.Foreign;
         // 커서 밑에 천체가 없어도 아이콘인지는 알아야 한다. 아이콘을 누른 것과 빈 곳을 누른 것이 다르다.
         if (icons.Blocks(at, rules.AskIcons))
@@ -120,9 +130,7 @@ internal sealed class DesktopPointerWorld(ICursorProbe cursor, IconTracker icons
     private bool IsDesktop(nint window)
     {
         DesktopTopology t = _topology;
-        return window != 0 && (window == t.ListView || window == t.DefView || window == t.Parent || window == t.Wallpaper || IsDesktopRoot(cursor.RootOf(window)));
+        return window != 0 && (window == t.ListView || window == t.DefView || window == t.Parent || window == t.Wallpaper || DesktopWindows.IsDesktop(cursor, window));
     }
 
-    /// <summary>Explorer가 창을 다시 만들어 핸들이 달라졌어도 클래스로 알아본다.</summary>
-    private bool IsDesktopRoot(nint root) => root != 0 && cursor.ClassOf(root) is "Progman" or "WorkerW";
 }

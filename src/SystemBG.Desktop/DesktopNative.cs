@@ -57,6 +57,12 @@ internal static class DesktopNative
         public byte Data;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct LastInputInfo
+    {
+        public uint Size, Tick;
+    }
+
     [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", SetLastError = true)]
     internal static extern nint SendMessageTimeout(nint window, uint message, nint wParam, nint lParam, uint flags, uint timeout, out nint result);
 
@@ -132,6 +138,15 @@ internal static class DesktopNative
 
     [DllImport("user32.dll")]
     internal static extern nint CallNextHookEx(nint hook, int code, nint message, nint data);
+
+    /// <summary>창 없는 프로그램이 자기를 부른 콘솔에 글자를 쓸 수 있게 한다.</summary>
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool AttachConsole(int process);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GetLastInputInfo(ref LastInputInfo info);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetModuleHandleW")]
     internal static extern nint GetModuleHandle(string? name);

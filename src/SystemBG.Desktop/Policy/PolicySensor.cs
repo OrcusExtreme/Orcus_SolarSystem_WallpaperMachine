@@ -3,11 +3,25 @@ using SystemBG.Host.Desktop;
 
 namespace SystemBG.Desktop.Policy;
 
+/// <summary>정책 신호의 출처. 자동 점검에서는 가짜로 바꾼다.</summary>
+internal interface IPolicySensor : IDisposable
+{
+    /// <summary>사용자가 트레이에서 쉬게 했다.</summary>
+    bool UserPaused { get; set; }
+
+    /// <returns>신호가 바뀌었을 수 있으면 true.</returns>
+    /// <param name="resumed">절전에서 깨어났다.</param>
+    bool OnMessage(int message, nint wParam, nint lParam, out bool resumed);
+
+    /// <param name="fullscreenMatters">설정 <c>policy.fullscreenSuspend</c>.</param>
+    PolicySignals Read(bool fullscreenMatters);
+}
+
 /// <summary>
 /// 정책 신호를 모은다. 알림으로 오는 것(잠금, 화면 꺼짐, 절전)은 <see cref="OnMessage"/>가 받고, 나머지는 <see cref="Read"/>할 때 읽는다.
 /// 창을 가진 UI 스레드에서만 쓴다.
 /// </summary>
-internal sealed class PolicySensor : IDisposable
+internal sealed class PolicySensor : IPolicySensor
 {
     private const int WmPowerBroadcast = 0x218, WmSessionChange = 0x2B1;
     private const int PowerSuspend = 0x4, PowerResumeAutomatic = 0x12, PowerSettingChange = 0x8013;
@@ -31,11 +45,8 @@ internal sealed class PolicySensor : IDisposable
         _hook = DesktopNative.SetWinEventHook(DesktopNative.EventSystemForeground, DesktopNative.EventSystemForeground, 0, _foreground, 0, 0, 0);
     }
 
-    /// <summary>사용자가 트레이에서 쉬게 했다.</summary>
     public bool UserPaused { get; set; }
 
-    /// <returns>신호가 바뀌었을 수 있으면 true.</returns>
-    /// <param name="resumed">절전에서 깨어났다.</param>
     public bool OnMessage(int message, nint wParam, nint lParam, out bool resumed)
     {
         resumed = false;
@@ -64,7 +75,6 @@ internal sealed class PolicySensor : IDisposable
         }
     }
 
-    /// <param name="fullscreenMatters">설정 <c>policy.fullscreenSuspend</c>.</param>
     public PolicySignals Read(bool fullscreenMatters) => new(
         _suspended, _locked, _displayOff,
         fullscreenMatters && FullscreenDetector.IsFullscreen(

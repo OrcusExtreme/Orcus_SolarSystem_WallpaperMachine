@@ -124,6 +124,25 @@ public class DesktopSessionTests
     }
 
     [Fact]
+    public void A_panel_opened_while_suspended_is_shown_once_after_resuming()
+    {
+        using var ui = new UiFixture(UiRole.Panel);
+        ui.Ready();
+        ui.Session.OpenDetail("mars");
+        ui.Session.Suspend(releaseGpu: false);
+        ui.Session.OpenDetail("saturn");
+        ui.Sent.Clear();
+
+        ui.Session.Resume();
+        Assert.Equal("saturn", ui.Payloads("host.panel.open").Single()["bodyId"]!.GetValue<string>());
+
+        ui.Session.Suspend(releaseGpu: false);
+        ui.Sent.Clear();
+        ui.Session.Resume();
+        Assert.Empty(ui.Payloads("host.panel.open")); // 닫혀 있던 패널의 내용을 다시 그리지 않는다
+    }
+
+    [Fact]
     public void The_picker_list_has_a_limit()
     {
         using var ui = new UiFixture(UiRole.Panel);

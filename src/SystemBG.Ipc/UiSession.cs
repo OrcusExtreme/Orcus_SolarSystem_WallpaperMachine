@@ -36,7 +36,7 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
 
     private readonly HashSet<string> _staleSegments = [];
     private long _seq;
-    private bool _ready, _suspended, _needsAll;
+    private bool _ready, _suspended, _needsAll, _panelPending;
     private UiLayout? _layout;
     private string? _selected;
     private object? _panel; // 패널에 마지막으로 띄운 내용
@@ -196,6 +196,8 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
         SendTime(discontinuity: true);
         SendCurrentSegments(_staleSegments);
         _staleSegments.Clear();
+        if (_panelPending)
+            SendPanel();
     }
 
     private void SendAll()
@@ -212,13 +214,19 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
         SendTime(discontinuity: false);
         SendCurrentSegments(sources.Bodies.Bodies.Select(b => b.Id));
         if (_panel is not null)
-            Send("host.panel.open", _panel);
+            SendPanel();
     }
 
     private void OpenPanel(object content)
     {
-        _panel = content;
-        WhenReady(() => Send("host.panel.open", content));
+        (_panel, _panelPending) = (content, true);
+        WhenReady(SendPanel);
+    }
+
+    private void SendPanel()
+    {
+        _panelPending = false;
+        Send("host.panel.open", _panel!);
     }
 
     private void WhenReady(Action send)

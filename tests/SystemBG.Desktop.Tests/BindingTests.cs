@@ -339,6 +339,25 @@ public class BindingMachineTests
     }
 
     [Fact]
+    public void Giving_up_waits_five_minutes_unless_the_user_asks_again()
+    {
+        BindingMachine machine = Bound();
+
+        Assert.Equal(BindingAction.Degrade, machine.GiveUp(At(100)));
+        Assert.Equal(BindingState.Degraded, machine.State);
+        Assert.Equal(BindingAction.None, machine.Tick(At(399), true));
+        Assert.Equal(BindingAction.Bind, machine.Tick(At(400), true));
+
+        machine.GiveUp(At(400));
+        Assert.Equal(BindingAction.Bind, machine.Start()); // 사용자가 다시 붙이라고 했다
+        Assert.Equal((BindingState.Backoff, 0), (machine.State, machine.Failures));
+        Assert.Equal(BindingAction.Bind, machine.Tick(At(401), true)); // 시작을 미뤘더라도 5분을 기다리지 않는다
+
+        machine.Stop();
+        Assert.Equal(BindingAction.None, machine.GiveUp(At(500)));
+    }
+
+    [Fact]
     public void Nothing_happens_after_stop()
     {
         BindingMachine machine = Bound();
