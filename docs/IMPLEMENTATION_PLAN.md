@@ -4147,7 +4147,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 
 - [x] 게시(`scripts/publish-portable.ps1`): 자체 포함 win-x64, ReadyToRun, 버전, 빌드 경로 제거, 라이선스 수집, 해시. 전체 시드는 `-IncludeSeed`를 줄 때만 넣으며 v0.1.0에는 넣지 않는다. Guardian은 Native AOT가 아니다(ADR-011)
 - [x] Inno Setup 설치 프로그램(`installer/OrcusSolarSystemWallpaperMachine.iss`, `scripts/build-installer.ps1`): 관리자 권한 없음, 한국어와 영어, 시작 메뉴, 자동 시작 선택(D-06), WebView2 확인, 제거 전 `--restore`, 자료 삭제 확인
-- [x] 설치 프로그램의 실제 설치, 업그레이드, 제거 확인. 다시 로그인했을 때의 자동 실행은 남음
+- [x] 설치 프로그램의 실제 설치, 업그레이드, 제거, 다시 켰을 때의 자동 실행 확인
 - [x] 제거(`Remove-OrcusSolarSystemWallpaperMachine.ps1`): 종료 → 바탕화면 복원 → 자동 시작 항목 제거 → 사용자 자료 삭제. 뒤의 둘은 요청할 때만 한다. 프로그램 폴더는 사용자가 지운다
 - [x] 포터블 ZIP: `portable.flag`, 상대 경로 데이터
 - [ ] 정적 스냅샷 모드(§3.2.4). 결합하지 못했을 때의 알림은 있다
