@@ -12,7 +12,8 @@
     "view.preset": { "enum": ["inner", "planets8", "kuiper", "deep"], "default": "planets8" },
     "view.mode": { "enum": ["topdown", "tilt"], "default": "topdown" },
     "view.tiltElevationDeg": { "type": "number", "minimum": 20, "maximum": 60, "default": 30 },
-    "view.scaleLaw": { "enum": ["piecewise", "log", "power"], "default": "piecewise" },
+    "view.scaleLaw": { "enum": ["linear", "piecewise", "log", "power"], "default": "linear", "description": "linear = 실제 선형(1 AU의 길이가 어디서나 같음), piecewise = 가독성 압축" },
+    "view.bodySize": { "enum": ["true", 50, 100, 150, 200, 300], "default": 100, "description": "천체 크기 배율. 상호 비율은 항상 유지한다. true = 거리와 같은 축척(1배, 점), 숫자 = 자동 크기에 대한 %" },
 
     "render.theme": { "enum": ["deepSpace"], "default": "deepSpace", "description": "두 번째 테마는 화면 단계에서 추가한다" },
     "render.brightness": { "type": "integer", "minimum": 40, "maximum": 100, "default": 85 },
@@ -45,6 +46,7 @@
     "layers.labels": { "enum": ["auto", "all", "none"], "default": "auto" },
     "layers.moons": { "enum": ["off", "selected", "always"], "default": "selected" },
     "layers.grid": { "type": "boolean", "default": false },
+    "layers.sunTrueSize": { "type": "boolean", "default": false, "description": "태양을 행성과 같은 비율로 키운 원을 겹쳐 보여 준다" },
     "layers.hud": { "type": "boolean", "default": true },
 
     "interaction.enabled": { "type": "boolean", "default": true },

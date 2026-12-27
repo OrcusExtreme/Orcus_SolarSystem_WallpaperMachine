@@ -70,12 +70,13 @@
         "physical": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["radiusKm", "massKg", "gmKm3S2", "surfaceGravityMs2", "densityGcc", "rotationPeriodH", "albedo"],
+          "required": ["radiusKm", "massKg", "gmKm3S2", "surfaceGravityMs2", "densityGcc", "rotationPeriodH", "albedo", "poleRaDeg", "poleDecDeg"],
           "properties": {
             "radiusKm": { "$ref": "#/$defs/nullableNumber" }, "massKg": { "$ref": "#/$defs/nullableNumber" },
             "gmKm3S2": { "$ref": "#/$defs/nullableNumber" }, "surfaceGravityMs2": { "$ref": "#/$defs/nullableNumber" },
             "densityGcc": { "$ref": "#/$defs/nullableNumber" }, "rotationPeriodH": { "$ref": "#/$defs/nullableNumber" },
-            "albedo": { "$ref": "#/$defs/nullableNumber" }
+            "albedo": { "$ref": "#/$defs/nullableNumber" },
+            "poleRaDeg": { "$ref": "#/$defs/nullableNumber" }, "poleDecDeg": { "$ref": "#/$defs/nullableNumber" }
           }
         },
         "discovery": {
