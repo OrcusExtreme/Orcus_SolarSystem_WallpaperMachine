@@ -75,7 +75,7 @@
 
     "display.timeZone": { "type": "string", "pattern": "^[A-Za-z0-9_+/-]{1,64}$", "default": "auto", "description": "auto 또는 IANA 시간대 ID(예: Asia/Seoul, UTC)" },
     "display.clockFormat": { "enum": ["24h", "12h"], "default": "24h" },
-    "display.showSeconds": { "type": "boolean", "default": true },
+    "display.showSeconds": { "type": "boolean", "default": false },
     "time.simAutoReturn": { "type": "boolean", "default": true },
 
     "policy.fullscreenSuspend": { "type": "boolean", "default": true },
