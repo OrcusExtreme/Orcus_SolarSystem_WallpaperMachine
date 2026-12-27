@@ -113,6 +113,16 @@ public sealed class ScriptTests : IDisposable
         Assert.True(File.Exists(app)); // 프로그램 폴더는 사용자가 지운다
     }
 
+    /// <summary>실제 마우스 클릭을 보내는 스크립트라, 분명히 요청하지 않으면 아무것도 하지 않아야 한다.</summary>
+    [Fact]
+    public async Task The_click_script_does_nothing_without_the_switch()
+    {
+        var (exit, output) = await PowerShell("-File", Repo.PathOf("scripts", "measure-clicks.ps1"));
+
+        Assert.True(exit == 2, output);
+        Assert.Contains("-Interactive", output, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Restore_passes_the_wallpaper_option()
     {

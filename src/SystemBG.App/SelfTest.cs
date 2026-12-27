@@ -34,10 +34,11 @@ internal sealed class SelfTest
     private readonly RunFiles _files;
     private readonly string _outDir;
     private readonly bool _webGl;
+    private readonly int _clicks, _idleSeconds;
 
-    private SelfTest(DesktopApp app, SelfTestDesktop desktop, RunFiles files, string outDir, bool webGl)
+    private SelfTest(DesktopApp app, SelfTestDesktop desktop, RunFiles files, AppOptions options)
     {
-        (_app, _desktop, _files, _outDir, _webGl) = (app, desktop, files, outDir, webGl);
+        (_app, _desktop, _files, _outDir, _webGl, _clicks, _idleSeconds) = (app, desktop, files, options.OutDir!, !options.NoWebGl, options.Clicks, options.IdleSeconds);
         _desktop.Panel = () => app.Panel.IsShown ? (app.Panel.Handle, app.Panel.Bounds) : null;
     }
 
@@ -50,7 +51,7 @@ internal sealed class SelfTest
         File.Delete(files.SnapshotPath);
         files.WriteLock(LayerLock.ForCurrentProcess() with { Pid = int.MaxValue }); // 지난번에 비정상 종료한 흔적
         using var app = new DesktopApp(desktop, runtime, sources, paths, files, options, version, log);
-        var test = new SelfTest(app, desktop, files, options.OutDir!, !options.NoWebGl);
+        var test = new SelfTest(app, desktop, files, options);
         test.Loop();
         test.CheckLog(paths.LogDir);
         File.WriteAllText(Path.Combine(options.OutDir!, "self-test.json"), JsonSerializer.Serialize(test._checks, Json));
@@ -66,7 +67,8 @@ internal sealed class SelfTest
             start.Stop();
             try
             {
-                await StepsAsync().WaitAsync(Limit);
+                Task steps = _clicks > 0 ? ClicksAsync() : _idleSeconds > 0 ? IdleAsync() : StepsAsync();
+                await steps.WaitAsync(Limit + TimeSpan.FromSeconds(_clicks + _idleSeconds));
             }
             catch (Exception ex)
             {
@@ -109,6 +111,119 @@ internal sealed class SelfTest
         Add("UI 스레드가 오래 멈추지 않음", starting < 1000 && running < 500, $"가장 긴 멈춤: 시작할 때 {starting:0}ms, 그 뒤 {running:0}ms");
         Quit();
     }
+
+    /// <summary>화면만 띄우고 기다린다. 화면 밖의 창이라도 WebView2는 보이는 것으로 알고 그린다.</summary>
+    private async Task IdleAsync()
+    {
+        await BindAsync();
+        await LayoutAsync();
+        await Task.Delay(TimeSpan.FromSeconds(_idleSeconds));
+        string visible = await EvalAsync(View, "document.visibilityState");
+        Add("기다리는 동안 계속 보임", visible == "visible" && _app.Status == "실행 중", $"{_idleSeconds}초, {visible}, {_app.Status}");
+        Quit();
+    }
+
+    // ── 클릭 되풀이 ──────────────────────────────────────────────────
+
+    /// <summary>쌓이면 안 되는 것들. 메모리는 바이트.</summary>
+    private readonly record struct Usage(long Host, long Web, int Handles, uint Gdi, uint User, int Threads, int Nodes, int Listeners);
+
+    /// <summary>
+    /// 천체와 빈 곳을 번갈아 눌러 패널을 여닫으며, 놓친 클릭과 열리는 시간, 늘어나는 자원을 잰다(V-06, T-PERF-005의 짧은 판).
+    /// 실제 마우스가 아니라 입력 줄에 바로 넣으므로 Windows가 전달하는 부분은 여기서 확인하지 못한다.
+    /// </summary>
+    private async Task ClicksAsync()
+    {
+        const int warmup = 100; // 처음에는 JIT와 화면의 캐시가 채워진다
+        await BindAsync();
+        await LayoutAsync();
+        await UntilAsync(() => _app.Panel.View is { Web.IsSuspended: true }, "미리 띄운 패널이 쉼", 6);
+        await PressManyAsync(warmup, [], []);
+        Usage before = await UsageAsync();
+
+        List<double> opened = [], closed = [];
+        (long presses, long releases) = _app.Router.Buttons;
+        long handled = _app.Handled;
+        var watch = Stopwatch.StartNew();
+        int lost = await PressManyAsync(_clicks, opened, closed);
+        double seconds = watch.Elapsed.TotalSeconds;
+        (presses, releases, handled) = (_app.Router.Buttons.Presses - presses, _app.Router.Buttons.Releases - releases, _app.Handled - handled);
+        Usage after = await UsageAsync();
+
+        Add("놓친 클릭 없음", lost == 0 && presses == _clicks && releases == _clicks && handled == _clicks, $"{_clicks}번 누름, 받은 누름 {presses}, 뗌 {releases}, 처리 {handled}, 화면에 나타나지 않음 {lost}, {seconds:0}초");
+        Add("클릭에서 패널까지", Percentile(opened, 0.95) <= 150, Times(opened));
+        Add("바깥 클릭에서 닫힘까지", Percentile(closed, 0.95) <= 150, Times(closed));
+        // 스레드 풀이 스레드를 늘리고 줄이면서 USER 핸들도 몇 개 오르내린다. 4,000번을 눌러도 ±3개라 클릭마다 새는 것과는 뚜렷이 구별된다.
+        Add("핸들이 쌓이지 않음", after.Handles - before.Handles <= 30 && after.Gdi <= before.Gdi + 5 && after.User <= before.User + 5 && after.Threads - before.Threads <= 5,
+            $"핸들 {before.Handles}→{after.Handles}, GDI {before.Gdi}→{after.Gdi}, USER {before.User}→{after.User}, 스레드 {before.Threads}→{after.Threads}");
+        Add("화면 요소가 쌓이지 않음", after.Nodes <= before.Nodes * 1.05 && after.Listeners <= before.Listeners * 1.05, $"DOM {before.Nodes}→{after.Nodes}, 이벤트 처리기 {before.Listeners}→{after.Listeners}");
+        Add("메모리가 쌓이지 않음", after.Host <= (before.Host * 1.05) + (4 << 20) && after.Web <= before.Web * 1.05, $"Host {Mb(before.Host)}→{Mb(after.Host)}, WebView2 {Mb(before.Web)}→{Mb(after.Web)}");
+        Quit();
+
+        static string Mb(long bytes) => $"{bytes / 1048576.0:0.0}MB";
+        static string Times(List<double> ms) => $"{ms.Count}번, p50 {Percentile(ms, 0.5):0}ms, p95 {Percentile(ms, 0.95):0}ms, 최대 {(ms.Count == 0 ? 0 : ms.Max()):0}ms";
+    }
+
+    /// <returns>눌렀는데 패널이 열리거나 닫히지 않은 횟수.</returns>
+    private async Task<int> PressManyAsync(int count, List<double> opened, List<double> closed)
+    {
+        int lost = 0;
+        for (int i = 0; i < count; i++)
+        {
+            bool open = !_app.Panel.IsOpen;
+            PixelPoint at = open ? Center("jupiter") : Empty();
+            _desktop.ForegroundWindow = _desktop.Progman;
+            long start = Stopwatch.GetTimestamp();
+            _desktop.Move(at);
+            _desktop.Press(at);
+            _desktop.Release(at);
+            while (open ? !_app.Panel.IsShown : _app.Panel.IsOpen)
+            {
+                if (Stopwatch.GetElapsedTime(start) > TimeSpan.FromSeconds(2))
+                {
+                    lost++;
+                    break;
+                }
+
+                await Task.Delay(1);
+            }
+
+            (open ? opened : closed).Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        }
+
+        return lost;
+    }
+
+    private async Task<Usage> UsageAsync()
+    {
+        int nodes = 0, listeners = 0;
+        foreach (UiView view in new[] { View, _app.Panel.View! })
+        {
+            view.Web.Resume(); // 쉬는 화면은 답하지 않는다
+            await view.Web.CallDevToolsProtocolMethodAsync("HeapProfiler.collectGarbage", "{}").WaitAsync(StepLimit);
+            JsonNode dom = JsonNode.Parse(await view.Web.CallDevToolsProtocolMethodAsync("Memory.getDOMCounters", "{}").WaitAsync(StepLimit))!;
+            (nodes, listeners) = (nodes + dom["nodes"]!.GetValue<int>(), listeners + dom["jsEventListeners"]!.GetValue<int>());
+        }
+
+        await Task.Delay(1000);
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        long web = 0;
+        foreach (CoreWebView2ProcessInfo info in View.Web.Environment.GetProcessInfos())
+        {
+            using var process = Process.GetProcessById(info.ProcessId);
+            web += process.PrivateMemorySize64;
+        }
+
+        using var self = Process.GetCurrentProcess();
+        return new Usage(self.PrivateMemorySize64, web, self.HandleCount, GetGuiResources(self.Handle, 0), GetGuiResources(self.Handle, 1), self.Threads.Count, nodes, listeners);
+    }
+
+    private static double Percentile(List<double> values, double rank) => values.Count == 0 ? 0 : values.Order().ElementAt((int)Math.Ceiling(rank * values.Count) - 1);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetGuiResources(nint process, uint kind);
 
     /// <summary>다른 스레드에서 20ms마다 일을 넘겨 UI 스레드가 받을 때까지 걸린 가장 긴 시간을 잰다.</summary>
     private sealed class UiDelay : IDisposable

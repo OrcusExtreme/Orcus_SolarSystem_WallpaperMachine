@@ -67,7 +67,8 @@ internal sealed class DesktopApp : IDisposable
     private volatile IconTarget _iconTarget = new(0, 1); // 아이콘 스레드가 읽는다
     private Layer? _hovered, _opened;
     private PixelPoint _openedAt, _lastCursor;
-    private long _lastReceived;
+    private long _lastReceived, _handled;
+    private (long Presses, long Releases, long Handled) _logged; // 마지막으로 기록에 남긴 집계
     private TimeSpan _inputRetryAt;
     private int _ticks, _silentTicks;
     private ViewAdjust? _adjust;
@@ -134,6 +135,9 @@ internal sealed class DesktopApp : IDisposable
     public PanelHost Panel => _panel;
 
     public PointerRouter Router => _router;
+
+    /// <summary>누른 자리를 알아내 처리한 횟수. 받은 누름(<see cref="PointerRouter.Buttons"/>)과 같아야 한다.</summary>
+    public long Handled => _handled;
 
     public IconTracker Icons => _icons;
 
@@ -207,6 +211,8 @@ internal sealed class DesktopApp : IDisposable
         SyncHotkey();
         _adjust?.Dispose();
         _adjust = null;
+        if (_router.IsActive)
+            LogInputOff();
         _router.Dispose();
         _settings.Dispose();
         _panel.Dispose();
@@ -407,7 +413,7 @@ internal sealed class DesktopApp : IDisposable
             _router.Deactivate();
             if (_policy.Current.Input) // 쉬는 것이면 고정한 패널을 접어 두는 쪽이 치운다
                 _panel.Close();
-            _log.Event(LogEventLevel.Information, "input.off");
+            LogInputOff();
             return;
         }
 
@@ -422,6 +428,19 @@ internal sealed class DesktopApp : IDisposable
             _inputRetryAt = _time.GetElapsedTime(0) + InputRetry;
             _log.Event(LogEventLevel.Error, "input.register.fail", ("error", ex.NativeErrorCode));
         }
+    }
+
+    /// <summary>
+    /// 입력을 풀 때마다 그동안의 단추 수를 남긴다. 셋이 같지 않으면 클릭을 놓친 것이다(왼쪽을 누른 채 다른 단추를 더 누르면 handled만 적다).
+    /// 어디를 눌렀는지는 남기지 않는다.
+    /// </summary>
+    private void LogInputOff()
+    {
+        (long presses, long releases) = _router.Buttons;
+        _log.Event(
+            LogEventLevel.Information, "input.off",
+            ("presses", presses - _logged.Presses), ("releases", releases - _logged.Releases), ("handled", _handled - _logged.Handled));
+        _logged = (presses, releases, _handled);
     }
 
     /// <summary>커서는 움직이는데 입력이 오지 않으면 다시 등록한다. 1분에 한 번까지만 한다.</summary>
@@ -720,6 +739,8 @@ internal sealed class DesktopApp : IDisposable
 
     private void OnPointer(PointerAction action)
     {
+        if (action is PressedBody or PressedOutside)
+            _handled++;
         if (_closed || !_router.IsActive)
             return;
         switch (action)

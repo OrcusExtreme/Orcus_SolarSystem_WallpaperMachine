@@ -24,6 +24,9 @@ internal sealed class PointerRouter(
     /// <summary>지금까지 받은 입력 이벤트 수.</summary>
     public long Received => _queue.Received;
 
+    /// <summary>지금까지 받은 단추의 누름과 뗌.</summary>
+    public (long Presses, long Releases) Buttons => _queue.Buttons;
+
     /// <summary>입력을 등록한다. 이미 등록했으면 아무 일도 하지 않는다.</summary>
     /// <exception cref="System.ComponentModel.Win32Exception">등록하지 못했다. 등록하지 않은 상태로 남는다.</exception>
     public void Activate()

@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace SystemBG.App;
 
 internal enum AppCommand
@@ -18,10 +20,15 @@ internal enum AppCommand
 /// <param name="ReapplyWallpaper">복원할 때 등록된 배경 그림도 다시 읽게 한다.</param>
 /// <param name="Autostart">Windows를 시작할 때 실행됐다. 이미 실행 중이면 조용히 끝낸다.</param>
 /// <param name="ShowSettings">설정 창을 연다. 이미 실행 중이면 그쪽에서 연다.</param>
+/// <param name="Clicks">0보다 크면 자동 점검에서 기능 대신 이만큼 눌러 보며 놓친 클릭과 늘어나는 자원을 잰다.</param>
+/// <param name="IdleSeconds">0보다 크면 자동 점검에서 화면만 띄우고 이만큼 가만히 있는다. 밖에서 유휴 자원을 잴 때 쓴다.</param>
 internal sealed record AppOptions(
     AppCommand Command, bool Portable = false, bool Recovered = false, bool SafeMode = false, bool NoInput = false, bool NoGuardian = false,
-    bool NoWebGl = false, bool ReapplyWallpaper = false, string? OutDir = null, bool Autostart = false, bool ShowSettings = false)
+    bool NoWebGl = false, bool ReapplyWallpaper = false, string? OutDir = null, bool Autostart = false, bool ShowSettings = false,
+    int Clicks = 0, int IdleSeconds = 0)
 {
+    private const int MaxClicks = 100_000, MaxIdleSeconds = 86_400;
+
     public const string Usage = """
         사용법: SystemBG.App [옵션]
           (없음)                바탕화면에 태양계를 띄우고 트레이에 상주(이미 실행 중이면 설정 창을 엶)
@@ -35,6 +42,8 @@ internal sealed record AppOptions(
             --reapply-wallpaper 등록된 배경 그림도 다시 읽음
           --quit                실행 중인 프로그램을 끝냄
           --self-test <폴더>    화면 밖의 가짜 바탕화면에서 점검(실제 바탕화면과 입력은 쓰지 않음)
+            --clicks <횟수>     기능 대신 클릭을 되풀이하며 놓친 클릭과 늘어나는 메모리·핸들을 잼
+            --idle <초>         기능 대신 화면만 띄우고 기다림(scripts\measure-app.ps1로 유휴 자원을 잴 때)
           공통
             --portable          실행 파일 옆 .\data를 데이터 폴더로 사용
         """;
@@ -64,6 +73,8 @@ internal sealed record AppOptions(
 
             AppOptions? next = args[i] switch
             {
+                "--clicks" => Count(args, ++i, MaxClicks) is { } clicks ? options with { Clicks = clicks } : null,
+                "--idle" => Count(args, ++i, MaxIdleSeconds) is { } seconds ? options with { IdleSeconds = seconds } : null,
                 "--portable" => options with { Portable = true },
                 "--autostart" => options with { Autostart = true },
                 "--settings" => options with { ShowSettings = true },
@@ -80,6 +91,12 @@ internal sealed record AppOptions(
             options = next;
         }
 
-        return options.ReapplyWallpaper && command != AppCommand.Restore ? null : options with { Command = command ?? AppCommand.Run };
+        bool misplaced = (options.ReapplyWallpaper && command != AppCommand.Restore)
+            || (options.Clicks + options.IdleSeconds > 0 && command != AppCommand.SelfTest)
+            || (options.Clicks > 0 && options.IdleSeconds > 0);
+        return misplaced ? null : options with { Command = command ?? AppCommand.Run };
     }
+
+    private static int? Count(IReadOnlyList<string> args, int index, int max) =>
+        index < args.Count && int.TryParse(args[index], NumberStyles.None, CultureInfo.InvariantCulture, out int value) && value >= 1 && value <= max ? value : null;
 }

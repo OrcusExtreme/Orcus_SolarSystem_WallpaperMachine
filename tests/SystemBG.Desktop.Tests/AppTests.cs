@@ -24,6 +24,8 @@ public class AppOptionsTests
         Assert.Equal(new AppOptions(AppCommand.Run, Recovered: true, SafeMode: true, NoInput: true, NoGuardian: true),
             AppOptions.Parse(["--recovered", "--safe-mode", "--no-input", "--no-guardian"]));
         Assert.Equal(new AppOptions(AppCommand.Run, ShowSettings: true), AppOptions.Parse(["--settings"]));
+        Assert.Equal(new AppOptions(AppCommand.SelfTest, OutDir: "out", Clicks: 1000), AppOptions.Parse(["--clicks", "1000", "--self-test", "out"]));
+        Assert.Equal(new AppOptions(AppCommand.SelfTest, OutDir: "out", IdleSeconds: 60), AppOptions.Parse(["--self-test", "out", "--idle", "60"]));
     }
 
     [Theory]
@@ -33,12 +35,18 @@ public class AppOptionsTests
     [InlineData("--reapply-wallpaper")]      // 복원할 때만 뜻이 있다
     [InlineData("--self-test")]              // 폴더가 없다
     [InlineData("--self-test", "--no-webgl")]
+    [InlineData("--clicks", "1000")]         // 실제 바탕화면에서는 누르지 않는다
+    [InlineData("--self-test", "out", "--clicks")]
+    [InlineData("--self-test", "out", "--clicks", "0")]
+    [InlineData("--self-test", "out", "--clicks", "-5")]
+    [InlineData("--idle", "60")]
+    [InlineData("--self-test", "out", "--idle", "60", "--clicks", "10")]
     public void A_mistyped_command_never_starts_the_app(params string[] args) => Assert.Null(AppOptions.Parse(args));
 
     [Fact]
     public void Every_option_is_in_the_usage_text()
     {
-        foreach (string option in new[] { "--restore", "--quit", "--self-test", "--portable", "--safe-mode", "--no-input", "--no-guardian", "--no-webgl", "--reapply-wallpaper", "--settings", "--autostart" })
+        foreach (string option in new[] { "--restore", "--quit", "--self-test", "--portable", "--safe-mode", "--no-input", "--no-guardian", "--no-webgl", "--reapply-wallpaper", "--settings", "--autostart", "--clicks", "--idle" })
             Assert.Contains(option, AppOptions.Usage);
     }
 }

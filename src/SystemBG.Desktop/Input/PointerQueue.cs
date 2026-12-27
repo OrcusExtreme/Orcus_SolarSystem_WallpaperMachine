@@ -35,14 +35,21 @@ internal sealed class PointerQueue : IDisposable
     private readonly Lock _gate = new();
     private readonly AutoResetEvent _available = new(false);
     private List<PointerEvent> _pending = new(64), _spare = new(64);
-    private long _received;
+    private long _received, _presses, _releases;
 
     /// <summary>지금까지 받은 이벤트 수. 입력이 끊겼는지 볼 때 쓴다.</summary>
     public long Received => Interlocked.Read(ref _received);
 
+    /// <summary>지금까지 받은 단추의 누름과 뗌. 둘이 다르면 입력을 놓친 것이다(V-06).</summary>
+    public (long Presses, long Releases) Buttons => (Interlocked.Read(ref _presses), Interlocked.Read(ref _releases));
+
     public void Add(PointerEvent e)
     {
         Interlocked.Increment(ref _received);
+        if (e.Kind == PointerEventKind.Down)
+            Interlocked.Increment(ref _presses);
+        else if (e.Kind == PointerEventKind.Up)
+            Interlocked.Increment(ref _releases);
         lock (_gate)
         {
             if (e.Kind == PointerEventKind.Move && _pending.Count > 0 && _pending[^1].Kind == PointerEventKind.Move)

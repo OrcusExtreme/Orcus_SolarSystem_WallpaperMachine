@@ -463,6 +463,39 @@ public class PointerQueueTests
         Assert.Equal([999, 1000, 1001, 1003], queue.TakeAll().Select(e => e.At.X));
         Assert.Empty(queue.TakeAll());
         Assert.Equal(1004, queue.Received);
+        Assert.Equal((2, 0), queue.Buttons);
+    }
+
+    /// <summary>V-06: 두 스레드가 함께 돌아도 누름과 뗌이 하나도 빠지지 않고 순서대로 나온다.</summary>
+    [Fact]
+    public async Task A_thousand_clicks_arrive_whole_and_in_order()
+    {
+        const int clicks = 1000;
+        using var queue = new PointerQueue();
+        Task input = Task.Run(
+            () =>
+            {
+                for (int i = 0; i < clicks; i++)
+                {
+                    queue.Add(Move(i));
+                    queue.Add(Down(i));
+                    queue.Add(new PointerEvent(PointerEventKind.Up, PointerButtons.Left, new PixelPoint(i, 0), i));
+                }
+            },
+            TestContext.Current.CancellationToken);
+
+        List<PointerEvent> buttons = [];
+        while (buttons.Count < clicks * 2)
+        {
+            bool done = input.IsCompleted;
+            queue.Wait(50);
+            buttons.AddRange(queue.TakeAll().Where(e => e.Kind != PointerEventKind.Move));
+            Assert.False(done && buttons.Count < clicks * 2, $"{buttons.Count}개만 받음");
+        }
+
+        await input;
+        Assert.Equal(Enumerable.Range(0, clicks * 2).Select(i => (i / 2, i % 2 == 0 ? PointerEventKind.Down : PointerEventKind.Up)), buttons.Select(e => (e.At.X, e.Kind)));
+        Assert.Equal((clicks, clicks), queue.Buttons);
     }
 
     [Fact]
