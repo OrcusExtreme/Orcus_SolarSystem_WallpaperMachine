@@ -19,6 +19,8 @@
   <header id="hud">
     <div id="hud-time"><strong id="hud-date">–</strong><span id="hud-mode" class="badge">실시간</span></div>
     <div id="hud-source">위치 자료를 불러오는 중</div>
+    <div id="hud-distance"></div>
+    <div id="hud-size"></div>
   </header>
 
   <div id="tooltip" role="tooltip" hidden></div>
@@ -27,6 +29,7 @@
 
   <footer id="controls">
     <div class="group" role="group" aria-label="거리 범위" id="presets"></div>
+    <div class="group" role="group" aria-label="거리 축척" id="laws"></div>
     <div class="group" role="group" aria-label="시점" id="modes"></div>
 
     <details id="layers">
@@ -48,6 +51,13 @@
       <label class="field">속도 <select id="speed"></select></label>
       <label class="field">날짜 (UTC) <input type="date" id="date" min="1900-01-01" max="2100-12-31"></label>
       <button type="button" id="now">지금</button>
+    </div>
+
+    <label class="field">행성 크기 <select id="body-size"></select></label>
+    <div class="group" role="group" aria-label="확대">
+      <button type="button" id="zoom-out" aria-label="축소" title="축소 (−, 휠)">−</button>
+      <button type="button" id="zoom-in" aria-label="확대" title="확대 (+, 휠)">＋</button>
+      <button type="button" id="zoom-fit" title="처음 크기로 (0)">맞춤</button>
     </div>
 
     <div class="sliders">

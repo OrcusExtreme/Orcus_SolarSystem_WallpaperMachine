@@ -2,18 +2,9 @@
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-/** 본체 반경. 반지름을 모르면 하한으로 그린다. */
-export function renderRadius(kind, radiusKm) {
-  if (kind === 'star') return 20;
-  if (kind === 'moon') return 2;
-  return radiusKm > 0 ? clamp(3 * Math.pow(radiusKm / 1000, 0.33), 3, 14) : 3;
-}
-
-/** 작은 천체도 지름 32px 표적을 보장한다. */
+/** 고를 수 있는 반경. 그린 크기와 따로 정해, 1px짜리 점도 지름 32px 표적이 된다. */
 export function hitRadius(kind, rendered) {
-  if (kind === 'star') return 24;
-  if (kind === 'moon') return 12;
-  return clamp(rendered + 8, 16, 24);
+  return Math.max(kind === 'star' ? 20 : 16, rendered + 5);
 }
 
 const KIND_ORDER = { planet: 0, star: 1, dwarf_planet: 2, dwarf_candidate: 3, asteroid: 4, comet: 4, moon: 5, spacecraft: 6 };

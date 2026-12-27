@@ -25,8 +25,9 @@ html, body {
 body { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 
 #stage { position: relative; min-height: 0; overflow: hidden; }
-#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #scene.hit { cursor: pointer; }
+#scene.dragging { cursor: grabbing; }
 
 #labels { position: absolute; inset: 0; pointer-events: none; }
 .label {
@@ -58,7 +59,7 @@ body { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 #hud { position: fixed; left: 20px; top: 16px; pointer-events: none; text-shadow: 0 0 6px var(--bg); }
 #hud-time { display: flex; align-items: center; gap: 8px; }
 #hud-date { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
-#hud-source { color: var(--text-2); font-size: 12px; }
+#hud-source, #hud-distance, #hud-size { color: var(--text-2); font-size: 12px; }
 .badge { padding: 0 7px; border: 1px solid var(--line); border-radius: 8px; font-size: 11px; color: var(--text-2); }
 .badge.sim { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 600; }
 .badge.approx { color: var(--warn); border-color: currentColor; }
@@ -79,6 +80,8 @@ body { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 #tooltip .names strong { font-size: 15px; }
 #tooltip .names span, #tooltip .note { color: var(--text-2); font-size: 12px; }
 #tooltip .overlap { color: var(--accent); font-size: 12px; }
+#tooltip .loupe { display: block; width: 148px; height: 148px; margin: 0 auto; }
+#tooltip .caption { margin: 2px 0 6px; text-align: center; }
 .dot { flex: none; align-self: center; width: 9px; height: 9px; border-radius: 50%; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
 

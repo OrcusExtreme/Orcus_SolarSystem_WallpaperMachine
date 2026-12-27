@@ -94,7 +94,11 @@ export function visibleBodies(catalog, settings, selectedId) {
   return { bodies, moons };
 }
 
-/** 위성의 도식 궤도 반경 [px]. 실제 비율로는 모행성에 가려지므로 순번으로 벌린다. */
-export function schematicMoonRadius(parentRadiusPx, index) {
-  return Math.max(parentRadiusPx, 5) * (2.2 + 0.9 * index);
+/**
+ * 위성의 도식 궤도 반경 [px]. 실제 비율로는 모행성에 가려지므로 순번으로 벌린다.
+ * @param extentPx 고리까지 포함한 모행성의 반경
+ */
+export function schematicMoonRadius(extentPx, index) {
+  const r = Math.max(extentPx, 5);
+  return r * 1.35 + 10 + (6 + 0.35 * r) * index;
 }

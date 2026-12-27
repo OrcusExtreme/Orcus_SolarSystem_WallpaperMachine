@@ -124,6 +124,15 @@ export function orbitVertexCount(e) {
   return e < 0.3 ? 256 : e < 0.7 ? 384 : 512;
 }
 
+/**
+ * 확대했을 때 궤도선이 다각형으로 보이지 않을 정점 수. 선분과 곡선의 틈을 0.25px 아래로 유지한다.
+ * @param radiusPx 화면에서 가장 먼 점까지의 반경
+ */
+export function orbitDetail(e, radiusPx) {
+  const needed = Math.PI * Math.sqrt(2 * Math.max(1, radiusPx));
+  return Math.min(8192, Math.max(orbitVertexCount(e), 2 ** Math.ceil(Math.log2(needed))));
+}
+
 /** 궤도선 정점 [x, y, z, 위상] × count. 위상은 평균 근점 이각 / 2π. */
 export function orbitVertices(ellipse, count = orbitVertexCount(ellipse.e)) {
   const v = new Float64Array(count * 4), at = {};

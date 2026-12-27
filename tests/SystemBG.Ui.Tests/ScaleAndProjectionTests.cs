@@ -23,7 +23,7 @@ public class ScaleAndProjectionTests
     public void Presets_reproduce_the_pixel_table_of_the_plan(string preset, double[] radii, int[] pixels)
     {
         double[] actual = Js.Run(
-            "const s = scale.createScale(input.table.presets.find(p => p.id === input.preset), input.table.r0Au);\nreturn input.radii.map(r => s.fraction(r) * 468);",
+            "const s = scale.createScale(input.table.presets.find(p => p.id === input.preset), input.table.r0Au, 'piecewise');\nreturn input.radii.map(r => s.fraction(r) * 468);",
             new { table = Table, preset, radii }).Deserialize();
 
         for (int i = 0; i < pixels.Length; i++)
@@ -34,7 +34,7 @@ public class ScaleAndProjectionTests
     [MemberData(nameof(Presets))]
     public void Distance_order_is_preserved_inside_and_beyond_the_range(string preset)
     {
-        foreach (string law in new[] { "piecewise", "log", "power" })
+        foreach (string law in new[] { "linear", "piecewise", "log", "power" })
         {
             JsonNode result = Run(preset, """
                 let previous = 0, broken = 0;
@@ -79,7 +79,7 @@ public class ScaleAndProjectionTests
     public void Neighbouring_orbits_stay_at_least_22_pixels_apart(string preset, double[] radii)
     {
         double gap = Js.Number(
-            "scale.minAdjacentGapPx(scale.createScale(input.table.presets.find(p => p.id === input.preset), input.table.r0Au), 468, input.radii)",
+            "scale.minAdjacentGapPx(scale.createScale(input.table.presets.find(p => p.id === input.preset), input.table.r0Au, 'piecewise'), 468, input.radii)",
             new { table = Table, preset, radii });
 
         Assert.True(gap >= 22, $"{preset}: {gap:F1}px");
@@ -94,7 +94,7 @@ public class ScaleAndProjectionTests
     public void Blending_moves_between_presets_without_breaking_the_order()
     {
         JsonNode result = Js.Run("""
-            const [a, b] = ['planets8', 'deep'].map(id => scale.createScale(input.presets.find(p => p.id === id), input.r0Au));
+            const [a, b] = ['planets8', 'deep'].map(id => scale.createScale(input.presets.find(p => p.id === id), input.r0Au, 'piecewise'));
             const half = scale.blendScales(a, b, 0.5);
             let broken = 0;
             for (let r = 0.1; r < 900; r *= 1.01) if (!(half.fraction(r * 1.01) > half.fraction(r))) broken++;
@@ -105,6 +105,27 @@ public class ScaleAndProjectionTests
         Assert.True(result["start"]!.GetValue<bool>() && result["end"]!.GetValue<bool>());
         Assert.Equal(0, result["middle"]!.GetValue<double>(), 12);
     }
+
+    [Theory]
+    [InlineData("inner", 3.3)]
+    [InlineData("planets8", 32)]
+    [InlineData("kuiper", 105)]
+    [InlineData("deep", 1000)]
+    public void Linear_scale_gives_every_astronomical_unit_the_same_length(string preset, double rangeAu)
+    {
+        double[] f = Run(preset, "return [0.387, 1, 5.203, 30.07, 550].map(r => s.fraction(r));", "linear").Deserialize();
+        double[] radii = [0.387, 1, 5.203, 30.07, 550];
+
+        for (int i = 0; i < radii.Length; i++)
+            Assert.Equal(radii[i] / rangeAu, f[i], 12);
+        Assert.True(Run(preset, "return s.linear;", "linear").GetValue<bool>());
+        Assert.False(Run(preset, "return s.linear;").GetValue<bool>());
+        Assert.InRange(Run(preset, "return Math.max(...[0.3, 1, 2.5].map(r => Math.abs(scale.inverseFraction(s, s.fraction(r)) - r)));", "linear").GetValue<double>(), 0, 1e-9);
+    }
+
+    [Fact]
+    public void Linear_scale_is_the_default_law() =>
+        Assert.True(Js.Run("return scale.createScale(input.presets[0], input.r0Au).linear;", Table).GetValue<bool>());
 
     [Theory]
     [InlineData("knots", "[[0,0],[2,0.5],[1,0.7],[32,1]]")]

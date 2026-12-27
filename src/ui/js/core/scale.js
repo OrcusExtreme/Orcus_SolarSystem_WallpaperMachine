@@ -1,4 +1,4 @@
-// 태양 거리[AU] → 화면 반경 비율[0, 1]. 계획서 §6.1의 비선형 스케일.
+// 태양 거리[AU] → 화면 반경 비율[0, 1]. 실제 선형(기본)과 계획서 §6.1의 비선형 압축.
 
 /** 단조 3차 보간(Fritsch–Carlson)의 매듭 기울기. x는 증가, y는 비감소여야 한다. */
 export function pchipSlopes(x, y) {
@@ -57,14 +57,17 @@ export function presetError(preset) {
 }
 
 /**
- * @param law 설정 view.scaleLaw. piecewise는 프리셋이 정한 법칙(내태양계는 거듭제곱)을 쓴다.
+ * @param law 설정 view.scaleLaw. linear는 1 AU의 길이가 어디서나 같다. piecewise는 프리셋이 정한 법칙(내태양계는 거듭제곱)을 쓴다.
+ * @returns {id, rMaxAu, linear, fraction}
  */
-export function createScale(preset, r0Au, law = 'piecewise') {
+export function createScale(preset, r0Au, law = 'linear') {
   const error = presetError(preset);
   if (error) throw new Error(`scale preset ${preset.id}: ${error}`);
   const rMaxAu = preset.rMaxAu;
   let f;
-  if (law === 'log') {
+  if (law === 'linear') {
+    f = r => r / rMaxAu;
+  } else if (law === 'log') {
     const k = Math.log1p(rMaxAu / r0Au);
     f = r => Math.log1p(r / r0Au) / k;
   } else if (law === 'power' || preset.law === 'power') {
@@ -73,7 +76,7 @@ export function createScale(preset, r0Au, law = 'piecewise') {
   } else {
     f = piecewise(preset.knots, r0Au);
   }
-  return { id: preset.id, rMaxAu, fraction: r => (r > 0 ? f(r) : 0) };
+  return { id: preset.id, rMaxAu, linear: law === 'linear', fraction: r => (r > 0 ? f(r) : 0) };
 }
 
 /** 프리셋 전환용. t = 0이면 a, 1이면 b. 두 단조 함수의 볼록 결합이라 중간도 단조다. */
@@ -83,6 +86,7 @@ export function blendScales(a, b, t) {
   return {
     id: b.id,
     rMaxAu: a.rMaxAu + (b.rMaxAu - a.rMaxAu) * t,
+    linear: false,
     fraction: r => a.fraction(r) * (1 - t) + b.fraction(r) * t,
   };
 }

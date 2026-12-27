@@ -78,7 +78,7 @@ export function drawBackground(ctx, view, brightness) {
 }
 
 /** 소행성대, 카이퍼벨트, 거리 격자. 투영이 바뀔 때만 다시 그린다. */
-export function drawBelts(ctx, scale, project, settings, layout, elevationDeg) {
+export function drawBelts(ctx, scale, project, settings, layout, elevationDeg, zoom) {
   const at = {};
   for (const belt of BELTS) {
     // 띠가 화면 끝에서 잘린 원으로 남지 않게, 범위에 다 들어오는 프리셋에서만 그린다.
@@ -95,13 +95,14 @@ export function drawBelts(ctx, scale, project, settings, layout, elevationDeg) {
     ctx.fillStyle = 'rgba(169, 178, 195, 0.7)';
     ctx.font = '10px "Segoe UI", sans-serif';
     ctx.lineWidth = 1;
-    const squash = Math.sin(elevationDeg * Math.PI / 180);
+    // 확대하면 네 배마다 격자를 한 단계 촘촘하게 바꿔 화면 안에 남긴다.
+    const squash = Math.sin(elevationDeg * Math.PI / 180), step = 1 / 4 / 4 ** Math.max(0, Math.floor(Math.log(zoom) / Math.log(4)));
     for (let i = 1; i <= 4; i++) {
-      const radius = layout.rMaxPx * i / 4;
+      const radius = layout.rMaxPx * step * i;
       ctx.beginPath();
       ctx.ellipse(layout.cx, layout.cy, radius, radius * squash, 0, 0, 2 * Math.PI);
       ctx.stroke();
-      const au = inverseFraction(scale, i / 4);
+      const au = inverseFraction(scale, step * i);
       ctx.fillText(`${au >= 100 ? au.toFixed(0) : au.toPrecision(2)} AU`, layout.cx + 4, layout.cy - radius * squash - 3);
     }
   }

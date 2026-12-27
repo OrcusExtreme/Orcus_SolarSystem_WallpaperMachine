@@ -51,19 +51,15 @@ public class FormatAndHitTests
     public void Known_values_are_formatted_for_reading(string expression, string expected) => Assert.Equal(expected, Js.Text(expression));
 
     [Theory]
-    [InlineData("'planet', 69911", 12.2, 20.2)]
-    [InlineData("'planet', 6371", 5.5, 16)]
-    [InlineData("'dwarf_planet', 1188.3", 3.2, 16)]
-    [InlineData("'dwarf_candidate', null", 3, 16)] // 반지름을 모르는 천체
-    [InlineData("'star', 695700", 20, 24)]
-    [InlineData("'moon', 2410", 2, 12)]
-    public void Small_and_unmeasured_bodies_still_get_a_usable_target(string arguments, double rendered, double hit)
-    {
-        JsonNode r = Js.Run($"const r = hit.renderRadius({arguments});\nreturn [r, hit.hitRadius({arguments.Split(',')[0]}, r)];");
-
-        Assert.Equal(rendered, r[0]!.GetValue<double>(), 0.06);
-        Assert.Equal(hit, r[1]!.GetValue<double>(), 0.06);
-    }
+    [InlineData("planet", 0.001, 16)] // 실제 1배에서 점으로 찍히는 행성
+    [InlineData("planet", 11, 16)]
+    [InlineData("planet", 40, 45)]
+    [InlineData("dwarf_candidate", 1, 16)] // 크기를 모르는 천체의 표식
+    [InlineData("moon", 1, 16)]
+    [InlineData("star", 2.5, 20)]
+    [InlineData("star", 20, 25)]
+    public void Target_size_does_not_depend_on_how_small_a_body_is_drawn(string kind, double rendered, double hit) =>
+        Assert.Equal(hit, Js.Number("hit.hitRadius(input.kind, input.rendered)", new { kind, rendered }));
 
     private static (string? Hit, string[] Candidates, bool Ambiguous) HitTest(string regions, double x, double y, string? selected = null)
     {

@@ -1,17 +1,28 @@
 // 툴팁, 상세 패널, 겹친 천체 선택 목록, 라벨. 내용은 panel-model이 만들고 여기서는 배치만 한다.
 import { placeLabels, placeTooltip } from '../core/hit.js';
-import { panelModel, tooltipModel } from '../core/panel-model.js';
+import { loupeNote, panelModel, tooltipModel } from '../core/panel-model.js';
 import { byId, colorDot, element, moveTo } from './dom.js';
 
+/** 확대 구체의 한 변 [CSS px]. style의 .loupe와 같은 값이다. */
+const LOUPE_PX = 148;
+/** 화면에서 이미 이만큼 크면 확대 구체를 붙이지 않는다 [CSS px]. */
+const LOUPE_BELOW_PX = 50;
+
 export function createTooltip() {
-  const root = byId('tooltip');
+  const root = byId('tooltip'), canvas = element('canvas', { className: 'loupe' });
   return {
+    get visible() { return !root.hidden; },
+    /** 그려야 할 확대 구체. 지금 보이지 않으면 null */
+    get loupe() { return !root.hidden && canvas.isConnected ? canvas : null; },
     hide() {
       root.hidden = true;
     },
-    show(region, telemetry, segment, clusterCount, bounds) {
-      const m = tooltipModel(region.body, telemetry, segment, clusterCount);
+    /** @param textured 표면 그림을 쓰는 화면인가 */
+    show(region, telemetry, segment, clusterCount, bounds, textured) {
+      const m = tooltipModel(region.body, telemetry, segment, clusterCount), size = Math.round(LOUPE_PX * (window.devicePixelRatio || 1));
+      if (canvas.width !== size) canvas.width = canvas.height = size;
       root.replaceChildren(
+        ...(region.rendered < LOUPE_BELOW_PX ? [canvas, element('div', { className: 'note caption', textContent: loupeNote(region.body, textured) })] : []),
         element('div', { className: 'names' }, colorDot(m.color), element('strong', { textContent: m.nameKo }), element('span', { textContent: m.nameEn })),
         element('div', { className: 'chips' },
           ...m.chips.map(c => element('span', { className: 'badge', textContent: c })),
@@ -103,7 +114,7 @@ export function createLabels() {
       const priority = r => (r.id === selectedId ? -2 : r.id === hoveredId ? -1 : rank[r.kind] ?? 6);
       const items = mode === 'none' ? [] : [...regions]
         .sort((a, b) => priority(a) - priority(b))
-        .map(r => ({ id: r.id, x: r.x, y: r.y, r: r.rendered, w: widthOf(r.body.nameKo), h: 18, region: r }));
+        .map(r => ({ id: r.id, x: r.x, y: r.y, r: r.extent, w: widthOf(r.body.nameKo), h: 18, region: r }));
       const byRegion = new Map(items.map(i => [i.id, i.region]));
       const placed = placeLabels(items, bounds, slots, mode === 'all');
       const shown = new Set(placed.map(p => p.id));
@@ -128,7 +139,7 @@ export function createLabels() {
 export function updateRing(node, region) {
   node.hidden = !region;
   if (!region) return;
-  const radius = region.rendered + 7;
+  const radius = region.extent + 7;
   node.style.width = node.style.height = `${radius * 2}px`;
   moveTo(node, region.x - radius, region.y - radius);
 }

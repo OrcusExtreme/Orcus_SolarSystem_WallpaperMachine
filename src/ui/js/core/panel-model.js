@@ -1,5 +1,6 @@
 // 상세 패널과 툴팁의 내용. DOM 없이 문자열만 만든다. 값이 없는 항목도 행을 남기고 '자료 미확인'으로 적는다.
 import { constellationName, dateText, duration, fixed, kilometres, period, scientific, significant, UNKNOWN } from './format.js';
+import { hasKnownPole, MAPS } from './surfaces.js';
 import { calendarDate, constellationAt } from './telemetry.js';
 
 const EVENT_LABELS = {
@@ -30,6 +31,13 @@ export function tooltipModel(body, telemetry, segment, clusterCount) {
     accuracy: segment ? (isApproximate(segment) ? '근사' : '정밀') : null,
     overlap: clusterCount > 1 ? `+${clusterCount - 1}개 겹침 · 클릭하여 선택` : null,
   };
+}
+
+/** 확대 구체 밑에 적는 말. 실제 모습이 아닌 것은 그렇다고 밝힌다. @param textured 표면 그림을 쓰는 화면인가 */
+export function loupeNote(body, textured) {
+  if (body.kind === 'star') return '확대';
+  const surface = !textured ? '색만 표현' : MAPS[body.id] ? '현재 태양광 방향으로 확대' : '상상도 · 현재 태양광 방향';
+  return body.physical.radiusKm > 0 ? surface : `${textured ? '상상도' : '색만 표현'} · 크기 자료 미확인(기본 표식)`;
 }
 
 /** 1초마다 바뀌는 값. */
@@ -148,7 +156,9 @@ export function panelModel(body, telemetry, segment, catalog) {
     if (segment?.solutionId) provenance.push(row('궤도해', segment.solutionId));
   }
   if (body.kind === 'moon' && body.moon.mode === 'kepler') provenance.push(row('주의', '평균 궤도 요소로 계산한 도식적 위치'));
-  if (body.surfaceIsArtistic) provenance.push(row('표면', '실측 영상이 없어 색만 표현'));
+  provenance.push(row('표면', MAPS[body.id]?.credit ?? '절차적으로 그린 상상도'));
+  if (!(body.physical.radiusKm > 0)) provenance.push(row('화면 크기', '자료가 없어 기본 표식으로 표시'));
+  if (!hasKnownPole(body)) provenance.push(row('자전축', '자료가 없어 황도에 수직으로 그림'));
   sections.push({ id: 'source', title: '출처와 정확도', rows: provenance });
   return { nameKo: body.nameKo, nameEn: body.nameEn, color: body.color, classLabel: body.classLabel, summary: body.summary, sections };
 }

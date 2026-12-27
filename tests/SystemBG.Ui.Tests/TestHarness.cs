@@ -33,6 +33,13 @@ internal static class Js
         import * as ipc from './core/ipc.js';
         import * as model from './core/model.js';
         import * as panel from './core/panel-model.js';
+        import * as camera from './core/camera.js';
+        import * as sizes from './core/sizes.js';
+        import * as hud from './core/hud.js';
+        import * as surfaces from './core/surfaces.js';
+        import * as noise from './core/noise.js';
+        import * as shaders from './render/shaders.js';
+        import * as textures from './render/textures.js';
         import * as caches from './render/caches.js';
         import * as controls from './view/controls.js';
 
@@ -88,9 +95,19 @@ internal sealed class UiFixture : IDisposable
 {
     public const string Source = "https://" + UiMessageParser.Host + "/preview.html";
 
+    private static readonly Lazy<JsonObject> SharedCatalog = new(() =>
+    {
+        using var ui = new UiFixture();
+        ui.Ready();
+        return ui.Payloads("host.catalog.sync").Single();
+    });
+
     private readonly TempData _data = new();
     private readonly SystemDatabase _db;
     private long _seq;
+
+    /// <summary>Host가 화면에 보내는 카탈로그. 읽기만 한다.</summary>
+    public static JsonObject Catalog => SharedCatalog.Value;
 
     public UiFixture()
     {
