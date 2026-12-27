@@ -16,6 +16,10 @@
     <InternalsVisibleTo Include="DesktopProbe" />
     <InternalsVisibleTo Include="SystemBG.Host.Tests" />
     <InternalsVisibleTo Include="SystemBG.Preview" />
+    <InternalsVisibleTo Include="SystemBG.Desktop" />
+    <InternalsVisibleTo Include="SystemBG.Desktop.Tests" />
+    <InternalsVisibleTo Include="SystemBG.App" />
+    <InternalsVisibleTo Include="SystemBG.Guardian" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\catalog\**\*.json" LinkBase="catalog" CopyToOutputDirectory="PreserveNewest" />

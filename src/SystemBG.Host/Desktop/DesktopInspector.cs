@@ -84,7 +84,7 @@ internal static class DesktopInspector
         return [.. handles.Where(h => ProcessOf(h) == shell).Select(ReadTree)];
     }
 
-    private static WindowNode ReadTree(nint root)
+    internal static WindowNode ReadTree(nint root)
     {
         // EnumChildWindows는 모든 자손을 Z-order 순서로 준다. 부모별로 묶어 트리로 되돌린다.
         var byParent = new Dictionary<nint, List<nint>>();
@@ -179,7 +179,7 @@ internal static class DesktopInspector
             awareness, NativeMethods.AreDpiAwarenessContextsEqual(context, NativeMethods.PerMonitorAwareV2), NativeMethods.GetDpiForWindow(progman.Handle));
     }
 
-    private static TaskbarInfo? ReadTaskbar()
+    internal static TaskbarInfo? ReadTaskbar()
     {
         var data = new NativeMethods.AppBarData { Size = Marshal.SizeOf<NativeMethods.AppBarData>() };
         if (NativeMethods.SHAppBarMessage(NativeMethods.AbmGetTaskbarPos, ref data) == 0)

@@ -9,8 +9,23 @@ internal readonly record struct PixelRect(int Left, int Top, int Right, int Bott
     public bool Contains(PixelRect other) =>
         Left <= other.Left && Top <= other.Top && Right >= other.Right && Bottom >= other.Bottom;
 
+    public bool Contains(PixelPoint at) => at.X >= Left && at.X < Right && at.Y >= Top && at.Y < Bottom;
+
+    public bool Intersects(PixelRect other) => Left < other.Right && other.Left < Right && Top < other.Bottom && other.Top < Bottom;
+
     public PixelRect Union(PixelRect other) =>
         new(Math.Min(Left, other.Left), Math.Min(Top, other.Top), Math.Max(Right, other.Right), Math.Max(Bottom, other.Bottom));
+
+    public PixelRect Intersect(PixelRect other)
+    {
+        int left = Math.Max(Left, other.Left), top = Math.Max(Top, other.Top);
+        return new(left, top, Math.Max(left, Math.Min(Right, other.Right)), Math.Max(top, Math.Min(Bottom, other.Bottom)));
+    }
+
+    /// <param name="by">음수면 줄인다.</param>
+    public PixelRect Inflate(int by) => new(Left - by, Top - by, Right + by, Bottom + by);
+
+    public PixelRect Offset(int dx, int dy) => new(Left + dx, Top + dy, Right + dx, Bottom + dy);
 }
 
 /// <summary>창 하나의 읽기 전용 스냅샷. 창 제목은 개인정보가 될 수 있어 읽지 않는다.</summary>

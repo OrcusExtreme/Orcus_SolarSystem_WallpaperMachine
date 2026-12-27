@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 이 시험들은 실제 바탕화면에 결합하지 않고 전역 입력도 등록하지 않는다. 창이 필요하면 시험이 만든 창만 쓴다. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationManifest>..\..\tools\PoC\DesktopProbe\app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SystemBG.Desktop\SystemBG.Desktop.csproj" />
+    <PackageReference Include="Jint" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\SystemBG.Ui.Tests\JsRunner.cs" LinkBase="Shared" />
+  </ItemGroup>
+</Project>
