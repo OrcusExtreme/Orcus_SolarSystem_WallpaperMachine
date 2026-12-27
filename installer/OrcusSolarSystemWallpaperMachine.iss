@@ -1,5 +1,5 @@
-﻿; System BG 설치 프로그램(Inno Setup 7). scripts\build-installer.ps1이 버전과 넣을 폴더를 넘겨 컴파일한다.
-; 관리자 권한 없이 현재 사용자의 %LOCALAPPDATA%\Programs\SystemBG에 설치한다. 설정과 자료는 앱이 %LOCALAPPDATA%\SystemBG에 만든다.
+﻿; Orcus SolarSystem WallpaperMachine 설치 프로그램(Inno Setup 7). scripts\build-installer.ps1이 버전과 넣을 폴더를 넘겨 컴파일한다.
+; 관리자 권한 없이 현재 사용자의 %LOCALAPPDATA%\Programs\OrcusSolarSystemWallpaperMachine에 설치한다. 설정과 자료는 앱이 %LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine에 만든다.
 
 #if Ver < EncodeVer(7, 0, 0)
   #error Inno Setup 7이 필요합니다.
@@ -12,14 +12,14 @@
   #error 포터블 표시 파일이나 data 폴더가 섞였습니다.
 #endif
 
-#define AppName "System BG"
-#define AppExeName "SystemBG.App.exe"
+#define AppName "Orcus SolarSystem WallpaperMachine"
+#define AppExeName "OrcusSolarSystemWallpaperMachine.App.exe"
 #define RunKey "Software\Microsoft\Windows\CurrentVersion\Run"
-#define RunValue "SystemBG"
+#define RunValue "OrcusSolarSystemWallpaperMachine"
 
 [Setup]
 ; 새 판이 앞선 판을 알아보는 값이다. 바꾸지 않는다.
-AppId={{E0963A29-B1F2-46B6-A9E0-3CDE4B88DE94}
+AppId={{F9D7CE7F-EBC5-460C-A897-E451B001D543}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppName}
@@ -34,7 +34,7 @@ ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.22000
 
 PrivilegesRequired=lowest
-DefaultDirName={autopf}\SystemBG
+DefaultDirName={autopf}\OrcusSolarSystemWallpaperMachine
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 CloseApplications=yes
@@ -54,18 +54,18 @@ Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-ko.RestoreDesktop=System BG 바탕화면 복원
-en.RestoreDesktop=Restore desktop (System BG)
+ko.RestoreDesktop=Orcus SolarSystem WallpaperMachine 바탕화면 복원
+en.RestoreDesktop=Restore desktop (Orcus SolarSystem WallpaperMachine)
 ko.AutostartTask=Windows를 시작할 때 자동으로 실행
 en.AutostartTask=Start automatically with Windows
-ko.WebView2Missing=System BG에는 Microsoft Edge WebView2 런타임이 필요한데, 이 PC에서 찾지 못했습니다.%n%nMicrosoft의 다운로드 페이지에서 Evergreen 런타임을 설치한 뒤 이 설치 프로그램을 다시 실행하십시오.%n%n지금 다운로드 페이지를 여시겠습니까?
-en.WebView2Missing=System BG needs the Microsoft Edge WebView2 Runtime, which was not found on this PC.%n%nInstall the Evergreen Runtime from the Microsoft download page, then run this setup again.%n%nOpen the download page now?
-ko.PortableFolder=이 폴더에는 포터블 System BG가 있습니다. 다른 폴더를 고르십시오.
-en.PortableFolder=This folder contains a portable copy of System BG. Choose another folder.
-ko.DataFolder=이 폴더는 System BG가 설정과 자료를 두는 곳입니다. 다른 폴더를 고르십시오.
-en.DataFolder=System BG keeps its settings and data in this folder. Choose another folder.
-ko.StillRunning=System BG가 아직 실행 중입니다. 알림 영역의 System BG 아이콘을 마우스 오른쪽 단추로 눌러 "끝내기"를 고른 뒤 다시 시도하십시오.
-en.StillRunning=System BG is still running. Right-click its icon in the notification area, choose "Quit", then try again.
+ko.WebView2Missing=Orcus SolarSystem WallpaperMachine에는 Microsoft Edge WebView2 런타임이 필요한데, 이 PC에서 찾지 못했습니다.%n%nMicrosoft의 다운로드 페이지에서 Evergreen 런타임을 설치한 뒤 이 설치 프로그램을 다시 실행하십시오.%n%n지금 다운로드 페이지를 여시겠습니까?
+en.WebView2Missing=Orcus SolarSystem WallpaperMachine needs the Microsoft Edge WebView2 Runtime, which was not found on this PC.%n%nInstall the Evergreen Runtime from the Microsoft download page, then run this setup again.%n%nOpen the download page now?
+ko.PortableFolder=이 폴더에는 포터블 Orcus SolarSystem WallpaperMachine이 있습니다. 다른 폴더를 고르십시오.
+en.PortableFolder=This folder contains a portable copy of Orcus SolarSystem WallpaperMachine. Choose another folder.
+ko.DataFolder=이 폴더는 Orcus SolarSystem WallpaperMachine이 설정과 자료를 두는 곳입니다. 다른 폴더를 고르십시오.
+en.DataFolder=Orcus SolarSystem WallpaperMachine keeps its settings and data in this folder. Choose another folder.
+ko.StillRunning=Orcus SolarSystem WallpaperMachine이 아직 실행 중입니다. 알림 영역의 Orcus SolarSystem WallpaperMachine 아이콘을 마우스 오른쪽 단추로 눌러 "끝내기"를 고른 뒤 다시 시도하십시오.
+en.StillRunning=Orcus SolarSystem WallpaperMachine is still running. Right-click its icon in the notification area, choose "Quit", then try again.
 ko.RemoveData=설정, 기록, 받아 둔 위치 자료도 지우시겠습니까?%n%n%1%n%n다시 설치할 생각이면 "아니요"를 고르십시오.
 en.RemoveData=Also delete your settings, logs and downloaded position data?%n%n%1%n%nChoose "No" if you plan to install again.
 ko.DataLeft=일부 파일이 사용 중이라 지우지 못했습니다. 이 폴더를 직접 지우십시오.%n%n%1
@@ -92,7 +92,7 @@ Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; F
 
 [Code]
 const
-  AppMutex = 'Local\SystemBG.App';
+  AppMutex = 'Local\OrcusSolarSystemWallpaperMachine.App';
   ApprovedKey = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run';
   WebView2Client = '\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
   WebView2Page = 'https://developer.microsoft.com/microsoft-edge/webview2/';
@@ -129,7 +129,7 @@ begin
   Dir := AddBackslash(Lowercase(Folder));
   if FileExists(Dir + 'portable.flag') then
     Result := CustomMessage('PortableFolder')
-  else if Pos(AddBackslash(Lowercase(ExpandConstant('{localappdata}\SystemBG'))), Dir) = 1 then
+  else if Pos(AddBackslash(Lowercase(ExpandConstant('{localappdata}\OrcusSolarSystemWallpaperMachine'))), Dir) = 1 then
     Result := CustomMessage('DataFolder')
   else
     Result := '';
@@ -177,11 +177,11 @@ begin
   if Result then
   begin
     WaitUntilClosed(Dir + '\{#AppExeName}');
-    WaitUntilClosed(Dir + '\SystemBG.Guardian.exe');
+    WaitUntilClosed(Dir + '\OrcusSolarSystemWallpaperMachine.Guardian.exe');
   end;
 end;
 
-{ 포터블 등 다른 위치의 System BG가 등록돼 있으면 False. }
+{ 포터블 등 다른 위치의 Orcus SolarSystem WallpaperMachine이 등록돼 있으면 False. }
 function AutostartIsOurs(const Dir: String): Boolean;
 var
   Command: String;
@@ -244,7 +244,7 @@ var
   Dir: String;
   I: Integer;
 begin
-  Dir := ExpandConstant('{localappdata}\SystemBG');
+  Dir := ExpandConstant('{localappdata}\OrcusSolarSystemWallpaperMachine');
   if UninstallSilent or not DirExists(Dir) then
     Exit;
   if SuppressibleMsgBox(FmtMessage(CustomMessage('RemoveData'), [Dir]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then

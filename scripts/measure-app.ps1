@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  실행 중인 System BG의 CPU, 메모리, GPU, 핸들을 재서 목표(구현 계획서 8.1절)와 비교한다. 읽기만 한다.
+  실행 중인 Orcus SolarSystem WallpaperMachine의 CPU, 메모리, GPU, 핸들을 재서 목표(구현 계획서 8.1절)와 비교한다. 읽기만 한다.
 .DESCRIPTION
   상주 프로그램, 감시 프로그램, WebView2 프로세스를 모두 더한다. 메모리는 작업 관리자와 같은 전용 작업 집합이다.
   유휴 값을 재려면 바탕화면이 보이게 두고 마우스를 움직이지 않는다.
@@ -9,7 +9,7 @@
 .PARAMETER IntervalSeconds
   표본 간격. 기본은 시간에 맞춰 5~60초.
 .PARAMETER ProcessId
-  SystemBG.App의 프로세스 ID. 하나만 실행 중이면 생략한다.
+  OrcusSolarSystemWallpaperMachine.App의 프로세스 ID. 하나만 실행 중이면 생략한다.
 .PARAMETER Csv
   표본을 저장할 파일. 잴 때마다 한 줄씩 더하므로, 오래 재다가 끊겨도 그때까지의 값이 남는다. 이미 있으면 새로 쓴다.
 .EXAMPLE
@@ -21,10 +21,10 @@
 param([ValidateRange(0.2, 10080)][double]$Minutes = 1, [int]$IntervalSeconds, [int]$ProcessId, [string]$Csv)
 $ErrorActionPreference = 'Stop'
 if (-not $IntervalSeconds) { $IntervalSeconds = [Math]::Max(5, [Math]::Min(60, [int]($Minutes * 60 / 60))) }
-$apps = @(if ($ProcessId) { Get-Process -Id $ProcessId } else { Get-Process SystemBG.App -ErrorAction SilentlyContinue })
-if ($apps.Count -ne 1) { throw "SystemBG.App이 $($apps.Count)개 실행 중입니다. 하나만 실행하거나 -ProcessId로 지정하십시오." }
+$apps = @(if ($ProcessId) { Get-Process -Id $ProcessId } else { Get-Process OrcusSolarSystemWallpaperMachine.App -ErrorAction SilentlyContinue })
+if ($apps.Count -ne 1) { throw "OrcusSolarSystemWallpaperMachine.App이 $($apps.Count)개 실행 중입니다. 하나만 실행하거나 -ProcessId로 지정하십시오." }
 $app = $apps[0]
-$native = Add-Type -PassThru -Name Gui -Namespace SystemBGMeasure -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetGuiResources(System.IntPtr process, uint kind);'
+$native = Add-Type -PassThru -Name Gui -Namespace OrcusSolarSystemWallpaperMachineMeasure -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetGuiResources(System.IntPtr process, uint kind);'
 $cores = [Environment]::ProcessorCount
 $save = $null; $missed = $false
 if ($Csv) {
@@ -38,19 +38,19 @@ if ($Csv) {
 function Get-Family {
   $all = Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name, CreationDate
   $root = $all | Where-Object ProcessId -eq $app.Id
-  if (-not $root) { throw '재는 동안 System BG가 끝났습니다.' }
+  if (-not $root) { throw '재는 동안 Orcus SolarSystem WallpaperMachine이 끝났습니다.' }
   $found = @{ [int]$app.Id = 'Host' }
   $queue = New-Object Collections.Queue
   $queue.Enqueue($root)
   while ($queue.Count) {
     $parent = $queue.Dequeue()
     foreach ($child in $all | Where-Object { $_.ParentProcessId -eq $parent.ProcessId -and $_.CreationDate -ge $parent.CreationDate -and -not $found.ContainsKey([int]$_.ProcessId) }) {
-      $found[[int]$child.ProcessId] = switch ($child.Name) { 'SystemBG.Guardian.exe' { 'Guardian' } 'msedgewebview2.exe' { 'WebView2' } default { 'Other' } }
+      $found[[int]$child.ProcessId] = switch ($child.Name) { 'OrcusSolarSystemWallpaperMachine.Guardian.exe' { 'Guardian' } 'msedgewebview2.exe' { 'WebView2' } default { 'Other' } }
       $queue.Enqueue($child)
     }
   }
   # 감시 프로그램이 다시 시작한 경우에는 부모와 자식이 뒤바뀐다.
-  $guardian = $all | Where-Object { $_.ProcessId -eq $root.ParentProcessId -and $_.Name -eq 'SystemBG.Guardian.exe' }
+  $guardian = $all | Where-Object { $_.ProcessId -eq $root.ParentProcessId -and $_.Name -eq 'OrcusSolarSystemWallpaperMachine.Guardian.exe' }
   if ($guardian) { $found[[int]$guardian.ProcessId] = 'Guardian' }
   $found
 }

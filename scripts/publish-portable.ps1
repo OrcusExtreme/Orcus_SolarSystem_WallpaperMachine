@@ -2,7 +2,7 @@
 .SYNOPSIS
   설치 없이 쓰는 포터블 배포본을 만든다. .NET 런타임까지 들어 있어 WebView2 런타임만 있으면 된다.
 .DESCRIPTION
-  결과: <OutDir>\SystemBG-<버전>-win-x64\ 폴더, 같은 이름의 zip, 기호 파일 zip, SHA256SUMS.txt
+  결과: <OutDir>\OrcusSolarSystemWallpaperMachine-<버전>-win-x64\ 폴더, 같은 이름의 zip, 기호 파일 zip, SHA256SUMS.txt
   기본은 미서명이다. 서명하려면 -SignScript를 준다(docs\RELEASE_CHECKLIST.md 참고).
 .PARAMETER OutDir
   결과 폴더. 기본 artifacts\publish.
@@ -25,7 +25,7 @@ if (-not $OutDir) { $OutDir = Join-Path $repo 'artifacts\publish' }
 $OutDir = [IO.Path]::GetFullPath([IO.Path]::Combine((Get-Location).Path, $OutDir))
 if ("$repo$OutDir" -match '[\[\]]') { throw '저장소와 결과 폴더의 이름에는 [ ]를 쓸 수 없습니다. PowerShell이 와일드카드로 읽습니다.' }
 $version = ([xml](Get-Content (Join-Path $repo 'Directory.Build.props') -Raw -Encoding UTF8)).Project.PropertyGroup.Version
-$name = "SystemBG-$version-win-x64"
+$name = "OrcusSolarSystemWallpaperMachine-$version-win-x64"
 $package = Join-Path $OutDir $name
 
 # 배포본을 그 자리에서 실행했다면 data 폴더에 설정과 받은 자료가 있다. 지우지 않는다.
@@ -45,7 +45,7 @@ $setup = Join-Path $OutDir "$name-Setup.exe" # 앞선 배포본으로 만든 설
 if (Test-Path $setup) { Remove-Item $setup }
 $build = Join-Path $repo 'artifacts\build' # 개발용 bin, obj와 섞이지 않게 따로 짓는다
 if (Test-Path $build) { Remove-Item $build -Recurse -Force }
-& $dotnet publish (Join-Path $repo 'src\SystemBG.App') -c Release -r win-x64 --self-contained true --artifacts-path $build -o $package `
+& $dotnet publish (Join-Path $repo 'src\OrcusSolarSystemWallpaperMachine.App') -c Release -r win-x64 --self-contained true --artifacts-path $build -o $package `
   -p:RestoreLockedMode=true -p:PublishReadyToRun=true "-p:PathMap=$repo=/_" --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "게시 실패($LASTEXITCODE)" }
 
@@ -63,11 +63,11 @@ Copy-Item (Join-Path $repo 'docs\licenses\*') $licenses
 # 함께 넣은 패키지의 라이선스. 잠금 파일에 적힌 것과 런타임을 모두 적고, 패키지에 든 원문을 복사한다.
 $cache = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget\packages' }
 $used = @{}
-$lock = Get-Content (Join-Path $repo 'src\SystemBG.App\packages.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$lock = Get-Content (Join-Path $repo 'src\OrcusSolarSystemWallpaperMachine.App\packages.lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 foreach ($target in $lock.dependencies.PSObject.Properties) {
   foreach ($p in $target.Value.PSObject.Properties) { if ($p.Value.type -ne 'Project') { $used[$p.Name] = $p.Value.resolved } }
 }
-$runtime = (Get-Content (Join-Path $package 'SystemBG.App.runtimeconfig.json') -Raw | ConvertFrom-Json).runtimeOptions.includedFrameworks
+$runtime = (Get-Content (Join-Path $package 'OrcusSolarSystemWallpaperMachine.App.runtimeconfig.json') -Raw | ConvertFrom-Json).runtimeOptions.includedFrameworks
 foreach ($f in $runtime) { $used["$($f.name).Runtime.win-x64"] = $f.version }
 $list = foreach ($id in ($used.Keys | Sort-Object)) {
   $dir = Join-Path $cache "$($id.ToLowerInvariant())\$($used[$id])"
@@ -94,7 +94,7 @@ else { '    넣지 않음. 받아 둔 구간 밖의 시각은 근사 위치로 �
 
 '4/6 서명'
 if ($SignScript) {
-  $files = @(Get-ChildItem $package -File | Where-Object { $_.Name -match '^SystemBG.*\.(exe|dll)$' -or $_.Extension -eq '.ps1' } | ForEach-Object FullName)
+  $files = @(Get-ChildItem $package -File | Where-Object { $_.Name -match '^OrcusSolarSystemWallpaperMachine.*\.(exe|dll)$' -or $_.Extension -eq '.ps1' } | ForEach-Object FullName)
   & $SignScript -Files $files
   $bad = @($files | Where-Object { (Get-AuthenticodeSignature $_).Status -ne 'Valid' })
   if ($bad) { throw "서명이 유효하지 않습니다: $($bad -join ', ')" }
@@ -104,19 +104,19 @@ else { '    서명하지 않음. 처음 실행할 때 SmartScreen 경고가 나�
 
 '5/6 검사'
 $errors = New-Object Collections.Generic.List[string]
-foreach ($f in 'SystemBG.App.exe', 'SystemBG.Guardian.exe', 'SystemBG.exe', 'coreclr.dll', 'e_sqlite3.dll', 'runtimes\win-x64\native\WebView2Loader.dll', 'portable.flag',
+foreach ($f in 'OrcusSolarSystemWallpaperMachine.App.exe', 'OrcusSolarSystemWallpaperMachine.Guardian.exe', 'OrcusSolarSystemWallpaperMachine.exe', 'coreclr.dll', 'e_sqlite3.dll', 'runtimes\win-x64\native\WebView2Loader.dll', 'portable.flag',
   'UIAutomationClient.dll', 'UIAutomationTypes.dll', 'UIAutomationProvider.dll', 'UIAutomationClientSideProviders.dll', 'WindowsBase.dll', 'PresentationCore.dll', 'DirectWriteForwarder.dll', 'PresentationNative_cor3.dll',
   'ui\layer.html', 'ui\panel.html', 'ui\settings.html', 'ui\js\layer.js', 'ui\textures\earth.jpg', 'catalog\core.catalog.json', 'catalog\link_allowlist.json',
-  'README.txt', 'Restore-Desktop.cmd', 'Restore-Desktop.ps1', 'Remove-SystemBG.cmd', 'Remove-SystemBG.ps1', 'licenses\PACKAGES.txt', 'licenses\ASSETS_ATTRIBUTION.md') {
+  'README.txt', 'Restore-Desktop.cmd', 'Restore-Desktop.ps1', 'Remove-OrcusSolarSystemWallpaperMachine.cmd', 'Remove-OrcusSolarSystemWallpaperMachine.ps1', 'licenses\PACKAGES.txt', 'licenses\ASSETS_ATTRIBUTION.md') {
   if (-not (Test-Path (Join-Path $package $f))) { $errors.Add("빠진 파일: $f") }
 }
 # Windows 10/11 선언이 없으면 Windows가 아이콘 뒤의 레이어를 합성하지 않는다. 자체 점검은 가짜 바탕화면을 쓰므로 이것을 알아채지 못한다.
-$manifest = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $package 'SystemBG.App.exe')))
-foreach ($part in '{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}', 'PerMonitorV2') { if (-not $manifest.Contains($part)) { $errors.Add("SystemBG.App.exe의 매니페스트에 없음: $part") } }
+$manifest = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $package 'OrcusSolarSystemWallpaperMachine.App.exe')))
+foreach ($part in '{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}', 'PerMonitorV2') { if (-not $manifest.Contains($part)) { $errors.Add("OrcusSolarSystemWallpaperMachine.App.exe의 매니페스트에 없음: $part") } }
 $all = Get-ChildItem $package -Recurse -File
 $all | Where-Object { $_.Extension -in '.pdb', '.log', '.dmp' -or ($_.Extension -eq '.db' -and $_.Name -ne 'seed.db') -or $_.Name -match 'Tests|xunit|PresentationFramework' } |
   ForEach-Object { $errors.Add("들어가면 안 되는 파일: $($_.Name)") }
-foreach ($f in ($all | Where-Object { $_.Name -match '^SystemBG.*\.(exe|dll)$' })) {
+foreach ($f in ($all | Where-Object { $_.Name -match '^OrcusSolarSystemWallpaperMachine.*\.(exe|dll)$' })) {
   # 빌드한 PC의 폴더 이름이 배포본에 남지 않아야 한다.
   $text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($f.FullName))
   if ($text.IndexOf($repo, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $text.IndexOf($env:USERPROFILE, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $errors.Add("빌드 경로가 남음: $($f.Name)") }
@@ -128,11 +128,11 @@ if ($errors.Count) { throw "배포본 검사 실패`n$($errors -join "`n")" }
 if ($SelfTest) {
   $result = Join-Path $build 'self-test'
   # 받는 사람처럼 다른 폴더에 두고 다른 작업 폴더에서 실행한다. 저장소의 파일에 기대면 여기서 드러난다.
-  $trial = Join-Path ([IO.Path]::GetTempPath()) "systembg-publish-$PID"
+  $trial = Join-Path ([IO.Path]::GetTempPath()) "orcussolarsystemwallpapermachine-publish-$PID"
   Copy-Item $package $trial -Recurse
   $root = $env:DOTNET_ROOT; $env:DOTNET_ROOT = $null # 배포본에 든 런타임만으로 떠야 한다
   try {
-    $app = Start-Process (Join-Path $trial 'SystemBG.App.exe') -ArgumentList '--self-test', "`"$result`"" -WorkingDirectory ([IO.Path]::GetTempPath()) -PassThru
+    $app = Start-Process (Join-Path $trial 'OrcusSolarSystemWallpaperMachine.App.exe') -ArgumentList '--self-test', "`"$result`"" -WorkingDirectory ([IO.Path]::GetTempPath()) -PassThru
     $null = $app.Handle
     if (-not $app.WaitForExit(120000)) { $app.Kill(); $app.WaitForExit(); throw '자체 점검이 2분 안에 끝나지 않았습니다.' }
   }

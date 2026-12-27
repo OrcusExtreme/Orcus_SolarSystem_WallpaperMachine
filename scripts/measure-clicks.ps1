@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  실제 바탕화면에서 클릭을 1,000번 보내고, 실행 중인 System BG가 하나도 놓치지 않았는지 기록으로 확인한다(V-06).
+  실제 바탕화면에서 클릭을 1,000번 보내고, 실행 중인 Orcus SolarSystem WallpaperMachine이 하나도 놓치지 않았는지 기록으로 확인한다(V-06).
 .DESCRIPTION
   실제 마우스 클릭을 보내므로 -Interactive 없이는 아무것도 하지 않는다. 커서가 놓인 자리만 누르고 커서는 옮기지 않는다.
   다음 경우에는 바로 멈춘다: Esc를 누름, 커서가 움직임, 커서 밑이 바탕화면이 아님, 커서 밑에 아이콘이 있음.
@@ -10,7 +10,7 @@
 .PARAMETER IntervalMs
   클릭 사이의 간격.
 .PARAMETER LogDir
-  System BG의 기록 폴더. 기본은 실행 중인 프로그램의 위치로 알아낸다.
+  Orcus SolarSystem WallpaperMachine의 기록 폴더. 기본은 실행 중인 프로그램의 위치로 알아낸다.
 .EXAMPLE
   .\scripts\measure-clicks.ps1 -Interactive
 #>
@@ -18,22 +18,22 @@
 param([switch]$Interactive, [ValidateRange(1, 10000)][int]$Count = 1000, [ValidateRange(20, 2000)][int]$IntervalMs = 60, [string]$LogDir)
 $ErrorActionPreference = 'Stop'
 
-$apps = @(Get-Process SystemBG.App -ErrorAction SilentlyContinue)
+$apps = @(Get-Process OrcusSolarSystemWallpaperMachine.App -ErrorAction SilentlyContinue)
 if (-not $LogDir -and $apps.Count -eq 1) {
   $folder = Split-Path $apps[0].Path
-  $LogDir = if (Test-Path -LiteralPath (Join-Path $folder 'portable.flag')) { Join-Path $folder 'data\logs' } else { Join-Path $env:LOCALAPPDATA 'SystemBG\logs' }
+  $LogDir = if (Test-Path -LiteralPath (Join-Path $folder 'portable.flag')) { Join-Path $folder 'data\logs' } else { Join-Path $env:LOCALAPPDATA 'OrcusSolarSystemWallpaperMachine\logs' }
 }
 
 if (-not $Interactive) {
   "실제 마우스 클릭을 $Count 번 보내는 시험입니다. 직접 실행하려면 -Interactive를 붙이십시오."
-  "실행 중인 System BG: $($apps.Count)개, 기록 폴더: $LogDir"
+  "실행 중인 Orcus SolarSystem WallpaperMachine: $($apps.Count)개, 기록 폴더: $LogDir"
   exit 2
 }
-if ($apps.Count -ne 1) { throw "SystemBG.App이 $($apps.Count)개 실행 중입니다. 하나만 실행한 뒤 다시 시작하십시오." }
+if ($apps.Count -ne 1) { throw "OrcusSolarSystemWallpaperMachine.App이 $($apps.Count)개 실행 중입니다. 하나만 실행한 뒤 다시 시작하십시오." }
 if (-not $LogDir -or -not (Test-Path -LiteralPath $LogDir)) { throw '기록 폴더를 찾지 못했습니다. -LogDir로 지정하십시오.' }
 
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase
-$native = Add-Type -PassThru -Name Mouse -Namespace SystemBGClicks -UsingNamespace System.Text -MemberDefinition @"
+$native = Add-Type -PassThru -Name Mouse -Namespace OrcusSolarSystemWallpaperMachineClicks -UsingNamespace System.Text -MemberDefinition @"
 [StructLayout(LayoutKind.Sequential)] public struct Point { public int X, Y; }
 [StructLayout(LayoutKind.Sequential)] public struct MouseInput { public int Dx, Dy, Data, Flags, Time; public IntPtr Extra; }
 [StructLayout(LayoutKind.Sequential)] public struct Input { public int Type; public MouseInput Mouse; }
@@ -55,7 +55,7 @@ public static bool Button(bool down) {
 
 # 프로그램이 쓰고 있는 파일이므로 함께 읽는 방식으로 연다.
 function Read-InputEvents {
-  foreach ($file in Get-ChildItem -LiteralPath $LogDir -Filter 'systembg-*.log' | Sort-Object LastWriteTime | Select-Object -Last 2) {
+  foreach ($file in Get-ChildItem -LiteralPath $LogDir -Filter 'orcussolarsystemwallpapermachine-*.log' | Sort-Object LastWriteTime | Select-Object -Last 2) {
     $reader = New-Object IO.StreamReader((New-Object IO.FileStream($file.FullName, 'Open', 'Read', 'ReadWrite')))
     try { $lines = $reader.ReadToEnd() -split "`n" } finally { $reader.Dispose() }
     $lines | Where-Object { $_ -match '"evt":"input\.(on|off)"' } | ForEach-Object { $_ | ConvertFrom-Json }

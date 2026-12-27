@@ -2,11 +2,11 @@
 .SYNOPSIS
   포터블 배포본으로 Windows 설치 프로그램(Setup.exe)을 만든다. Inno Setup 7이 필요하다.
 .DESCRIPTION
-  먼저 scripts\publish-portable.ps1로 배포본 폴더를 만들어 둔다. 포터블에만 쓰는 파일(portable.flag, data, README.txt, Remove-SystemBG)을 빼고
-  복사한 폴더로 installer\SystemBG.iss를 컴파일한다. 만든 설치 프로그램을 실행하지는 않는다.
-  결과: <OutDir>\SystemBG-<버전>-win-x64-Setup.exe. 해시는 같은 폴더의 SHA256SUMS.txt에도 적는다.
+  먼저 scripts\publish-portable.ps1로 배포본 폴더를 만들어 둔다. 포터블에만 쓰는 파일(portable.flag, data, README.txt, Remove-OrcusSolarSystemWallpaperMachine)을 빼고
+  복사한 폴더로 installer\OrcusSolarSystemWallpaperMachine.iss를 컴파일한다. 만든 설치 프로그램을 실행하지는 않는다.
+  결과: <OutDir>\OrcusSolarSystemWallpaperMachine-<버전>-win-x64-Setup.exe. 해시는 같은 폴더의 SHA256SUMS.txt에도 적는다.
 .PARAMETER PackageDir
-  배포본 폴더. 기본 <OutDir>\SystemBG-<버전>-win-x64.
+  배포본 폴더. 기본 <OutDir>\OrcusSolarSystemWallpaperMachine-<버전>-win-x64.
 .PARAMETER OutDir
   결과 폴더. 기본 artifacts\publish.
 .PARAMETER IncludeSeed
@@ -27,7 +27,7 @@ $repo = Split-Path $PSScriptRoot
 $here = (Get-Location).ProviderPath
 # 경로의 [ ]를 와일드카드로 읽지 않도록 파일은 .NET이나 -LiteralPath로만 다룬다.
 $version = ([xml][IO.File]::ReadAllText([IO.Path]::Combine($repo, 'Directory.Build.props'))).Project.PropertyGroup.Version
-$name = "SystemBG-$version-win-x64"
+$name = "OrcusSolarSystemWallpaperMachine-$version-win-x64"
 if (-not $OutDir) { $OutDir = [IO.Path]::Combine($repo, 'artifacts\publish') }
 $OutDir = [IO.Path]::GetFullPath([IO.Path]::Combine($here, $OutDir)).TrimEnd('\')
 if (-not $PackageDir) { $PackageDir = [IO.Path]::Combine($OutDir, $name) }
@@ -35,12 +35,12 @@ $PackageDir = [IO.Path]::GetFullPath([IO.Path]::Combine($here, $PackageDir)).Tri
 $stage = [IO.Path]::Combine($OutDir, "$name-Setup.stage")
 
 '1/3 넣을 파일'
-foreach ($file in 'SystemBG.App.exe', 'SystemBG.Guardian.exe', 'portable.flag') {
+foreach ($file in 'OrcusSolarSystemWallpaperMachine.App.exe', 'OrcusSolarSystemWallpaperMachine.Guardian.exe', 'portable.flag') {
   if (-not [IO.File]::Exists([IO.Path]::Combine($PackageDir, $file))) { throw "$PackageDir 에 $file 이 없습니다. 먼저 .\scripts\publish-portable.ps1을 실행하십시오." }
 }
 if ($IncludeSeed -and -not [IO.File]::Exists([IO.Path]::Combine($PackageDir, 'seed\seed.db'))) { throw '배포본에 시드 DB가 없습니다. publish-portable.ps1 -IncludeSeed로 다시 만드십시오.' }
 if ([IO.Directory]::Exists($stage)) { [IO.Directory]::Delete($stage, $true) }
-$skip = '^(portable\.flag|README\.txt|Remove-SystemBG\.(cmd|ps1)|data\\.*{0})$' -f $(if (-not $IncludeSeed) { '|seed\\.*' })
+$skip = '^(portable\.flag|README\.txt|Remove-OrcusSolarSystemWallpaperMachine\.(cmd|ps1)|data\\.*{0})$' -f $(if (-not $IncludeSeed) { '|seed\\.*' })
 $count = 0; $bytes = 0
 foreach ($file in [IO.Directory]::GetFiles($PackageDir, '*', 'AllDirectories')) { # 파일만 옮기므로 빈 data 폴더는 생기지 않는다
   $relative = $file.Substring($PackageDir.Length + 1)
@@ -56,7 +56,7 @@ if ($StageOnly) { "    컴파일하지 않음. 폴더: $stage"; return }
 
 try {
   '2/3 컴파일'
-  $built = [Diagnostics.FileVersionInfo]::GetVersionInfo([IO.Path]::Combine($stage, 'SystemBG.App.exe'))
+  $built = [Diagnostics.FileVersionInfo]::GetVersionInfo([IO.Path]::Combine($stage, 'OrcusSolarSystemWallpaperMachine.App.exe'))
   if ($built.FileVersion -notlike "$version*") { throw "배포본의 버전($($built.FileVersion))이 Directory.Build.props($version)와 다릅니다." }
   if (-not $Iscc) {
     $Iscc = @("$env:LOCALAPPDATA\Programs", $env:ProgramFiles, ${env:ProgramFiles(x86)}) | ForEach-Object { "$_\Inno Setup 7\ISCC.exe" } | Where-Object { [IO.File]::Exists($_) } | Select-Object -First 1
@@ -67,7 +67,7 @@ try {
   $options = @("--define=AppVersion=$version", "--define=StageDir=$stage", "--output-dir=$OutDir", "--output-filename=$name-Setup", '--no-ide-signtools')
   if ($SignCommand) { $options += "--signtool=release=$SignCommand", '--define=SignToolName=release' }
   # ISCC는 경고와 오류를 표준 오류로 보낸다. PowerShell 5.1은 그것을 예외로 바꾸므로 여기서만 풀어 둔다.
-  $output = & { $ErrorActionPreference = 'Continue'; & $Iscc @options ([IO.Path]::Combine($repo, 'installer\SystemBG.iss')) 2>&1 | ForEach-Object { "$_" } }
+  $output = & { $ErrorActionPreference = 'Continue'; & $Iscc @options ([IO.Path]::Combine($repo, 'installer\OrcusSolarSystemWallpaperMachine.iss')) 2>&1 | ForEach-Object { "$_" } }
   $exit = $LASTEXITCODE
   $warnings = @($output | Where-Object { $_ -match '^\s*Warning\b' })
   if ($exit -ne 0 -or $warnings) { throw "컴파일 실패(종료 코드 $exit, 경고 $($warnings.Count)개)`n$(@($warnings) + @($output | Select-Object -Last 10) -join "`n")" }
