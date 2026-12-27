@@ -23,6 +23,7 @@ public class AppOptionsTests
         Assert.Equal(new AppOptions(AppCommand.SelfTest, NoWebGl: true, OutDir: "out"), AppOptions.Parse(["--self-test", "out", "--no-webgl"]));
         Assert.Equal(new AppOptions(AppCommand.Run, Recovered: true, SafeMode: true, NoInput: true, NoGuardian: true),
             AppOptions.Parse(["--recovered", "--safe-mode", "--no-input", "--no-guardian"]));
+        Assert.Equal(new AppOptions(AppCommand.Run, ShowSettings: true), AppOptions.Parse(["--settings"]));
     }
 
     [Theory]
@@ -37,7 +38,7 @@ public class AppOptionsTests
     [Fact]
     public void Every_option_is_in_the_usage_text()
     {
-        foreach (string option in new[] { "--restore", "--quit", "--self-test", "--portable", "--safe-mode", "--no-input", "--no-guardian", "--no-webgl", "--reapply-wallpaper" })
+        foreach (string option in new[] { "--restore", "--quit", "--self-test", "--portable", "--safe-mode", "--no-input", "--no-guardian", "--no-webgl", "--reapply-wallpaper", "--settings", "--autostart" })
             Assert.Contains(option, AppOptions.Usage);
     }
 }
@@ -65,8 +66,9 @@ public class AppStatusTests
         {
             foreach (BindingState binding in Enum.GetValues<BindingState>())
             {
-                string text = Describe(policy, binding, isStatic: true);
-                Assert.True($"System BG - {text}".Length <= 127, text);
+                string text = Describe(policy, binding, isStatic: true), english = StatusText.Describe(false, policy, binding, false, true, new AppText(true));
+                Assert.All([text, english], t => Assert.True($"System BG - {t}".Length <= 127, t));
+                Assert.DoesNotContain(english, c => c >= 0x1100);
                 if (policy != PolicyState.Active)
                     Assert.StartsWith("쉬는 중", text);
             }

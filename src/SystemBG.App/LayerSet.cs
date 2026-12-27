@@ -55,12 +55,16 @@ internal sealed class LayerSet(
     private RenderGate? _gate;
     private PolicyDecision _policy = new(PolicyState.Active, true, true, true, false, false);
     private TimeSpan? _staticUntil;
+    private bool _asleep;
 
     /// <summary>레이어, 화면, 상태 가운데 무엇이든 바뀌었다.</summary>
     public event Action? Changed;
 
     /// <summary>천체가 움직였다.</summary>
     public event Action? SceneChanged;
+
+    /// <summary>한 화면에서 시점을 바꿨다.</summary>
+    public event Action<UiSession, UiCamera>? CameraChanged;
 
     public IReadOnlyList<Layer> Layers => _layers;
 
@@ -75,6 +79,9 @@ internal sealed class LayerSet(
 
     /// <summary>결합했고 화면이 돌고 있다(쉬는 중 포함).</summary>
     public bool IsLive => State == BindingState.Bound && !IsStarting && !IsStatic && _gate is not null;
+
+    /// <summary>오래 쉬어 화면 프로세스까지 끝냈다. 창은 마지막 그림을 보여 준 채로 남아 있다.</summary>
+    public bool IsAsleep => _asleep;
 
     /// <summary>진행 중인 일시 중단과 재개. 자동 점검이 기다린다.</summary>
     public Task Settled => _gate?.Settled ?? Task.CompletedTask;
@@ -113,6 +120,24 @@ internal sealed class LayerSet(
         _policy = policy;
         if (IsLive)
             _gate!.Request(policy.Render, policy.KeepImage, policy.ReleaseGpu);
+        else if (_asleep && policy.Render)
+            Begin();
+        Doze();
+    }
+
+    /// <summary>
+    /// 딥슬립: 화면을 모두 없애 브라우저 프로세스가 끝나게 한다. 대신 보여 줄 그림이 없으면 일시 중단에 머문다.
+    /// 일시 중단이 끝나기 전에 없애지 않도록, 아직이면 <see cref="Tick"/>에서 다시 본다.
+    /// </summary>
+    private void Doze()
+    {
+        if (!_policy.DeepSleep || !IsLive || _gate!.Rendering || !Settled.IsCompleted || !_layers.All(l => l.Window.Backdrop is not null))
+            return;
+        DisposeViews();
+        factory.Reset();
+        _asleep = true;
+        log.Event(LogEventLevel.Information, "layer.sleep");
+        Changed?.Invoke();
     }
 
     /// <summary>1초마다 부른다.</summary>
@@ -124,6 +149,7 @@ internal sealed class LayerSet(
         {
             if (!IsLive && (_staticUntil is null || Now >= _staticUntil))
                 Begin();
+            Doze();
         }
         else if (State != BindingState.Stopped)
         {
@@ -303,7 +329,7 @@ internal sealed class LayerSet(
     /// <returns>화면도 마지막 그림도 보여 줄 수 없으면 이유, 아니면 null.</returns>
     private async Task<string?> ShowAsync(CancellationToken token)
     {
-        _staticUntil = null;
+        (_staticUntil, _asleep) = (null, false);
         using var show = CancellationTokenSource.CreateLinkedTokenSource(token);
         try
         {
@@ -335,6 +361,7 @@ internal sealed class LayerSet(
         view.ImageKept = png => KeepImage(layer, png);
         view.Failed += browserGone => ui.Post(_ => OnViewFailed(layer, view, browserGone), null);
         view.Session.RegionsChanged += () => SceneChanged?.Invoke();
+        view.Session.CameraChanged += camera => CameraChanged?.Invoke(view.Session, camera);
         Changed?.Invoke(); // 페이지가 열리기 전에 배치를 정해 둔다
         view.Open();
         await view.FirstFrame;
@@ -410,7 +437,7 @@ internal sealed class LayerSet(
             files.DeleteLock();
         }
 
-        (_layers, Topology, _gate, _staticUntil) = ([], Nothing, null, null);
+        (_layers, Topology, _gate, _staticUntil, _asleep) = ([], Nothing, null, null, false);
     }
 
     private void DisposeViews()
@@ -435,6 +462,18 @@ internal sealed class LayerSet(
     private async void KeepFirstImage(RenderGate gate)
     {
         await Task.Delay(SnapshotDelay, time);
+        await KeepImagesAsync(gate);
+    }
+
+    /// <summary>마지막 화면을 지금 모습으로 바꾼다. 화면을 보지 않는 동안 딥슬립에 들어가면 깨어날 때 이 그림이 먼저 보인다.</summary>
+    public async void RefreshImages()
+    {
+        if (IsRendering)
+            await KeepImagesAsync(_gate!);
+    }
+
+    private async Task KeepImagesAsync(RenderGate gate)
+    {
         foreach (UiView view in _layers.Select(l => l.View).OfType<UiView>().ToArray())
         {
             if (_gate == gate && gate.Rendering)

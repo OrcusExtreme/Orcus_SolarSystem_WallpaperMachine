@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using SystemBG.Desktop;
 using SystemBG.Desktop.Binding;
+using SystemBG.Desktop.Guard;
 using SystemBG.Desktop.Icons;
 using SystemBG.Desktop.Input;
 using SystemBG.Desktop.Policy;
@@ -10,9 +11,9 @@ namespace SystemBG.App;
 
 /// <summary>
 /// 자동 점검용 바탕화면. 화면에서 멀리 떨어진 곳에 우리가 만든 창으로 Explorer와 같은 계층을 흉내 낸다.
-/// 실제 바탕화면을 찾지 않고, 전역 입력을 등록하지 않으며, 다른 창의 포커스를 가져오지 않는다.
+/// 실제 바탕화면을 찾지 않고, 전역 입력과 단축키를 등록하지 않으며, 다른 창의 포커스를 가져오지 않는다. 레지스트리와 브라우저도 쓰지 않는다.
 /// </summary>
-internal sealed class SelfTestDesktop : IDesktopEnvironment, IDesktopShell, IIconSource, ICursorProbe, IPolicySensor
+internal sealed class SelfTestDesktop : IDesktopEnvironment, IDesktopShell, IIconSource, ICursorProbe, IPolicySensor, IRunKey
 {
     /// <summary>아이콘 한 칸과, 위치 점에서 실제 경계까지의 차이.</summary>
     public const int CellW = 90, CellH = 104, IconDx = 13, IconDy = 2;
@@ -45,6 +46,7 @@ internal sealed class SelfTestDesktop : IDesktopEnvironment, IDesktopShell, IIco
     private PixelPoint _cursor;
     private PointerButtons _held;
     private volatile int _iconReads, _key;
+    private Action _foregroundChanged = () => { };
 
     public SelfTestDesktop() => StartShell();
 
@@ -68,6 +70,15 @@ internal sealed class SelfTestDesktop : IDesktopEnvironment, IDesktopShell, IIco
     }
 
     public PolicySignals Signals { get; set; } = new();
+
+    /// <summary>등록된 단축키. 없으면 null.</summary>
+    public Hotkey? RegisteredHotkey { get; private set; }
+
+    /// <summary>브라우저로 열라고 한 주소.</summary>
+    public List<Uri> Opened { get; } = [];
+
+    /// <summary>시작 프로그램으로 등록된 명령. 없으면 null.</summary>
+    public string? RunCommand { get; private set; }
 
     public int IconReads => _iconReads;
 
@@ -112,10 +123,27 @@ internal sealed class SelfTestDesktop : IDesktopEnvironment, IDesktopShell, IIco
         Send(PointerEventKind.Up, PointerButtons.Left, at);
     }
 
-    private void Send(PointerEventKind kind, PointerButtons button, PixelPoint at)
+    public void Wheel(PixelPoint at, int delta) => Send(PointerEventKind.Wheel, PointerButtons.None, at, delta);
+
+    /// <summary>가운데 단추로 끈다.</summary>
+    public async Task MiddleDragAsync(PixelPoint from, int dx, int dy)
+    {
+        _held = PointerButtons.Middle;
+        Send(PointerEventKind.Down, PointerButtons.Middle, from);
+        for (int i = 1; i <= 4; i++)
+        {
+            await Task.Delay(20);
+            Send(PointerEventKind.Move, PointerButtons.None, new PixelPoint(from.X + (dx * i / 4), from.Y + (dy * i / 4)));
+        }
+
+        _held = PointerButtons.None;
+        Send(PointerEventKind.Up, PointerButtons.Middle, new PixelPoint(from.X + dx, from.Y + dy));
+    }
+
+    private void Send(PointerEventKind kind, PointerButtons button, PixelPoint at, int delta = 0)
     {
         _cursor = at;
-        _queue?.Add(new PointerEvent(kind, button, at, TimeProvider.System.Milliseconds()));
+        _queue?.Add(new PointerEvent(kind, button, at, TimeProvider.System.Milliseconds(), delta));
     }
 
     // ── IDesktopEnvironment ──
@@ -138,13 +166,50 @@ internal sealed class SelfTestDesktop : IDesktopEnvironment, IDesktopShell, IIco
 
     public IMouseSource CreateMouse(string backend, PointerQueue queue) => new Mouse(this, queue);
 
-    public IPolicySensor CreateSensor(nint window, Action foregroundChanged) => this;
+    public IPolicySensor CreateSensor(nint window, Action foregroundChanged)
+    {
+        _foregroundChanged = foregroundChanged;
+        return this;
+    }
+
+    /// <summary>사용자가 다른 창을 눌러 옮겨 갔다.</summary>
+    public void SwitchTo(nint window)
+    {
+        ForegroundWindow = window;
+        _foregroundChanged();
+    }
 
     public void Activate(nint window)
     {
         if (GrantsFocus)
             ForegroundWindow = window;
     }
+
+    public bool RegisterHotkey(nint window, Hotkey hotkey)
+    {
+        RegisteredHotkey = hotkey;
+        return true;
+    }
+
+    public void UnregisterHotkey(nint window) => RegisteredHotkey = null;
+
+    public IRunKey RunKey => this;
+
+    public bool OpenExternal(Uri address)
+    {
+        Opened.Add(address);
+        return true;
+    }
+
+    // ── IRunKey ──
+
+    public string? Read(string name) => RunCommand;
+
+    public void Write(string name, string command) => RunCommand = command;
+
+    public void Delete(string name) => RunCommand = null;
+
+    public byte[]? ReadApproval(string name) => null;
 
     // ── IDesktopShell: 우리가 만든 창에 실제 Win32 호출을 한다 ──
 

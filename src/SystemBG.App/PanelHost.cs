@@ -34,8 +34,9 @@ internal sealed class PanelHost : IDisposable
     private Task<UiView>? _creating;
     private UiView? _view;
     private PanelRequested? _content;
+    private PanelRequested? _resting; // 쉬는 동안 접어 둔 고정 패널
     private double _heightCss = DefaultHeightCss;
-    private bool _shown, _placed, _escapeWasDown, _disposed;
+    private bool _shown, _placed, _pinned, _escapeWasDown, _disposed;
 
     /// <param name="textScale">설정 <c>a11y.textScale</c>의 배율.</param>
     public PanelHost(IDesktopEnvironment environment, UiFactory factory, Func<double> textScale, ILogger log)
@@ -53,7 +54,15 @@ internal sealed class PanelHost : IDisposable
     /// <summary>패널 안에서 다른 천체를 골랐다.</summary>
     public event Action<string>? Selected;
 
+    /// <summary>외부 링크를 눌렀다.</summary>
+    public event Action<string>? LinkRequested;
+
     public bool IsOpen => _content is not null;
+
+    /// <summary>
+    /// 고정하면 바탕화면이나 다른 창을 눌러도 닫히지 않고, 다른 천체를 고르면 제자리에서 내용만 바뀐다. 닫으면 풀리며 저장하지 않는다.
+    /// </summary>
+    public bool IsPinned => _pinned;
 
     /// <summary>창이 화면에 나왔다.</summary>
     public bool IsShown => _shown;
@@ -92,9 +101,12 @@ internal sealed class PanelHost : IDisposable
 
     public async void Open(PanelRequested content)
     {
-        if (_content is { } old && old.Target.Id != content.Target.Id)
+        bool stay = _pinned && _shown;
+        if (stay)
+            content = content with { Target = _content!.Target, Anchor = _content.Anchor, SunX = _content.SunX };
+        else if (_content is { } old && old.Target.Id != content.Target.Id)
             Hide();
-        (_content, _placed) = (content, false);
+        (_content, _placed) = (content, stay);
         try
         {
             UiView view = await CreateAsync();
@@ -109,6 +121,7 @@ internal sealed class PanelHost : IDisposable
             }
 
             _gate.Request(render: true, keepImage: false, releaseGpu: false);
+            view.Session.SetPinned(_pinned, show: false);
             if (content.Body is { } body)
                 view.Session.OpenDetail(body);
             else
@@ -125,12 +138,59 @@ internal sealed class PanelHost : IDisposable
 
     public void Close()
     {
+        _resting = null;
+        bool wasPinned = _pinned;
+        _pinned = false;
+        if (wasPinned)
+            _view?.Session.SetPinned(false, show: false);
         if (!IsOpen)
             return;
         _content = null;
         Hide();
         _gate.Request(render: false, keepImage: false, releaseGpu: false);
         Closed?.Invoke();
+    }
+
+    /// <summary>바깥을 눌렀거나 다른 창으로 옮겨 갔다. 고정한 패널은 그대로 둔다.</summary>
+    public void Dismiss()
+    {
+        if (!_pinned)
+            Close();
+    }
+
+    /// <summary>전체 화면 앱 등으로 바탕화면이 쉰다. 항상 위에 있는 창이므로 고정했더라도 치우고, 끝나면 <see cref="Restore"/>로 되돌린다.</summary>
+    public void Rest()
+    {
+        PanelRequested? content = _pinned ? _content : _resting; // 쉬는 이유가 바뀌면 다시 불린다
+        Close();
+        _resting = content;
+    }
+
+    /// <summary>접어 둔 고정 패널이 있으면 다시 띄운다.</summary>
+    /// <returns>다시 띄운 천체.</returns>
+    public string? Restore()
+    {
+        if (_resting is not { } content)
+            return null;
+        _resting = null;
+        SetPinned(true);
+        Open(content);
+        return content.Body;
+    }
+
+    /// <summary>화면을 없앤다. 다음에 열 때 다시 만든다. 접어 둔 고정 패널은 남는다.</summary>
+    public void Release()
+    {
+        PanelRequested? resting = _resting;
+        Close();
+        _view?.Dispose();
+        (_view, _creating, _resting) = (null, null, resting);
+    }
+
+    private void SetPinned(bool pinned)
+    {
+        _pinned = pinned;
+        _view?.Session.SetPinned(pinned, show: _shown);
     }
 
     public void Dispose()
@@ -159,6 +219,7 @@ internal sealed class PanelHost : IDisposable
 
             _view = view;
             view.Session.PanelRequested += OnRequest;
+            view.Session.LinkRequested += id => LinkRequested?.Invoke(id);
             view.Failed += browserGone => SynchronizationContext.Current?.Post(_ => OnFailed(view, browserGone), null);
             view.Open();
             return view;
@@ -186,6 +247,9 @@ internal sealed class PanelHost : IDisposable
                 break;
             case PanelSelectBody select:
                 Selected?.Invoke(select.BodyId);
+                break;
+            case PanelPin pin when IsOpen:
+                SetPinned(pin.Pinned);
                 break;
             case PanelResize resize:
                 _heightCss = Math.Max(resize.HeightCssPx, 80);
@@ -250,6 +314,6 @@ internal sealed class PanelHost : IDisposable
         bool down = _environment.Cursor.IsKeyDown(VkEscape), pressed = down && !_escapeWasDown;
         _escapeWasDown = down;
         if (pressed && DesktopWindows.IsDesktop(_environment.Cursor, _environment.Cursor.Foreground()))
-            Close();
+            Dismiss();
     }
 }

@@ -152,7 +152,7 @@ internal sealed class UiFactory(AppPaths paths, UiSources sources, string versio
     /// <summary>화면을 만든다. 페이지는 <see cref="UiView.Open"/>에서 연다.</summary>
     public async Task<UiView> CreateAsync(nint window, UiRole role, int width, int height)
     {
-        string page = role == UiRole.Panel ? "panel.html" : "layer.html";
+        string page = role switch { UiRole.Panel => "panel.html", UiRole.Settings => "settings.html", _ => "layer.html" };
         Task<CoreWebView2Environment> environment = _environment ??=
             UiWebView.CreateEnvironmentAsync(Path.Combine(paths.Root, "webview2", webGl ? "desktop" : "desktop-2d"), webGl);
         try
@@ -171,6 +171,6 @@ internal sealed class UiFactory(AppPaths paths, UiSources sources, string versio
         }
     }
 
-    /// <summary>브라우저 프로세스가 끝났다. 다음 화면은 새 환경에서 만든다.</summary>
+    /// <summary>브라우저 프로세스가 끝났거나 끝나게 하려고 화면을 모두 없앴다. 다음 화면은 새 환경에서 만든다.</summary>
     public void Reset() => _environment = null;
 }

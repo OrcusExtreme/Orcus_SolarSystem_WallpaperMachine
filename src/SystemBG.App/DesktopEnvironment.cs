@@ -1,6 +1,9 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using SystemBG.Desktop;
 using SystemBG.Desktop.Binding;
+using SystemBG.Desktop.Guard;
 using SystemBG.Desktop.Icons;
 using SystemBG.Desktop.Input;
 using SystemBG.Desktop.Policy;
@@ -34,13 +37,27 @@ internal interface IDesktopEnvironment
 
     IPolicySensor CreateSensor(nint window, Action foregroundChanged);
 
-    /// <summary>상세 패널에 키보드를 준다. Windows가 거절할 수 있다.</summary>
+    /// <summary>상세 패널, 설정 창, 시점 조절 모드에 키보드를 준다. Windows가 거절할 수 있다.</summary>
     void Activate(nint window);
+
+    /// <summary>전역 단축키를 등록한다. 누르면 <paramref name="window"/>에 WM_HOTKEY가 온다.</summary>
+    /// <returns>다른 프로그램이 쓰고 있으면 false.</returns>
+    bool RegisterHotkey(nint window, Hotkey hotkey);
+
+    void UnregisterHotkey(nint window);
+
+    /// <summary>Windows를 시작할 때 실행할 프로그램의 목록.</summary>
+    IRunKey RunKey { get; }
+
+    /// <summary>검사를 통과한 https 주소를 기본 브라우저로 연다.</summary>
+    bool OpenExternal(Uri address);
 }
 
 /// <summary>실제 바탕화면.</summary>
 internal sealed class WindowsDesktop : IDesktopEnvironment
 {
+    private const int HotkeyId = 1;
+
     public IDesktopShell Shell { get; } = new Win32DesktopShell();
 
     public IIconSource Icons { get; } = new ShellIconSource();
@@ -68,4 +85,24 @@ internal sealed class WindowsDesktop : IDesktopEnvironment
     public IPolicySensor CreateSensor(nint window, Action foregroundChanged) => new PolicySensor(window, foregroundChanged);
 
     public void Activate(nint window) => DesktopNative.SetForegroundWindow(window);
+
+    public bool RegisterHotkey(nint window, Hotkey hotkey) => DesktopNative.RegisterHotKey(window, HotkeyId, hotkey.Modifiers, hotkey.Key);
+
+    public void UnregisterHotkey(nint window) => DesktopNative.UnregisterHotKey(window, HotkeyId);
+
+    public IRunKey RunKey { get; } = new RegistryRunKey();
+
+    /// <summary>주소를 실행 파일 자리에 그대로 넘긴다. 명령줄을 거치지 않으므로 인수로 갈라질 일이 없다.</summary>
+    public bool OpenExternal(Uri address)
+    {
+        try
+        {
+            using var browser = Process.Start(new ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true });
+            return true;
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or FileNotFoundException)
+        {
+            return false;
+        }
+    }
 }

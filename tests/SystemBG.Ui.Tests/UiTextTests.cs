@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using SystemBG.Ipc;
 using SystemBG.Tests;
 
 namespace SystemBG.Ui.Tests;
@@ -235,6 +236,23 @@ public partial class UiTextTests
         foreach (string axis in new[] { "x", "y", "mx", "my" })
             Assert.Equal(0, r[axis]!.GetValue<double>(), 6);
         Assert.Equal((37.0, 0.5, 1000.0), (Math.Round(r["back"]!.GetValue<double>(), 9), r["low"]!.GetValue<double>(), Math.Round(r["high"]!.GetValue<double>(), 9)));
+    }
+
+    /// <summary>시점 조절 막대는 Host가, 설정 창의 슬라이더는 화면이 계산한다. 같은 자리가 같은 확대율이어야 한다.</summary>
+    [Fact]
+    public void The_host_and_the_page_agree_on_the_zoom_slider()
+    {
+        JsonNode r = Js.Run("""
+            const saved = { zoom: 4, x: 0.5, y: -0.25 };
+            return { at: [0, 0.25, 0.5, 1].map(camera.sliderToZoom), back: camera.zoomToSlider(37), next: camera.withZoom(saved, 10) };
+            """);
+
+        double[] host = [.. new[] { 0, 0.25, 0.5, 1 }.Select(UiCamera.ZoomAt)];
+        Assert.All(r["at"]!.AsArray().Zip(host), p => Assert.Equal(p.First!.GetValue<double>(), p.Second, 6));
+        Assert.Equal(r["back"]!.GetValue<double>(), new UiCamera(37, 0, 0).ToSlider(), 9);
+        UiCamera next = new UiCamera(4, 0.5, -0.25).WithZoom(10);
+        Assert.Equal((r["next"]!["zoom"]!.GetValue<double>(), r["next"]!["x"]!.GetValue<double>(), r["next"]!["y"]!.GetValue<double>()), (next.Zoom, next.X, next.Y));
+        Assert.Equal(Math.Exp(0.22), UiCamera.WheelFactor(120), 12); // 미리보기의 휠 한 칸(100px × 0.0022)
     }
 
     [GeneratedRegex(@"\p{IsHangulSyllables}+")]

@@ -71,7 +71,22 @@ public sealed record UiCamera(double Zoom, double X, double Y) : UiMessage
 
     public static UiCamera Home { get; } = new(1, 0, 0);
 
+    /// <summary>휠 한 칸(120)의 배율. 미리보기의 휠과 같은 빠르기다.</summary>
+    public static double WheelFactor(int delta) => Math.Exp(delta / 120.0 * 0.22);
+
+    /// <summary>확대율과 슬라이더(0~1). 범위가 넓어 로그로 나눈다. 화면의 camera.js와 같은 식이다.</summary>
+    public static double ZoomAt(double slider) => MinZoom * Math.Pow(MaxZoom / MinZoom, Math.Clamp(slider, 0, 1));
+
     // 속성으로 두면 화면에 보내는 JSON에 섞인다.
+    public double ToSlider() => Math.Log(Zoom / MinZoom) / Math.Log(MaxZoom / MinZoom);
+
+    /// <summary>화면 가운데가 보는 곳을 그대로 두고 확대율만 바꾼다.</summary>
+    public UiCamera WithZoom(double zoom)
+    {
+        double next = Math.Clamp(zoom, MinZoom, MaxZoom), k = next / Zoom;
+        return new UiCamera(next, Math.Clamp(X * k, -MaxOffset, MaxOffset), Math.Clamp(Y * k, -MaxOffset, MaxOffset));
+    }
+
     public bool InRange() => Zoom is >= MinZoom and <= MaxZoom && Math.Abs(X) <= MaxOffset && Math.Abs(Y) <= MaxOffset;
 }
 

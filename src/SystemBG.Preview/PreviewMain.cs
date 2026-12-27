@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json.Nodes;
 using Microsoft.Web.WebView2.Core;
 using Serilog.Core;
 using Serilog.Events;
@@ -6,6 +7,7 @@ using SystemBG.Core;
 using SystemBG.Core.Logging;
 using SystemBG.Data.Catalog;
 using SystemBG.Data.Repositories;
+using SystemBG.Data.Settings;
 using SystemBG.Ephemeris.Time;
 using SystemBG.Host;
 using SystemBG.Ipc;
@@ -54,6 +56,8 @@ internal static class PreviewMain
         var runtime = new EphemerisRuntime(paths, seedDb: null, keplerOnly: false, log);
         try
         {
+            if (outDir is not null)
+                runtime.Settings.Patch(new JsonObject { [SettingKeys.Language] = "ko" }); // 자동 실행은 한국어 문구를 확인한다
             using var form = new PreviewForm(paths, Sources(runtime, paths), version, webGl, log);
             if (outDir is not null)
                 return perf ? PerfRun.Run(form, outDir) : SelfTest.Run(form, outDir, webGl);

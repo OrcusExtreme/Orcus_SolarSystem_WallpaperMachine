@@ -292,6 +292,112 @@ public class AppInstanceTests
         Assert.True(other.WaitForExit(TimeSpan.FromSeconds(1)));
         Assert.True(other.TryClaim(() => { }));
     }
+
+    [Fact]
+    public async Task Starting_it_again_opens_the_settings_each_time()
+    {
+        string name = "SystemBG.Test." + Guid.NewGuid().ToString("N");
+        using var shown = new SemaphoreSlim(0);
+        using var again = new AppInstance(name);
+        Assert.False(again.RequestShow());
+        using var app = new AppInstance(name);
+        Assert.True(app.TryClaim(() => { }, () => shown.Release()));
+
+        for (int i = 0; i < 2; i++)
+        {
+            Assert.True(again.RequestShow());
+            Assert.True(await shown.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
+        }
+    }
+}
+
+/// <summary>실제 레지스트리는 읽지도 쓰지도 않는다.</summary>
+public class AutostartTests
+{
+    private sealed class FakeRunKey : IRunKey
+    {
+        public Dictionary<string, string> Values { get; } = new() { ["Other"] = "other.exe" };
+
+        public byte[]? Approval { get; set; }
+
+        public int Writes { get; private set; }
+
+        public string? Read(string name) => Values.GetValueOrDefault(name);
+
+        public void Write(string name, string command) => (Values[name], Writes) = (command, Writes + 1);
+
+        public void Delete(string name)
+        {
+            Values.Remove(name);
+            Writes++;
+        }
+
+        public byte[]? ReadApproval(string name) => Approval;
+    }
+
+    private const string Exe = @"C:\Apps\System BG\SystemBG.App.exe";
+
+    private readonly FakeRunKey _key = new();
+
+    private Autostart For(string exe = Exe, bool portable = false) => new(_key, Autostart.CommandFor(exe, portable));
+
+    [Fact]
+    public void Turning_it_on_and_off_touches_one_value_only()
+    {
+        Autostart autostart = For(portable: true);
+        Assert.Equal(AutostartState.Off, autostart.Read());
+
+        autostart.Set(true);
+        Assert.Equal($"\"{Exe}\" --autostart --portable", _key.Values["SystemBG"]); // 경로에 빈칸이 있어도 갈라지지 않는다
+        Assert.Equal(AutostartState.On, autostart.Read());
+
+        autostart.Set(false);
+        Assert.Equal(["Other"], _key.Values.Keys);
+    }
+
+    [Fact]
+    public void Nothing_is_written_when_it_is_already_as_wanted()
+    {
+        For().Set(false);
+        Assert.Equal(0, _key.Writes);
+        For().Set(true);
+        For().Set(true);
+        Assert.Equal(1, _key.Writes);
+    }
+
+    [Fact]
+    public void A_copy_in_another_folder_is_reported_and_replaced_only_on_request()
+    {
+        For(@"D:\Old\SystemBG.App.exe").Set(true);
+        Assert.Equal(AutostartState.Moved, For().Read());
+        Assert.Equal(1, _key.Writes);
+
+        For().Set(true);
+        Assert.Equal(AutostartState.On, For().Read());
+    }
+
+    [Theory]
+    [InlineData(null, "On")]
+    [InlineData(new byte[] { 2, 0, 0, 0 }, "On")]
+    [InlineData(new byte[] { 3, 0, 0, 0 }, "Blocked")]
+    [InlineData(new byte[] { 7, 0, 0, 0 }, "Blocked")]
+    [InlineData(new byte[0], "On")]
+    public void The_choice_made_in_windows_settings_is_respected(byte[]? approval, string expected)
+    {
+        For().Set(true);
+        _key.Approval = approval;
+
+        Assert.Equal(expected, For().Read().ToString());
+    }
+
+    /// <summary>상주 프로그램이 등록한 명령을 스스로 알아들어야 한다.</summary>
+    [Fact]
+    public void The_registered_command_is_understood_by_the_app()
+    {
+        string[] arguments = Autostart.CommandFor(Exe, portable: true)[(Exe.Length + 3)..].Split(' ');
+
+        Assert.Equal(new App.AppOptions(App.AppCommand.Run, Portable: true, Autostart: true), App.AppOptions.Parse(arguments));
+    }
 }
 
 public class WatchdogTests

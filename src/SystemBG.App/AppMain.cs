@@ -35,39 +35,51 @@ internal static class AppMain
         AppPaths paths = options.OutDir is { } dir
             ? new AppPaths(Path.Combine(Path.GetFullPath(dir), "data"), AppContext.BaseDirectory)
             : AppPaths.Resolve(AppContext.BaseDirectory, options.Portable);
+        AppText text = AppText.Of("auto"); // 설정을 읽지 않고도 동작해야 하므로 Windows의 표시 언어를 따른다
         return options.Command switch
         {
-            AppCommand.Restore => Restore(paths, options.ReapplyWallpaper),
-            AppCommand.Quit => Quit(),
-            _ => Run(paths, options),
+            AppCommand.Restore => Restore(paths, options.ReapplyWallpaper, text),
+            AppCommand.Quit => Quit(text),
+            _ => Run(paths, options, text),
         };
     }
 
     /// <summary>상주 프로그램이 없어도 동작한다. 여러 번 실행해도 결과가 같다.</summary>
-    private static int Restore(AppPaths paths, bool reapplyWallpaper)
+    private static int Restore(AppPaths paths, bool reapplyWallpaper, AppText text)
     {
         using var instance = new AppInstance();
         RestoreReport report = new DesktopRestorer(new Win32DesktopShell(), new RunFiles(paths.RunDir), instance).Run(reapplyWallpaper);
         Tell(
-            $"""
-            실행 중이던 프로그램: {(report.WasRunning ? (report.Stopped ? "끝냄" : "끝내지 못함") : "없음")}
-            비정상 종료 표시: {(report.HadLock ? "있어서 지움" : "없음")}
-            바탕화면 다시 그리기: {(report.ShellFound ? "완료" : "바탕화면 창을 찾지 못함")}
-            결과: {(report.Ok ? "복원 완료" : "복원하지 못함")}
-            """,
+            text[
+                $"""
+                실행 중이던 프로그램: {(report.WasRunning ? (report.Stopped ? "끝냄" : "끝내지 못함") : "없음")}
+                비정상 종료 표시: {(report.HadLock ? "있어서 지움" : "없음")}
+                바탕화면 다시 그리기: {(report.ShellFound ? "완료" : "바탕화면 창을 찾지 못함")}
+                결과: {(report.Ok ? "복원 완료" : "복원하지 못함")}
+                """,
+                $"""
+                Running program: {(report.WasRunning ? (report.Stopped ? "stopped" : "could not be stopped") : "none")}
+                Leftover crash marker: {(report.HadLock ? "found and removed" : "none")}
+                Desktop redraw: {(report.ShellFound ? "done" : "the desktop window was not found")}
+                Result: {(report.Ok ? "restored" : "not restored")}
+                """],
             report.Ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         return report.Ok ? 0 : 1;
     }
 
-    private static int Quit()
+    private static int Quit(AppText text)
     {
         using var instance = new AppInstance();
         bool running = instance.RequestQuit(), stopped = !running || instance.WaitForExit(DesktopRestorer.QuitTimeout);
-        Tell(running ? (stopped ? "끝냈습니다." : "10초 안에 끝나지 않았습니다. --restore를 써 보십시오.") : "실행 중이 아닙니다.", MessageBoxIcon.Information);
+        Tell(
+            !running ? text["실행 중이 아닙니다.", "Not running."]
+            : stopped ? text["끝냈습니다.", "Stopped."]
+            : text["10초 안에 끝나지 않았습니다. --restore를 써 보십시오.", "It did not stop within 10 seconds. Try --restore."],
+            MessageBoxIcon.Information);
         return stopped ? 0 : 1;
     }
 
-    private static int Run(AppPaths paths, AppOptions options)
+    private static int Run(AppPaths paths, AppOptions options, AppText text)
     {
         bool selfTest = options.Command == AppCommand.SelfTest;
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
@@ -75,9 +87,13 @@ internal static class AppMain
         DesktopApp? app = null;
         // 자동 점검은 다른 이름을 써서 실제로 실행 중인 프로그램과 섞이지 않는다.
         using var instance = new AppInstance(selfTest ? $"SystemBG.App.SelfTest.{Environment.ProcessId}" : "SystemBG.App");
-        if (!instance.TryClaim(() => ui.Post(_ => app?.Quit(), null)))
+        if (!instance.TryClaim(() => ui.Post(_ => app?.Quit(), null), () => ui.Post(_ => app?.OpenSettings(), null)))
         {
-            Tell("이미 실행 중입니다. 알림 영역의 System BG 아이콘을 확인하십시오.", MessageBoxIcon.Information);
+            // 이미 실행 중이다. 사용자가 다시 실행한 것이면 찾고 있다는 뜻이므로 설정 창을 열어 준다.
+            const int anyProcess = -1;
+            DesktopNative.AllowSetForegroundWindow(anyProcess);
+            if (!options.Autostart && !instance.RequestShow())
+                Tell(text["이미 실행 중입니다. 알림 영역의 System BG 아이콘을 확인하십시오.", "Already running. Look for the System BG icon in the notification area."], MessageBoxIcon.Information);
             return 0;
         }
 
@@ -87,7 +103,9 @@ internal static class AppMain
         }
         catch (WebView2RuntimeNotFoundException)
         {
-            Tell("WebView2 런타임이 필요합니다.\nhttps://developer.microsoft.com/microsoft-edge/webview2/ 에서 Evergreen 런타임을 설치하십시오.", MessageBoxIcon.Warning);
+            Tell(
+                text["WebView2 런타임이 필요합니다.\nhttps://developer.microsoft.com/microsoft-edge/webview2/ 에서 Evergreen 런타임을 설치하십시오.",
+                    "The WebView2 runtime is required.\nInstall the Evergreen runtime from https://developer.microsoft.com/microsoft-edge/webview2/"], MessageBoxIcon.Warning);
             return 3;
         }
 
@@ -138,7 +156,7 @@ internal static class AppMain
     private static UiSources Sources(EphemerisRuntime runtime, AppPaths paths) => new(
         runtime.Bodies, runtime.Details, runtime.Missions, runtime.Constellations,
         ScalePresetCatalog.Load(Path.Combine(paths.CatalogDir, "scale_presets.json")), runtime.Settings, runtime.Service,
-        new SimClock(runtime.TimeScales, TimeProvider.System), runtime.TimeScales);
+        new SimClock(runtime.TimeScales, TimeProvider.System, runtime.Bus), runtime.TimeScales);
 
     /// <summary>명령줄에서 불렀으면 그 콘솔에, 아니면 대화 상자로 알린다.</summary>
     private static void Tell(string message, MessageBoxIcon icon)

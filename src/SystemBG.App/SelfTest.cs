@@ -6,8 +6,10 @@ using System.Text.Json.Nodes;
 using Microsoft.Web.WebView2.Core;
 using Serilog;
 using SystemBG.Core;
+using SystemBG.Desktop;
 using SystemBG.Desktop.Binding;
 using SystemBG.Desktop.Guard;
+using SystemBG.Desktop.Input;
 using SystemBG.Desktop.Policy;
 using SystemBG.Host;
 using SystemBG.Host.Desktop;
@@ -21,7 +23,7 @@ namespace SystemBG.App;
 /// </summary>
 internal sealed class SelfTest
 {
-    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(80), StepLimit = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(110), StepLimit = TimeSpan.FromSeconds(5);
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private sealed record Check(string Name, bool Ok, string Detail);
@@ -44,6 +46,7 @@ internal sealed class SelfTest
         var desktop = new SelfTestDesktop();
         // 같은 폴더로 다시 실행해도 처음과 같은 조건에서 시작한다.
         runtime.Settings.Reset();
+        runtime.Settings.Patch(new JsonObject { ["general.language"] = "ko" }); // 문구를 확인하므로 Windows의 표시 언어와 무관하게 한다
         File.Delete(files.SnapshotPath);
         files.WriteLock(LayerLock.ForCurrentProcess() with { Pid = int.MaxValue }); // 지난번에 비정상 종료한 흔적
         using var app = new DesktopApp(desktop, runtime, sources, paths, files, options, version, log);
@@ -87,8 +90,15 @@ internal sealed class SelfTest
         await PickerAsync();
         await DragAsync();
         await SettingsAsync();
+        await CameraAsync();
+        await AdjustAsync();
+        await SettingsWindowAsync();
+        await LanguageAsync();
+        await PinAsync();
+        await PowerAsync();
         await SuspendAsync();
         await PauseAsync();
+        await DeepSleepAsync();
         await ExplorerRestartAsync();
         await RefusedAsync();
         await CrashAsync();
@@ -276,6 +286,186 @@ internal sealed class SelfTest
         await Task.Delay(800);
     }
 
+    /// <summary>바탕화면을 고정한 채로 하는 확대와 이동. 바탕화면이 쓰는 조작에는 반응하지 않아야 한다.</summary>
+    private async Task CameraAsync()
+    {
+        PixelPoint jupiter = Center("jupiter"), empty = new(jupiter.X, _desktop.Screen.Top + 60);
+        _desktop.Wheel(jupiter, 120);
+        await Task.Delay(300);
+        Add("Shift 없는 휠에는 그대로", await ZoomAsync() == 1, "바탕화면의 몫");
+        _desktop.Key = PointerRules.Shift;
+        _desktop.Wheel(new PixelPoint(_desktop.Screen.Left + 50, _desktop.Screen.Top + 50), 120);
+        await Task.Delay(200);
+        Add("아이콘 위의 휠에는 그대로", await ZoomAsync() == 1, "아이콘에서 물러남");
+        _desktop.Wheel(jupiter, 360);
+        await UntilAsync(async () => await ZoomAsync() > 1.9, "Shift+휠", 2);
+        _desktop.Key = 0;
+        await Task.Delay(250);
+        PixelPoint now = Center("jupiter");
+        Add("Shift+휠로 커서 밑을 확대", Math.Abs(now.X - jupiter.X) <= 2 && Math.Abs(now.Y - jupiter.Y) <= 2, $"{await ZoomAsync():0.00}배, 목성 {jupiter} → {now}");
+
+        PixelPoint sun = Center("sun");
+        await _desktop.MiddleDragAsync(empty, 80, 40);
+        await UntilAsync(() => Center("sun") is var c && Math.Abs(c.X - sun.X - 80) <= 2 && Math.Abs(c.Y - sun.Y - 40) <= 2, "가운데 단추 끌기", 2);
+        Add("가운데 단추로 끌어 이동", !_app.Panel.IsOpen, "80, 40px");
+        await UntilAsync(() => SavedZoom() > 1.9, "시점 저장", 3);
+        Add("시점을 모아서 저장", true, $"{SavedZoom():0.00}배");
+        await CaptureAsync(View, "zoomed");
+        _app.ResetView();
+        await UntilAsync(async () => await ZoomAsync() == 1 && SavedZoom() == 1, "시점 초기화", 2);
+        await Task.Delay(700);
+        Add("시점 초기화", Center("jupiter") is var home && Math.Abs(home.X - jupiter.X) <= 2, "처음 위치로 돌아옴");
+    }
+
+    private async Task AdjustAsync()
+    {
+        Add("단축키는 화면이 뜬 뒤에 등록", _desktop.RegisteredHotkey == Hotkey.Parse("ctrl+alt+z"), "Ctrl+Alt+Z");
+        _app.OnNotice(DesktopNative.WmHotkey, 1, 0);
+        await UntilAsync(() => _app.Adjusting is not null, "시점 조절 모드", 2);
+        ViewAdjust adjust = _app.Adjusting!;
+        Add("시점 조절 모드에서는 전역 입력을 풂", !_desktop.InputRegistered && _app.Setting<bool>("interaction.viewAdjust") && _desktop.ForegroundWindow == adjust.Surface, "바탕화면 위의 창이 직접 받음");
+
+        PixelPoint sun = Center("sun");
+        const int wheel = 0x20A, leftDown = 0x201, move = 0x200, leftUp = 0x202, keyDown = 0x100;
+        SendTo(adjust.Surface, wheel, 240 << 16, Pack(sun.X, sun.Y));
+        await UntilAsync(async () => await ZoomAsync() > 1.5, "휠 확대", 2);
+        SendTo(adjust.Surface, leftDown, 1, Pack(600, 300));
+        await Task.Delay(20);
+        SendTo(adjust.Surface, move, 1, Pack(570, 320));
+        await Task.Delay(20);
+        SendTo(adjust.Surface, move, 1, Pack(540, 340));
+        SendTo(adjust.Surface, leftUp, 0, Pack(540, 340));
+        await UntilAsync(() => Center("sun") is var c && Math.Abs(c.X - sun.X + 60) <= 2 && Math.Abs(c.Y - sun.Y - 40) <= 2, "왼쪽 단추 끌기", 2);
+        Add("시점 조절 모드의 휠과 끌기", !_app.Panel.IsOpen, $"{await ZoomAsync():0.00}배, -60, 40px");
+        using (var picture = new Bitmap(adjust.Bar.Width, adjust.Bar.Height))
+        {
+            adjust.Bar.DrawToBitmap(picture, new Rectangle(Point.Empty, picture.Size));
+            picture.Save(Path.Combine(_outDir, "adjust-bar.png"));
+        }
+
+        SendTo(adjust.Surface, keyDown, 0x1B, 0);
+        await UntilAsync(() => _app.Adjusting is null && _desktop.InputRegistered, "Esc", 2);
+        Add("Esc로 바로 고정", !_app.Setting<bool>("interaction.viewAdjust") && !_desktop.IsWindow(adjust.Surface), "창이 사라지고 입력을 다시 등록");
+
+        _app.SetAdjusting(true);
+        await UntilAsync(() => _app.Adjusting is { Settling: false }, "다시 켜기", 3);
+        _desktop.SwitchTo(_desktop.Progman);
+        await UntilAsync(() => _app.Adjusting is null && !_app.Setting<bool>("interaction.viewAdjust"), "바깥 누르기", 2);
+        Add("바깥을 누르면 고정", true, "설정도 꺼짐");
+        _app.ResetView();
+        await UntilAsync(async () => await ZoomAsync() == 1, "시점 초기화", 2);
+        await Task.Delay(700);
+    }
+
+    private async Task SettingsWindowAsync()
+    {
+        var watch = Stopwatch.StartNew();
+        _app.OpenSettings();
+        await UntilAsync(() => _app.SettingsWindow.View is { Session.IsReady: true }, "설정 창", 6);
+        UiView window = _app.SettingsWindow.View!;
+        await UntilAsync(async () => await EvalAsync(window, "document.querySelectorAll('#tabs button').length") == "7", "설정 창의 탭", 3);
+        Add("설정 창", window.Web.BrowserProcessId == View.Web.BrowserProcessId, $"{watch.ElapsedMilliseconds}ms, 브라우저 프로세스 공유");
+        await UntilAsync(async () => await EvalAsync(window, "document.visibilityState") == "visible", "설정 창 그리기", 2);
+        await CaptureAsync(window, "settings");
+
+        await ToggleAsync(window, "Windows를 시작할 때 실행");
+        await UntilAsync(() => _desktop.RunCommand is not null, "자동 시작 등록", 2);
+        string command = _desktop.RunCommand!;
+        await ToggleAsync(window, "Windows를 시작할 때 실행");
+        await UntilAsync(() => _desktop.RunCommand is null, "자동 시작 해제", 2);
+        Add("자동 시작은 사용자가 바꿀 때만", command.EndsWith("SystemBG.App.exe\" --autostart", StringComparison.OrdinalIgnoreCase), "가짜 레지스트리에 등록하고 지움");
+
+        await EvalAsync(window, "document.getElementById('tab-about').click(), [...document.querySelectorAll('#page-about button')].find(b => b.textContent.includes('Horizons')).click()");
+        await UntilAsync(() => _desktop.Opened.Count == 1, "외부 링크", 2);
+        Add("외부 링크는 허용 목록의 https만", _desktop.Opened[0] is { Scheme: "https" } link && link.Host.EndsWith("nasa.gov", StringComparison.Ordinal), _desktop.Opened[0].AbsoluteUri);
+        await CaptureAsync(window, "settings-about");
+
+        // 타임 머신: 설정 창에서 옮긴 시각이 바탕화면에 나타나고, 창을 닫으면 실시간으로 돌아온다.
+        PixelPoint earth = Center("earth");
+        await EvalAsync(window, "document.getElementById('tab-time').click(), (year => { year.value = '1990.25'; year.dispatchEvent(new Event('input')); year.dispatchEvent(new Event('change')); })(document.getElementById('year'))");
+        await UntilAsync(async () => (await EvalAsync(View, "document.getElementById('hud-date').textContent")).Contains("1990"), "시간 이동", 3);
+        await UntilAsync(() => Center("earth") != earth, "천체 이동", 3);
+        string badge = await EvalAsync(View, "document.getElementById('hud-mode').className");
+        Add("타임 머신", _app.IsSimulating && badge.Contains("sim"), await EvalAsync(View, "document.getElementById('hud-date').textContent"));
+        await CaptureAsync(window, "settings-time");
+        await EvalAsync(window, "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))");
+        await UntilAsync(() => !_app.SettingsWindow.IsOpen, "설정 창 닫기", 2);
+        await UntilAsync(async () => await EvalAsync(View, "document.getElementById('hud-mode').className") == "badge", "실시간 복귀", 2);
+        Add("설정 창을 닫으면 실시간으로", !_app.IsSimulating && _app.SettingsWindow.View is null, "창과 화면을 없앰");
+    }
+
+    private async Task LanguageAsync()
+    {
+        _app.Change("general.language", "en");
+        await UntilAsync(async () => (await EvalAsync(View, "document.getElementById('hud').textContent")).Contains("Live", StringComparison.OrdinalIgnoreCase), "영어", 3);
+        string status = _app.Status;
+        await CaptureAsync(View, "english");
+        _app.Change("general.language", "ko");
+        await UntilAsync(async () => (await EvalAsync(View, "document.getElementById('hud').textContent")).Contains("실시간"), "한국어", 3);
+        Add("한국어와 영어 전환", status == "Running", status);
+    }
+
+    private async Task PinAsync()
+    {
+        await ClickAsync(Center("jupiter"));
+        await UntilAsync(() => _app.Panel.IsShown, "패널", 4);
+        await EvalAsync(_app.Panel.View!, "document.querySelector('#panel .pin').click()");
+        await UntilAsync(() => _app.Panel.IsPinned, "고정", 2);
+        PixelRect at = _app.Panel.Bounds;
+        await ClickAsync(Empty());
+        await Task.Delay(300);
+        Add("고정하면 바깥을 눌러도 그대로", _app.Panel.IsShown && _app.Panel.Bounds == at, "열려 있음");
+        await ClickAsync(Center("saturn"));
+        await UntilAsync(async () => (await EvalAsync(_app.Panel.View!, "document.getElementById('panel').textContent")).Contains("Saturn"), "다른 천체", 3);
+        Add("고정한 채 다른 천체를 고르면 제자리에서 바뀜", (_app.Panel.Bounds.Left, _app.Panel.Bounds.Top) == (at.Left, at.Top), $"{_app.Panel.Bounds}");
+        _app.UserPaused = true;
+        await UntilAsync(() => !_app.Panel.IsShown, "쉴 때 치움", 2);
+        _app.UserPaused = false;
+        await UntilAsync(() => _app.Panel.IsShown && _app.Panel.IsPinned && _desktop.InputRegistered, "쉰 뒤 되돌림", 4);
+        await UntilAsync(async () => await EvalAsync(View, "document.getElementById('ring-select').hidden") == "False", "선택 고리", 2);
+        Add("쉬는 동안 치웠다가 되돌림", true, "선택 고리도 돌아옴");
+        _app.Panel.Close();
+        Add("닫으면 고정도 풀림", !_app.Panel.IsPinned && !_app.Panel.IsOpen, "저장하지 않음");
+    }
+
+    private async Task PowerAsync()
+    {
+        _desktop.Signals = new PolicySignals(OnBattery: true);
+        await UntilAsync(async () => await EvalAsync(View, "systemBg.status().fpsCap") == "30", "배터리", 3);
+        _desktop.Signals = new PolicySignals(EnergySaver: true, OnBattery: true);
+        await UntilAsync(async () => await EvalAsync(View, "systemBg.status().fpsCap") == "15", "절전 모드", 3);
+        _desktop.Signals = new PolicySignals();
+        await UntilAsync(async () => await EvalAsync(View, "systemBg.status().fpsCap === null") == "True", "전원 연결", 3);
+        Add("배터리와 절전 모드에서 FPS를 낮춤", _app.Layers.IsRendering, "30, 15, 제한 없음");
+    }
+
+    /// <summary>오래 쉬면 브라우저 프로세스까지 끝나고, 돌아오면 스스로 다시 띄운다.</summary>
+    private async Task DeepSleepAsync()
+    {
+        using var browser = Process.GetProcessById((int)View.Web.BrowserProcessId);
+        nint window = _app.Layers.Layers[0].Window.Handle;
+        _app.DeepSleepUnit = TimeSpan.FromMilliseconds(100);
+        _app.UserPaused = true;
+        await UntilAsync(() => _app.Layers.IsAsleep, "딥슬립", 6);
+        await UntilAsync(() => browser.HasExited, "브라우저 프로세스 종료", 8);
+        using var self = Process.GetCurrentProcess();
+        Color at = PixelAt(_app.Layers.Layers[0], new PixelRect(_desktop.Screen.Left, _desktop.Screen.Top, _desktop.Screen.Right, _desktop.Screen.Bottom), null);
+        Add("딥슬립: 화면 프로세스를 끝내고 그림만 남김", _app.Layers.Layers[0].Window.Handle == window && !_desktop.InputRegistered && _desktop.RegisteredHotkey is null,
+            $"상주 프로그램의 전용 메모리 {self.PrivateMemorySize64 / 1048576}MB, 가운데 색 {at.R},{at.G},{at.B}");
+        _app.DeepSleepUnit = TimeSpan.FromMinutes(1);
+        var watch = Stopwatch.StartNew();
+        _app.UserPaused = false;
+        await UntilAsync(() => _app.Layers.IsRendering && _desktop.InputRegistered, "깨어남", 10);
+        long waited = watch.ElapsedMilliseconds;
+        await UntilAsync(() => View.Session.HitRegions?.Regions.Any(r => r.Id == "jupiter") == true, "다시 그리기", 3);
+        await Task.Delay(300);
+        await ClickAsync(Center("jupiter"));
+        await UntilAsync(() => _app.Panel.IsShown, "깨어난 뒤 패널", 6);
+        Add("딥슬립에서 깨어나 다시 조작됨", _desktop.Order == "아이콘>레이어>배경", $"{waited}ms");
+        await ClickAsync(Empty());
+        await UntilAsync(() => !_app.Panel.IsOpen, "패널 닫기", 2);
+    }
+
     private async Task SuspendAsync()
     {
         await ClickAsync(Center("jupiter"));
@@ -426,6 +616,18 @@ internal sealed class SelfTest
         int x = bounds.Left + (int)region.Cx, y = bounds.Top + (int)region.Cy, r = (int)region.R;
         return new PixelRect(x - r, y - r, x + r, y + r);
     }
+
+    private async Task<double> ZoomAsync() => double.Parse(await EvalAsync(View, "systemBg.status().aim.zoom"), CultureInfo.InvariantCulture);
+
+    private double SavedZoom() => _app.Setting<JsonObject>("view.camera")["zoom"]!.Deserialize<double>();
+
+    private static void SendTo(nint window, int message, nint wParam, nint lParam) => DesktopNative.SendMessageTimeout(window, (uint)message, wParam, lParam, 0, 1000, out _);
+
+    private static nint Pack(int x, int y) => (nint)(((y & 0xFFFF) << 16) | (x & 0xFFFF));
+
+    /// <summary>설정 창에서 이름표가 <paramref name="label"/>인 확인란을 누른다.</summary>
+    private static Task<string> ToggleAsync(UiView window, string label) =>
+        EvalAsync(window, $"document.getElementById([...document.querySelectorAll('.row label')].find(l => l.textContent === '{label}').htmlFor).click()");
 
     private PixelPoint Center(string id) => Find(id) is var r ? new PixelPoint((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2) : default;
 

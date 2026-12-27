@@ -92,7 +92,8 @@ internal sealed class LayerWindow : NativeWindow, IDisposable
 
 internal static class Theme
 {
-    public static readonly Color Background = Color.FromArgb(5, 6, 10), Panel = Color.FromArgb(16, 18, 26);
+    public static readonly Color Background = Color.FromArgb(5, 6, 10), Panel = Color.FromArgb(16, 18, 26), Window = Color.FromArgb(11, 13, 20);
+    public static readonly Color Text = Color.FromArgb(226, 230, 240), Line = Color.FromArgb(58, 66, 88);
 }
 
 /// <summary>상세 패널 창. 작업 표시줄과 Alt+Tab에 나타나지 않는 최상위 팝업이라 레이어와 달리 키보드와 스크롤을 받는다.</summary>
