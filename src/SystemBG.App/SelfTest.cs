@@ -269,7 +269,7 @@ internal sealed class SelfTest
         await UntilAsync(() => _app.Icons.Calibration is not null, "아이콘 보정", 5);
         var calibration = _app.Icons.Calibration!.Value;
         Add("아이콘 보정", (calibration.Dx, calibration.Dy) == (SelfTestDesktop.IconDx, SelfTestDesktop.IconDy), $"dx {calibration.Dx}, dy {calibration.Dy}, 아이콘 {_app.Icons.Map!.Rects.Count}개");
-        await Task.Delay(700);
+        await SettledAsync();
         int band = _app.Icons.Map.Rects.Max(r => r.Right) - _desktop.Screen.Left;
         JsonNode hud = JsonNode.Parse(await EvalAsync(View, "JSON.stringify(document.getElementById('hud').getBoundingClientRect())"))!;
         Add("HUD가 아이콘을 피함", hud["left"]!.GetValue<double>() >= band, $"HUD 왼쪽 {hud["left"]}, 아이콘 띠 {band}px");
@@ -398,7 +398,8 @@ internal sealed class SelfTest
         await UntilAsync(() => _desktop.InputRegistered, "입력 재등록", 2);
         Add("상호작용을 끄면 입력 해제", true, "다시 켜면 등록");
         _app.Change("view.preset", "planets8");
-        await Task.Delay(800);
+        await Task.Delay(100);
+        await SettledAsync();
     }
 
     /// <summary>바탕화면을 고정한 채로 하는 확대와 이동. 바탕화면이 쓰는 조작에는 반응하지 않아야 한다.</summary>
@@ -415,7 +416,7 @@ internal sealed class SelfTest
         _desktop.Wheel(jupiter, 360);
         await UntilAsync(async () => await ZoomAsync() > 1.9, "Shift+휠", 2);
         _desktop.Key = 0;
-        await Task.Delay(250);
+        await SettledAsync();
         PixelPoint now = Center("jupiter");
         Add("Shift+휠로 커서 밑을 확대", Math.Abs(now.X - jupiter.X) <= 2 && Math.Abs(now.Y - jupiter.Y) <= 2, $"{await ZoomAsync():0.00}배, 목성 {jupiter} → {now}");
 
@@ -428,7 +429,7 @@ internal sealed class SelfTest
         await CaptureAsync(View, "zoomed");
         _app.ResetView();
         await UntilAsync(async () => await ZoomAsync() == 1 && SavedZoom() == 1, "시점 초기화", 2);
-        await Task.Delay(700);
+        await SettledAsync();
         Add("시점 초기화", Center("jupiter") is var home && Math.Abs(home.X - jupiter.X) <= 2, "처음 위치로 돌아옴");
     }
 
@@ -469,7 +470,7 @@ internal sealed class SelfTest
         Add("바깥을 누르면 고정", true, "설정도 꺼짐");
         _app.ResetView();
         await UntilAsync(async () => await ZoomAsync() == 1, "시점 초기화", 2);
-        await Task.Delay(700);
+        await SettledAsync();
     }
 
     private async Task SettingsWindowAsync()
@@ -675,9 +676,11 @@ internal sealed class SelfTest
 
     private async Task KillPageAsync()
     {
+        Task<string> crash = View.Web.CallDevToolsProtocolMethodAsync("Page.crash", "{}");
+        _ = crash.ContinueWith(t => t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default); // 늦게 온 실패는 기록에 남기지 않는다
         try
         {
-            await View.Web.CallDevToolsProtocolMethodAsync("Page.crash", "{}").WaitAsync(TimeSpan.FromMilliseconds(500));
+            await crash.WaitAsync(TimeSpan.FromMilliseconds(500));
         }
         catch (Exception ex) when (ex is TimeoutException or System.Runtime.InteropServices.COMException or InvalidOperationException or ArgumentException)
         {
@@ -730,6 +733,21 @@ internal sealed class SelfTest
         PixelRect bounds = _app.Layers.Layers[0].Target.Bounds;
         int x = bounds.Left + (int)region.Cx, y = bounds.Top + (int)region.Cy, r = (int)region.R;
         return new PixelRect(x - r, y - r, x + r, y + r);
+    }
+
+    /// <summary>
+    /// 천체의 위치가 멈출 때까지 기다린다. 시점은 0.6초 동안 움직이고 위치는 0.1초마다 오므로, 정해진 시간만 기다리면 컴퓨터가 바쁠 때 옛 위치를 읽는다.
+    /// </summary>
+    private async Task SettledAsync()
+    {
+        var watch = Stopwatch.StartNew();
+        int epoch;
+        do
+        {
+            epoch = View.Session.HitRegions?.Epoch ?? -1;
+            await Task.Delay(300);
+        }
+        while ((epoch == -1 || View.Session.HitRegions?.Epoch != epoch) && watch.Elapsed < StepLimit);
     }
 
     private async Task<double> ZoomAsync() => double.Parse(await EvalAsync(View, "systemBg.status().aim.zoom"), CultureInfo.InvariantCulture);

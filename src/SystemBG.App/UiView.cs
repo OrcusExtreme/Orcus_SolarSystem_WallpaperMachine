@@ -79,7 +79,7 @@ internal sealed class UiView : ISuspendableView, IDisposable
 
     public async Task<byte[]> CaptureAsync()
     {
-        using var stream = new MemoryStream();
+        var stream = new MemoryStream(); // 시간이 지나 포기해도 WebView2는 계속 여기에 쓰므로 닫지 않는다
         await Web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, stream).WaitAsync(CaptureTimeout);
         return stream.ToArray();
     }
