@@ -76,16 +76,16 @@
 위의 확인을 다시 하거나 다른 PC에서 할 때 쓴다. 준비:
 
 ```powershell
-.\.dotnet\dotnet.exe build SystemBG.sln -c Release
+.\.dotnet\dotnet.exe build OrcusSolarSystemWallpaperMachine.sln -c Release
 $env:DOTNET_ROOT = "$PWD\.dotnet"   # .NET 10 런타임을 시스템에 설치하지 않았을 때 필요하다. 감시 프로그램도 이 값을 물려받는다
-$app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
+$app = '.\src\OrcusSolarSystemWallpaperMachine.App\bin\Release\net10.0-windows\OrcusSolarSystemWallpaperMachine.App.exe'
 ```
 
 `$app`은 창 프로그램이라 PowerShell이 끝나기를 기다리지 않는다. 결과를 봐야 하는 명령에는 `| Out-Host`를 붙인다. 다른 라이브 배경화면 프로그램은 먼저 끈다.
 
 | 순서 | 명령이나 조작 | 볼 것 | 관련 항목 |
 |---|---|---|---|
-| 0 | `& $app --self-test "$env:TEMP\sbg-selftest" \| Out-Host; $LASTEXITCODE` | 약 25초 뒤 0. 화면에는 아무것도 나오지 않는다 | |
+| 0 | `& $app --self-test "$env:TEMP\orcus-selftest" \| Out-Host; $LASTEXITCODE` | 약 25초 뒤 0. 화면에는 아무것도 나오지 않는다 | |
 | 1 | `& $app --no-input --no-guardian` | 아이콘 뒤에 태양계가 보이고 깜박이지 않음. 이때는 호버와 클릭에 반응하지 않는다 | V-02 |
 | 2 | 1의 상태에서 아이콘 클릭, 더블클릭, 끌어 옮기기, 빈 곳에서 범위 선택, 우클릭 메뉴, 이름 바꾸기 | 앱을 껐을 때와 똑같음 | V-02, V-03 |
 | 3 | `& $app --quit \| Out-Host` | 원래 배경이 잔상 없이 돌아옴 | V-17 |
@@ -100,12 +100,12 @@ $app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
 | 12 | Win+L로 잠갔다가 풂, 모니터 끄기, 원격 데스크톱 접속 | 돌아오면 다시 움직임. 원격 접속 중에는 쉼 | V-18 |
 | 13 | 배율이나 해상도를 바꿈 | 레이어가 화면에 맞고 작업 표시줄을 피함 | V-04 |
 | 14 | 작업 관리자에서 "Windows 탐색기" 다시 시작 | 약 5초 안에 다시 붙음 | V-14 |
-| 15 | 작업 관리자에서 `SystemBG.App.exe` 작업 끝내기 | 잔상이 지워지고 몇 초 뒤 다시 시작됨. 10분 안에 세 번이면 안전 모드(트레이만)로 뜸 | V-17 |
+| 15 | 작업 관리자에서 `OrcusSolarSystemWallpaperMachine.App.exe` 작업 끝내기 | 잔상이 지워지고 몇 초 뒤 다시 시작됨. 10분 안에 세 번이면 안전 모드(트레이만)로 뜸 | V-17 |
 | 16 | `& $app --restore \| Out-Host` | "결과: 복원 완료"가 나오고 원래 배경이 돌아옴. 여러 번 실행해도 같음. 잔상이 남으면 `--reapply-wallpaper`를 붙임 | V-17 |
 
 앱을 켜면 위치 자료를 갱신하려고 JPL Horizons에 요청을 보낸다. 요청 간격과 하루 상한이 있고, 받기 전이거나 연결이 없으면 근사 위치를 "근사"라고 표시한다.
 
-이상하면 먼저 `& $app --restore | Out-Host`를 실행한다. 기록은 `%LOCALAPPDATA%\SystemBG\logs`에 있고 트레이 메뉴에서도 열 수 있다.
+이상하면 먼저 `& $app --restore | Out-Host`를 실행한다. 기록은 `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine\logs`에 있고 트레이 메뉴에서도 열 수 있다.
 
 | 기록 | 뜻 |
 |---|---|

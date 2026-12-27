@@ -1,14 +1,14 @@
-# System BG — Windows 11 실시간 인터랙티브 태양계 바탕화면
+# Orcus SolarSystem WallpaperMachine — Windows 11 실시간 인터랙티브 태양계 바탕화면
 ## 마스터 구현 계획서 (IMPLEMENTATION_PLAN)
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 1.0.9 |
+| 문서 버전 | 1.0.10 |
 | 기준일 | 2026-12-26 (KST) |
 | 상태 | 구현 착수 승인본 — Phase 0부터 순서대로 실행 |
-| 코드네임 / 제품 가칭 | ORCUS / **System BG** |
-| 저장소 루트 | `d:\PROJECT_ORCUS\System_BG` (문서 작성 시점 기준 빈 디렉터리, 신규 프로젝트) |
-| 루트 네임스페이스 | `SystemBG.*` |
+| 코드네임 / 제품명 | ORCUS / **Orcus SolarSystem WallpaperMachine** |
+| 저장소 루트 | 폴더 이름은 정해 두지 않는다. 빌드와 스크립트가 이름에 기대지 않는다(문서 작성 시점 기준 빈 디렉터리, 신규 프로젝트) |
+| 루트 네임스페이스 | `OrcusSolarSystemWallpaperMachine.*` |
 | 1차 개발·검증 머신 | Windows 11 Home 10.0.26200 (25H2), i5-7500 / 16GB / GTX 1050 / 1920×1080 60Hz |
 
 ### 문서 규약
@@ -116,18 +116,18 @@
 
 | 모듈 ID | 이름 | 프로젝트 | 책임 |
 |---|---|---|---|
-| M-HOST | Host / App Core | `SystemBG.Host` | 컴포지션 루트, 스레드·수명주기, CLI, 단일 인스턴스 |
-| M-LAYER | Desktop Layer Manager | `SystemBG.Desktop` | 토폴로지 탐지·바인딩·재바인딩, 모니터/DPI, Safe Zone, 복원 |
-| M-INPUT | Input Router | `SystemBG.Input` | Raw Input/LL 훅, 링 버퍼, 게이팅, 히트테스트, 포인터 FSM |
-| M-ICON | Icon Guard | `SystemBG.Input` | 아이콘 점유 맵(IFolderView), 무효화, 폴백 전략 |
-| M-EPH | Ephemeris Engine | `SystemBG.Ephemeris` | 시간계, Horizons 클라이언트, 케플러 전파, 샘플 스토어, 스케줄러 |
-| M-DATA | Local Cache / DB | `SystemBG.Data` | SQLite(app/cache/seed), 마이그레이션, 카탈로그 임포트 |
-| M-IPC | IPC Bridge | `SystemBG.Ipc` | 메시지 봉투, 스키마 검증, 라우팅, WebView별 구독 |
+| M-HOST | Host / App Core | `OrcusSolarSystemWallpaperMachine.Host` | 컴포지션 루트, 스레드·수명주기, CLI, 단일 인스턴스 |
+| M-LAYER | Desktop Layer Manager | `OrcusSolarSystemWallpaperMachine.Desktop` | 토폴로지 탐지·바인딩·재바인딩, 모니터/DPI, Safe Zone, 복원 |
+| M-INPUT | Input Router | `OrcusSolarSystemWallpaperMachine.Input` | Raw Input/LL 훅, 링 버퍼, 게이팅, 히트테스트, 포인터 FSM |
+| M-ICON | Icon Guard | `OrcusSolarSystemWallpaperMachine.Input` | 아이콘 점유 맵(IFolderView), 무효화, 폴백 전략 |
+| M-EPH | Ephemeris Engine | `OrcusSolarSystemWallpaperMachine.Ephemeris` | 시간계, Horizons 클라이언트, 케플러 전파, 샘플 스토어, 스케줄러 |
+| M-DATA | Local Cache / DB | `OrcusSolarSystemWallpaperMachine.Data` | SQLite(app/cache/seed), 마이그레이션, 카탈로그 임포트 |
+| M-IPC | IPC Bridge | `OrcusSolarSystemWallpaperMachine.Ipc` | 메시지 봉투, 스키마 검증, 라우팅, WebView별 구독 |
 | M-RENDER | WebView2 Renderer | `src/ui` (layer) | WebGL2 씬, 스케일/투영, 라벨, HUD, 히트 영역 발행 |
 | M-UI | Tooltip / Panel / Settings | `src/ui` (panel, settings) | 툴팁, 상세 패널, 설정, 타임 머신, i18n |
-| M-POLICY | Power / Policy Monitor | `SystemBG.Policy` | 전체화면·가림·전원·세션 감지, FPS 정책 FSM |
-| M-TRAY | Tray / Companion | `SystemBG.Host` | 트레이 아이콘·메뉴, 패널/설정 창 호스팅 |
-| M-GUARD | Guardian | `SystemBG.Guardian` | 프로세스 감시, 비정상 종료 시 바탕화면 복원·재기동 |
+| M-POLICY | Power / Policy Monitor | `OrcusSolarSystemWallpaperMachine.Policy` | 전체화면·가림·전원·세션 감지, FPS 정책 FSM |
+| M-TRAY | Tray / Companion | `OrcusSolarSystemWallpaperMachine.Host` | 트레이 아이콘·메뉴, 패널/설정 창 호스팅 |
+| M-GUARD | Guardian | `OrcusSolarSystemWallpaperMachine.Guardian` | 프로세스 감시, 비정상 종료 시 바탕화면 복원·재기동 |
 | M-PKG | Packaging | `installer/`, `build/` | 설치본, 포터블, 제거, 복구 스크립트 |
 
 ## 1.8 요구사항 추적 매트릭스 (RTM)
@@ -313,10 +313,10 @@
 ### ADR-011 — 프로세스 모델과 크래시 안전: Guardian(Native AOT) + 잠금 파일 + 복원 CLI
 
 - **상태**: 확정 (세부 §3.7)
-- **결정**: 초소형 감시 프로세스 `SystemBG.Guardian.exe`가 Host를 기동·감시한다. Host 비정상 종료 시 바탕화면을 복원하고 크래시 루프 한도 내에서 재기동한다. 추가로 `layer.lock` 잠금 파일(다음 기동 시 잔재 정리), `SystemBG.App.exe --restore`, `scripts/portable/Restore-Desktop.ps1`을 제공한다.
+- **결정**: 초소형 감시 프로세스 `OrcusSolarSystemWallpaperMachine.Guardian.exe`가 Host를 기동·감시한다. Host 비정상 종료 시 바탕화면을 복원하고 크래시 루프 한도 내에서 재기동한다. 추가로 `layer.lock` 잠금 파일(다음 기동 시 잔재 정리), `OrcusSolarSystemWallpaperMachine.App.exe --restore`, `scripts/portable/Restore-Desktop.ps1`을 제공한다.
 - **근거**: 작업 관리자 강제 종료처럼 프로세스 내부 핸들러가 돌 수 없는 경우까지 "깨끗한 복원"을 보장하려면 외부 프로세스가 필요.
 - **대안**: Native AOT 링크 도구(MSVC)가 없는 빌드 환경에서는 Guardian을 일반 R2R 실행 파일로 빌드(메모리 Est. 15~20MB).
-- **구현(1.0.5)**: 상주 앱이 먼저 뜨고 `SystemBG.Guardian.exe --watch <프로세스 번호>`를 시작한다. 일반 .NET 실행 파일이며, 1.0.6의 배포본도 Native AOT가 아니라 상주 앱과 같은 자체 포함 런타임을 함께 쓴다. MSVC 링크 도구가 없는 환경에서도 만들 수 있게 하려는 것이다.
+- **구현(1.0.5)**: 상주 앱이 먼저 뜨고 `OrcusSolarSystemWallpaperMachine.Guardian.exe --watch <프로세스 번호>`를 시작한다. 일반 .NET 실행 파일이며, 1.0.6의 배포본도 Native AOT가 아니라 상주 앱과 같은 자체 포함 런타임을 함께 쓴다. MSVC 링크 도구가 없는 환경에서도 만들 수 있게 하려는 것이다.
 
 ### ADR-012 — 다중 모니터: Per-Monitor 레이어 창, 기본값 "주 모니터만"
 
@@ -327,7 +327,7 @@
 ### ADR-013 — 패키징: 사용자 단위 Inno Setup 설치본 + 포터블 ZIP
 
 - **상태**: 확정 (세부 §10.7)
-- **결정**: 관리자 권한 없는 per-user 설치(`%LOCALAPPDATA%\Programs\SystemBG`), 데이터는 `%LOCALAPPDATA%\SystemBG`. 포터블은 실행 파일 옆 `portable.flag` 존재 시 `.\data`를 사용. 자동 시작은 `HKCU\...\Run`. 코드 서명은 공개 배포 시 필수(§12.2).
+- **결정**: 관리자 권한 없는 per-user 설치(`%LOCALAPPDATA%\Programs\OrcusSolarSystemWallpaperMachine`), 데이터는 `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine`. 포터블은 실행 파일 옆 `portable.flag` 존재 시 `.\data`를 사용. 자동 시작은 `HKCU\...\Run`. 코드 서명은 공개 배포 시 필수(§12.2).
 - **기각**: MSIX(서명 인증서 필수, 패키지 가상화가 셸 통합 진단을 복잡하게 함), MSI/WiX(per-user 시나리오에 과함).
 
 ### ADR-014 — 유휴 렌더링: 이벤트 구동(온디맨드), 연속 루프 금지
@@ -360,12 +360,12 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────────┐
-│ SystemBG.Guardian.exe  (Native AOT, 목표 < 5MB)                                           │
+│ OrcusSolarSystemWallpaperMachine.Guardian.exe  (Native AOT, 목표 < 5MB)                   │
 │  · Host 기동/프로세스 핸들 대기 → 비정상 종료 시 바탕화면 복원 + 재기동(크래시 루프 제한)   │
 └───────────────▲──────────────────────────────────────────────────────────────────────────┘
                 │ spawn / WaitForSingleObject / named pipe(제어)
 ┌───────────────┴──────────────────────────────────────────────────────────────────────────┐
-│ SystemBG.exe  (Host · .NET 10 · x64 · PerMonitorV2 · asInvoker)                           │
+│ OrcusSolarSystemWallpaperMachine.exe  (Host · .NET 10 · x64 · PerMonitorV2 · asInvoker)   │
 │                                                                                          │
 │  ┌──────────────┐  ┌─────────────────────┐  ┌────────────────────┐  ┌─────────────────┐  │
 │  │ App Core     │  │ Desktop Layer Mgr   │  │ Input Router       │  │ Power/Policy    │  │
@@ -450,7 +450,7 @@ Desktop (#32769)
 └─ Progman  (WS_EX_NOREDIRECTIONBITMAP)
    ├─ SHELLDLL_DefView                      ← 아이콘 (최상위 자식)
    │  └─ SysListView32 "FolderView"
-   ├─ [ SystemBG.Layer 창 (모니터별) ]       ★ 이 사이에 삽입: WS_CHILD | WS_EX_LAYERED(SetParent 뒤에 적용)
+   ├─ [ OrcusSolarSystemWallpaperMachine.Layer 창 (모니터별) ]  ★ 이 사이에 삽입: WS_CHILD | WS_EX_LAYERED(SetParent 뒤에 적용)
    └─ WorkerW                               ← 정적 배경 (최하위 자식)
 ```
 
@@ -541,7 +541,7 @@ function Detect(progman) -> DesktopBinding
 
 미래의 Windows 업데이트가 두 토폴로지를 모두 무효화할 경우의 탈출구.
 
-- 숨김 WebView로 씬을 렌더 → `CapturePreviewAsync(PNG)` → `%LOCALAPPDATA%\SystemBG\snapshot\wall.png` → `IDesktopWallpaper::SetWallpaper(monitorId, path)`. 갱신 주기 10분.
+- 숨김 WebView로 씬을 렌더 → `CapturePreviewAsync(PNG)` → `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine\snapshot\wall.png` → `IDesktopWallpaper::SetWallpaper(monitorId, path)`. 갱신 주기 10분.
 - 진입 전 `IDesktopWallpaper`로 모니터별 원래 경로·위치·배경색·슬라이드쇼 여부를 `restore_state.json`에 백업, 종료/복원 시 그대로 되돌린다.
 - 이 모드에서는 Hover/Click 비활성(트레이 메뉴와 설정만 사용 가능).
 - 사용자 배경화면 설정을 바꾸는 유일한 기능이므로 **자동 전환하지 않고** 트레이 알림에서 승인받는다(INV-6).
@@ -552,7 +552,7 @@ function Detect(progman) -> DesktopBinding
 
 | 항목 | 값 | 이유 |
 |---|---|---|
-| 창 클래스 | `SystemBG.Layer` (`CS_OWNDC` 없음, 배경 브러시 = 기준색 `#05060A`) | WebView 미표시 순간에도 흰 깜박임 없음 |
+| 창 클래스 | `OrcusSolarSystemWallpaperMachine.Layer` (`CS_OWNDC` 없음, 배경 브러시 = 기준색 `#05060A`) | WebView 미표시 순간에도 흰 깜박임 없음 |
 | 생성 절차 | ① `WS_POPUP` 숨김으로 생성 → ② 스타일을 `WS_CHILD`로 교체 → ③ `SetParent` → ④ (Raised) `WS_EX_LAYERED` 설정 + `SetLayeredWindowAttributes(0, 255, LWA_ALPHA)` → ⑤ `SetWindowPos`(위치·Z-order) → ⑥ 표시 → ⑦ `RedrawWindow(RDW_INVALIDATE\|RDW_ERASE\|RDW_ALLCHILDREN\|RDW_UPDATENOW)`로 배경까지 다시 그리기 | `SetParent`로 top-level을 자식으로 바꿀 때의 문서화된 스타일 전환 순서. **③과 ④의 순서는 바꿀 수 없다.** 25H2 실측에서 ④를 먼저 하면 화면 픽셀 0/16(합성 누락), ③ 뒤에 하면 16/16이었다. 이미 앞에서 적용했다면 다시 그리거나 같은 스타일을 다시 넣어도 낫지 않고, 스타일을 뗐다가 다시 붙여야 한다. 스타일이 바뀌면 표면이 새로 생기므로 ⑦이 없으면 빈 창이 남는다 |
 | `app.manifest` | 레이어 창을 만드는 실행 파일마다 `supportedOS`(Windows 10/11 GUID `{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}`) 선언 **필수** | 선언이 없으면 자식 창의 `WS_EX_LAYERED`가 받아들여지지 않고 `SetLayeredWindowAttributes`가 오류 87로 실패한다 |
 | `WS_DISABLED` | 항상 설정 | 비활성 창은 히트테스트에서 제외되어 마우스 입력이 부모(=바탕화면)로 간다. 레이어가 실제 입력을 받는 일이 없게 하는 이중 안전장치(INV-1) `[V-03]` |
@@ -706,20 +706,20 @@ diff 적용 규칙: `removed` → 해당 레이어 창·컨트롤러 폐기, 그
 |---|---|---|
 | L1 프로세스 내부 | `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`, `SetUnhandledExceptionFilter`에서 3.7.1의 4~5단계를 최선 노력으로 실행 | 관리 예외, 일부 네이티브 예외 |
 | L2 **Guardian** | Host 프로세스 핸들을 대기. 종료 코드가 0이 아니거나 `layer.lock`이 남아 있으면: ① 5a→5b 실행 ② 정적 스냅샷 모드였다면 원복 ③ 크래시 루프 한도(10분 내 3회) 안에서 Host 재기동(`--recovered`) ④ 한도 초과 시 재기동 중단 + 다음 실행을 안전 모드로 표시 | 강제 종료, FailFast, 스택 오버플로, 드라이버발 크래시 |
-| L3 잠금 파일 | `%LOCALAPPDATA%\SystemBG\run\layer.lock` = `{pid, startTime, topology, parentHwnd, layerHwnds, snapshotMode}`. 기동 시 낡은 잠금(해당 PID가 없거나 시작 시각 불일치)이 있으면 **바인딩 전에** 복원 루틴 실행 | Guardian까지 죽은 경우, 정전 |
-| L4 수동 복구 | `SystemBG.App.exe --restore`(실행 중이면 끝내고 복원만 수행), `Restore-Desktop.ps1`(앱이 없거나 실패하면 Windows에 배경을 다시 읽도록 요청), `Remove-SystemBG.ps1`(자동 시작 항목과 자료 제거), 트레이 메뉴 "바탕화면에 다시 붙이기" | 사용자 개입 |
+| L3 잠금 파일 | `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine\run\layer.lock` = `{pid, startTime, topology, parentHwnd, layerHwnds, snapshotMode}`. 기동 시 낡은 잠금(해당 PID가 없거나 시작 시각 불일치)이 있으면 **바인딩 전에** 복원 루틴 실행 | Guardian까지 죽은 경우, 정전 |
+| L4 수동 복구 | `OrcusSolarSystemWallpaperMachine.App.exe --restore`(실행 중이면 끝내고 복원만 수행), `Restore-Desktop.ps1`(앱이 없거나 실패하면 Windows에 배경을 다시 읽도록 요청), `Remove-OrcusSolarSystemWallpaperMachine.ps1`(자동 시작 항목과 자료 제거), 트레이 메뉴 "바탕화면에 다시 붙이기" | 사용자 개입 |
 
 Host 창이 파괴되면 창 계층 자체는 커널이 정리한다(자식 창은 프로세스 종료 시 파괴). 따라서 크래시 후 남는 잔재는 "배경 표면의 마지막 프레임 잔상"뿐이고, 위 복원의 실질 작업은 배경 다시 그리기다.
 
 ### 3.7.3 Guardian 사양
 
 ```text
-SystemBG.Guardian.exe --watch <pid> [--portable]        // 1.0.5: 상주 앱이 자신의 번호를 넘겨 시작한다. 1.0.6: 아래의 덤프 변수는 설정하지 않는다(§8.5.6)
+OrcusSolarSystemWallpaperMachine.Guardian.exe --watch <pid> [--portable]        // 1.0.5: 상주 앱이 자신의 번호를 넘겨 시작한다. 1.0.6: 아래의 덤프 변수는 설정하지 않는다(§8.5.6)
 
 main:
-    mutex "Local\SystemBG.Guardian.{guid}" 획득 실패 → 종료
+    mutex "Local\OrcusSolarSystemWallpaperMachine.Guardian.{guid}" 획득 실패 → 종료
     env: DOTNET_DbgEnableMiniDump=1, DOTNET_DbgMiniDumpType=1,
-         DOTNET_DbgMiniDumpName=%LOCALAPPDATA%\SystemBG\dumps\host_%p_%t.dmp   // 관리 크래시 덤프
+         DOTNET_DbgMiniDumpName=%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine\dumps\host_%p_%t.dmp   // 관리 크래시 덤프
     loop:
         h ← CreateProcess(host, args)
         WaitForSingleObject(h, INFINITE)
@@ -1608,7 +1608,7 @@ RefreshScheduler:
 | 서킷 브레이커 | Closed → (연속 5회 실패 또는 최근 10건 중 실패율 > 50%) → **Open 15분** → HalfOpen(탐침 1건) → 성공 시 Closed / 실패 시 Open(지속 시간 2배, 상한 6h) |
 | 레이트 리미터 | 동시 1, 최소 간격 1.5s, 분당 20건, 일 200건(토큰 버킷). JPL 측 공식 한도는 `[V-11]`에서 확인하고 더 엄격한 쪽을 적용 |
 | HTTP | HTTP/2, `Accept-Encoding: gzip`, `Accept: application/json`, 응답 최대 4MB, 리다이렉트는 동일 호스트만 |
-| User-Agent | `SystemBG/<version> (Windows; desktop-wallpaper)` + 배포자가 설정한 연락 URL(선택). **사용자 식별 정보는 넣지 않는다** |
+| User-Agent | `OrcusSolarSystemWallpaperMachine/<version> (Windows; desktop-wallpaper)` + 배포자가 설정한 연락 URL(선택). **사용자 식별 정보는 넣지 않는다** |
 | 무결성 | 서버가 `ETag`를 주면 저장 후 `If-None-Match` 조건부 요청(304 → `not_modified`). Horizons처럼 주지 않는 경우(예상 `[V-11]`) `$$SOE…$$EOE` 블록의 SHA-256을 저장해 변경 여부 판단 |
 | TLS | OS 기본 체인 검증, TLS 1.2 이상, 호스트 허용 목록(`ssd.jpl.nasa.gov`, 빌드 도구는 `ssd-api.jpl.nasa.gov` 추가). 핀닝 없음(인증서 교체 대응) |
 
@@ -1634,7 +1634,7 @@ RefreshScheduler:
 | 구분 | 정적 카탈로그 | 동적 천체력 |
 |---|---|---|
 | 내용 | 한/영 명칭, 분류, 발견 정보, 물리 제원, 색상/알베도, 텍스처 키, 위성 관계, 탐사 이력, 설명, Horizons 지정자, 격자 간격·TTL | 상태 벡터 샘플, 커버리지, 궤도해 ID, 수신 이력 |
-| 원본 | `catalog/*.json`(앱 동봉) + `%LOCALAPPDATA%\SystemBG\catalog.d\*.json`(사용자) | Horizons 응답, `seed.db` |
+| 원본 | `catalog/*.json`(앱 동봉) + `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine\catalog.d\*.json`(사용자) | Horizons 응답, `seed.db` |
 | 저장 | `app.db`(임포트된 사본) | `cache.db`, `seed.db` |
 | 변경 주기 | 앱 릴리스·사용자 편집 | 일~월 |
 | 손상 시 | JSON에서 재임포트 | `cache.db` 삭제 후 재생성(시드로 즉시 동작) |
@@ -2098,7 +2098,7 @@ RenderScheduler
 **구현(1.0.6)**: 설정, 시점 조절 모드, 시점 초기화, 현재 시각으로 돌아가기(시뮬레이션 중일 때만), 쉬기, 바탕화면에 다시 붙이기, 범위·거리·각도·모니터, 마우스로 천체 고르기, 기록 폴더 열기, 끝내기가 있다. 아래의 게임 모드, 데이터 지금 갱신, 진단 정보 복사는 만들지 않았다.
 
 ```
- System BG  ─ 실시간 · JPL Horizons 캐시(2026-12-26 갱신)     ← 상태 줄(비활성 항목)
+ Orcus SolarSystem WallpaperMachine  ─ 실시간 · JPL Horizons 캐시(2026-12-26 갱신)     ← 상태 줄(비활성 항목)
  ───────────────────────────────────────────────
  ⏸ 일시정지 / ▶ 재개
  뷰 프리셋            ▸  내태양계 │ ● 8행성 표준 │ Kuiper+ │ 심우주
@@ -2382,15 +2382,15 @@ visibleFraction ← area(region) / area(m.rcWork)
 
 ### 8.5.3 콘텐츠 오리진과 CSP
 
-- **`file://` 금지.** UI는 가상 호스트 매핑으로만 로드: `SetVirtualHostNameToFolderMapping("app.systembg.example", "<설치>\ui", CoreWebView2HostResourceAccessKind.Deny)`. 예약 TLD `.example` 사용. 첫 로드 지연이 관측되면 `WebResourceRequested` 직접 서빙으로 전환 `[V-15]`.
-- 사용자 텍스처: `user.systembg.example` → `%LOCALAPPDATA%\SystemBG\catalog.d\textures`(Host가 매직 바이트·크기 검증을 통과시킨 파일만 카탈로그에 노출).
+- **`file://` 금지.** UI는 가상 호스트 매핑으로만 로드: `SetVirtualHostNameToFolderMapping("app.orcussolarsystemwallpapermachine.example", "<설치>\ui", CoreWebView2HostResourceAccessKind.Deny)`. 예약 TLD `.example` 사용. 첫 로드 지연이 관측되면 `WebResourceRequested` 직접 서빙으로 전환 `[V-15]`.
+- 사용자 텍스처: `user.orcussolarsystemwallpapermachine.example` → `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine\catalog.d\textures`(Host가 매직 바이트·크기 검증을 통과시킨 파일만 카탈로그에 노출).
 
 ```html
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
   script-src 'self';
   style-src 'self';
-  img-src 'self' https://user.systembg.example data: blob:;
+  img-src 'self' https://user.orcussolarsystemwallpapermachine.example data: blob:;
   font-src 'self';
   connect-src 'none';
   worker-src 'self';
@@ -2406,7 +2406,7 @@ visibleFraction ← area(region) / area(m.rcWork)
 다층 방어(Host 측):
 
 ```text
-NavigationStarting   : uri가 https://app.systembg.example/ 로 시작하지 않으면 Cancel
+NavigationStarting   : uri가 https://app.orcussolarsystemwallpapermachine.example/ 로 시작하지 않으면 Cancel
 NewWindowRequested   : 항상 Handled = true (새 창 금지)
 WebResourceRequested : 필터 "*" 등록 → 허용 오리진 외 요청은 403 응답으로 대체
 WebMessageReceived   : args.Source 오리진 검사 → 봉투·스키마 검증 → 라우팅
@@ -2428,8 +2428,8 @@ FrameNavigationStarting : 항상 Cancel (iframe 금지)
 ### 8.5.5 최소 권한 실행
 
 - 매니페스트 `requestedExecutionLevel level="asInvoker" uiAccess="false"`. 관리자 권한을 요구하는 기능 없음.
-- 쓰기 위치: `%LOCALAPPDATA%\SystemBG\`(데이터·로그·덤프), `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`(자동 시작)뿐.
-- 수신 대기 소켓 없음. 프로세스 간 통신은 로컬 명명 파이프 `\\.\pipe\SystemBG.Control.<SID 해시>`(현재 사용자 전용 ACL, 원격 접속 거부 `PIPE_REJECT_REMOTE_CLIENTS`).
+- 쓰기 위치: `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine\`(데이터·로그·덤프), `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`(자동 시작)뿐.
+- 수신 대기 소켓 없음. 프로세스 간 통신은 로컬 명명 파이프 `\\.\pipe\OrcusSolarSystemWallpaperMachine.Control.<SID 해시>`(현재 사용자 전용 ACL, 원격 접속 거부 `PIPE_REJECT_REMOTE_CLIENTS`).
 - 방화벽 관점: 아웃바운드 HTTPS(443) → `ssd.jpl.nasa.gov`만. 차단되어도 기능 손실 없음(INV-4).
 - 높은 무결성(관리자) 창 위의 입력은 OS가 전달하지 않는다 — 의도된 동작으로 받아들이고 우회하지 않는다.
 
@@ -2456,17 +2456,17 @@ FrameNavigationStarting : 항상 Cancel (iframe 금지)
 
 | 폴더 | 내용 |
 |---|---|
-| `src/SystemBG.Desktop` | 결합(`Binding`), 아이콘 지도(`Icons`), 배치(`Layout`), 입력(`Input`), 정책(`Policy`), 잠금 파일과 복원(`Guard`). 바탕화면과 전역 입력을 건드리는 코드는 모두 여기에 둔다 |
-| `src/SystemBG.App` | 상주 프로그램: 레이어 창과 패널 창, WebView2 수명, 트레이, 명령줄, 자체 점검 |
-| `src/SystemBG.Guardian` | 감시 프로그램 |
+| `src/OrcusSolarSystemWallpaperMachine.Desktop` | 결합(`Binding`), 아이콘 지도(`Icons`), 배치(`Layout`), 입력(`Input`), 정책(`Policy`), 잠금 파일과 복원(`Guard`). 바탕화면과 전역 입력을 건드리는 코드는 모두 여기에 둔다 |
+| `src/OrcusSolarSystemWallpaperMachine.App` | 상주 프로그램: 레이어 창과 패널 창, WebView2 수명, 트레이, 명령줄, 자체 점검 |
+| `src/OrcusSolarSystemWallpaperMachine.Guardian` | 감시 프로그램 |
 | `scripts` | `publish-portable.ps1`(배포본), `measure-app.ps1`(CPU·메모리·GPU·핸들), `measure-clicks.ps1`(실제 클릭 1,000회) |
 | `scripts/portable` | 배포본에 넣는 사용 안내, 복구 스크립트, 제거 스크립트 |
-| `src/SystemBG.Host` | 읽기 전용 관찰과 진단, 상주 서비스 조립, 잠근 WebView2 설정(`UiWebView`) |
+| `src/OrcusSolarSystemWallpaperMachine.Host` | 읽기 전용 관찰과 진단, 상주 서비스 조립, 잠근 WebView2 설정(`UiWebView`) |
 
 런타임 데이터 폴더의 화면 자료는 `webview2\desktop`, 마지막 화면은 `run\snapshot.png`다.
 ```
-System_BG/
-├─ SystemBG.sln                          전체 C# 프로젝트 솔루션
+<저장소 루트>/
+├─ OrcusSolarSystemWallpaperMachine.sln  전체 C# 프로젝트 솔루션
 ├─ global.json                           .NET SDK 10 버전 고정
 ├─ Directory.Build.props                 공통 빌드 속성(Nullable, 경고=오류, 결정적 빌드, 분석기)
 ├─ Directory.Packages.props              중앙 패키지 버전 관리(+ packages.lock.json)
@@ -2504,7 +2504,7 @@ System_BG/
 ├─ seed/                                 seed.db — CatalogBuilder 산출물(릴리스 아티팩트, 저장소에는 해시만)
 │
 ├─ src/
-│  ├─ SystemBG.Core/
+│  ├─ OrcusSolarSystemWallpaperMachine.Core/
 │  │  ├─ Result.cs                       예외 없는 성공/실패 결과 타입
 │  │  │                                  (시계 추상화는 .NET의 TimeProvider를 쓴다: 벽시계·단조 시계·타이머를 함께 주입)
 │  │  ├─ AppPaths.cs                     데이터·로그·덤프·포터블 경로 결정
@@ -2517,7 +2517,7 @@ System_BG/
 │  │  ├─ Threading/Debouncer.cs          이벤트 디바운스/스로틀
 │  │  └─ Geometry/RectI.cs, PointI.cs    정수 픽셀 기하
 │  │
-│  ├─ SystemBG.Data/
+│  ├─ OrcusSolarSystemWallpaperMachine.Data/
 │  │  ├─ SqliteConnectionFactory.cs      app/cache/seed ATTACH, PRAGMA 설정
 │  │  ├─ Migrations/MigrationRunner.cs   전진 전용 마이그레이션 실행·백업
 │  │  ├─ Migrations/app/0001_init.sql    app.db 초기 스키마
@@ -2535,7 +2535,7 @@ System_BG/
 │  │  ├─ Settings/SettingsService.cs     설정 읽기/쓰기/검증/변경 이벤트
 │  │  └─ Maintenance/RetentionJob.cs, DbRecovery.cs  보존 정책, 손상 복구
 │  │
-│  ├─ SystemBG.Ephemeris/
+│  ├─ OrcusSolarSystemWallpaperMachine.Ephemeris/
 │  │  ├─ Time/TimeScales.cs              UTC↔JD↔TT↔TDB 변환
 │  │  ├─ Time/LeapSecondTable.cs, DeltaT.cs  윤초표, ΔT 근사
 │  │  ├─ Time/ClockDiscontinuityMonitor.cs   시계 변경·불연속 감지
@@ -2560,7 +2560,7 @@ System_BG/
 │  │  ├─ RefreshScheduler.cs             TTL·창·우선순위 갱신 스케줄
 │  │  └─ NetworkStatus.cs                연결·종량제 상태
 │  │
-│  ├─ SystemBG.Desktop/
+│  ├─ OrcusSolarSystemWallpaperMachine.Desktop/
 │  │  ├─ NativeMethods.txt               CsWin32 생성 대상 API 목록
 │  │  ├─ Shell/DesktopProbe.cs           토폴로지 탐지(§3.2.2)
 │  │  ├─ Shell/DesktopBinding.cs         탐지 결과 모델(Raised/Legacy/Unsplit)
@@ -2581,7 +2581,7 @@ System_BG/
 │  │  ├─ Windows/BroadcastSinkWindow.cs  브로드캐스트 수신용 숨김 top-level 창
 │  │  └─ Windows/WinEventHook.cs         out-of-context WinEvent 구독
 │  │
-│  ├─ SystemBG.Input/
+│  ├─ OrcusSolarSystemWallpaperMachine.Input/
 │  │  ├─ InputEvent.cs                   24바이트 이벤트 구조체
 │  │  ├─ Sources/IInputSource.cs         백엔드 추상화
 │  │  ├─ Sources/RawInputSource.cs       Raw Input 싱크(기본)
@@ -2602,7 +2602,7 @@ System_BG/
 │  │  ├─ Fsm/PointerStateMachine.cs      포인터 FSM(§4.7)
 │  │  └─ InputRouter.cs                  IInputRouter 구현(수명·정책 연동)
 │  │
-│  ├─ SystemBG.Policy/
+│  ├─ OrcusSolarSystemWallpaperMachine.Policy/
 │  │  ├─ PolicyState.cs                  상태·우선순위 정의
 │  │  ├─ PolicyStateMachine.cs           상태 합성·히스테리시스
 │  │  ├─ FullscreenDetector.cs           S1/S2/S3 신호
@@ -2610,7 +2610,7 @@ System_BG/
 │  │  ├─ PowerEvents.cs, SessionEvents.cs  전원·세션 알림 어댑터
 │  │  └─ PowerPolicyMonitor.cs           IPowerPolicyMonitor 구현
 │  │
-│  ├─ SystemBG.Ipc/
+│  ├─ OrcusSolarSystemWallpaperMachine.Ipc/
 │  │  ├─ Envelope.cs                     메시지 봉투
 │  │  ├─ Messages/HostToUi.cs, UiToHost.cs  페이로드 DTO
 │  │  ├─ IpcJsonContext.cs               System.Text.Json 소스 생성 컨텍스트
@@ -2618,7 +2618,7 @@ System_BG/
 │  │  ├─ IpcRouter.cs                    type → 핸들러 라우팅
 │  │  └─ RateLimiter.cs                  UI→Host 빈도 제한
 │  │
-│  ├─ SystemBG.Host/
+│  ├─ OrcusSolarSystemWallpaperMachine.Host/
 │  │  ├─ Program.cs                      진입점, CLI 분기, 단일 인스턴스
 │  │  ├─ app.manifest                    PMv2, asInvoker, supportedOS
 │  │  ├─ HostBootstrap.cs                DI 구성·기동 순서
@@ -2639,7 +2639,7 @@ System_BG/
 │  │  ├─ Lifecycle/DeepSleepController.cs  딥슬립 진입·복귀
 │  │  └─ Diagnostics/DiagCommands.cs     --diag 진단 덤프
 │  │
-│  ├─ SystemBG.Guardian/
+│  ├─ OrcusSolarSystemWallpaperMachine.Guardian/
 │  │  ├─ Program.cs                      감시 루프(§3.7.3)
 │  │  ├─ CrashLoopGuard.cs               크래시 이력·안전 모드 플래그
 │  │  └─ NativeMethods.txt               최소 Win32 목록(DesktopRestorer.cs는 링크 공유)
@@ -2676,14 +2676,14 @@ System_BG/
 │        └─ settings/main.tsx, tabs/*.tsx, TimeMachine.tsx
 │
 ├─ tests/
-│  ├─ SystemBG.Core.Tests/               로그 개인정보 제거, 이벤트 버스
-│  ├─ SystemBG.Ephemeris.Tests/          T-EPH-*
-│  ├─ SystemBG.Data.Tests/               T-DATA-*
-│  ├─ SystemBG.Input.Tests/              T-INP-001/002/004/007(논리)
-│  ├─ SystemBG.Desktop.Tests/            T-LAY-006, 상태 머신·Safe Zone 논리
-│  ├─ SystemBG.Policy.Tests/             T-POL-001(상태 합성)
-│  ├─ SystemBG.Ipc.Tests/                T-IPC-001, T-SEC-002(계약 스냅샷·퍼즈)
-│  ├─ SystemBG.IntegrationTests/         실제 데스크톱 세션 필요(T-LAY-001~005, T-INP-005/006)
+│  ├─ OrcusSolarSystemWallpaperMachine.Core.Tests/        로그 개인정보 제거, 이벤트 버스
+│  ├─ OrcusSolarSystemWallpaperMachine.Ephemeris.Tests/   T-EPH-*
+│  ├─ OrcusSolarSystemWallpaperMachine.Data.Tests/        T-DATA-*
+│  ├─ OrcusSolarSystemWallpaperMachine.Input.Tests/       T-INP-001/002/004/007(논리)
+│  ├─ OrcusSolarSystemWallpaperMachine.Desktop.Tests/     T-LAY-006, 상태 머신·Safe Zone 논리
+│  ├─ OrcusSolarSystemWallpaperMachine.Policy.Tests/      T-POL-001(상태 합성)
+│  ├─ OrcusSolarSystemWallpaperMachine.Ipc.Tests/         T-IPC-001, T-SEC-002(계약 스냅샷·퍼즈)
+│  ├─ OrcusSolarSystemWallpaperMachine.IntegrationTests/  실제 데스크톱 세션 필요(T-LAY-001~005, T-INP-005/006)
 │  ├─ ui/                                Vitest(astro·스케일·라벨), Playwright(패널·설정)
 │  └─ fixtures/
 │     ├─ horizons/                       실제 API 응답 캡처(정상·오류), 골든 벡터
@@ -2693,21 +2693,21 @@ System_BG/
 │  ├─ CatalogBuilder/                    시드 DB·요소 사다리·카탈로그 생성, 공표값 대조, 픽스처 캡처
 │  ├─ PoC/                               Phase 0 프로브(LayerProbe, InputProbe, IconProbe, HorizonsProbe, WebViewProbe)
 │  ├─ e2e/DesktopRegression.ps1          바탕화면 기능 회귀 자동화(UIA)
-│  ├─ perf/                              Measure-Idle.ps1, Measure-Startup.ps1, Soak.ps1, systembg.wprp
+│  ├─ perf/                              Measure-Idle.ps1, Measure-Startup.ps1, Soak.ps1, orcussolarsystemwallpapermachine.wprp
 │  └─ Restore-Desktop.ps1                앱 없이 동작하는 수동 복구 스크립트
 │
-├─ installer/SystemBG.iss                Inno Setup 스크립트(per-user)
+├─ installer/OrcusSolarSystemWallpaperMachine.iss  Inno Setup 스크립트(per-user)
 └─ build/                                build.ps1, publish.ps1, package.ps1, verify-release.ps1
 ```
 
 런타임 데이터 배치:
 
 ```
-%LOCALAPPDATA%\SystemBG\
+%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine\
 ├─ data\app.db, cache.db(+ -wal, -shm)
 ├─ catalog.d\*.json, textures\           사용자 플러그인
 ├─ run\layer.lock, crashes.json, safe_mode.flag, restore_state.json
-├─ logs\systembg-YYYYMMDD.log            (5파일 × 2MB 롤링)
+├─ logs\orcussolarsystemwallpapermachine-YYYYMMDD.log  (5파일 × 2MB 롤링)
 ├─ dumps\                                (최근 5개, 200MB 상한)
 ├─ snapshot\                             (정적 스냅샷 모드 전용)
 └─ WebView2\                             WebView2 사용자 데이터 폴더
@@ -3243,7 +3243,7 @@ CREATE TABLE seed_segments (               -- 격자 샘플을 BLOB으로 묶어
 
 ```json
 {
-  "$schema": "https://app.systembg.example/contracts/catalog.schema.json",
+  "$schema": "https://app.orcussolarsystemwallpapermachine.example/contracts/catalog.schema.json",
   "schemaVersion": 1,
   "catalogVersion": 1,
   "bodies": [
@@ -3287,7 +3287,7 @@ CREATE TABLE seed_segments (               -- 격자 샘플을 BLOB으로 묶어
 | `replyTo` | int \| null | 요청-응답형 명령의 원 `seq` |
 | `payload` | object | `contracts/ipc/<type>.schema.json`으로 검증 |
 
-검증 순서(Host 수신): ① `args.Source` 오리진 = `https://app.systembg.example` ② 크기 ≤ 256KB ③ 봉투 형식 ④ `type` 허용 목록 + 역할 권한(예: `ui.settings.patch`는 `settings`·`panel` 역할만) ⑤ 페이로드 DTO 역직렬화(알 수 없는 필드 거부) ⑥ 범위 검사 ⑦ 빈도 제한. 실패는 전부 `ipc.reject` 로그(사유 코드)로 남기고 무시한다.
+검증 순서(Host 수신): ① `args.Source` 오리진 = `https://app.orcussolarsystemwallpapermachine.example` ② 크기 ≤ 256KB ③ 봉투 형식 ④ `type` 허용 목록 + 역할 권한(예: `ui.settings.patch`는 `settings`·`panel` 역할만) ⑤ 페이로드 DTO 역직렬화(알 수 없는 필드 거부) ⑥ 범위 검사 ⑦ 빈도 제한. 실패는 전부 `ipc.reject` 로그(사유 코드)로 남기고 무시한다.
 
 ### 9.4.2 초기 핸드셰이크
 
@@ -3665,7 +3665,7 @@ public interface IPowerPolicyMonitor : IDisposable
 
 ### 9.5.8 Host 명령줄 인터페이스
 
-1.0.5부터 상주 프로그램은 `SystemBG.App.exe`이고, `--diag`는 읽기 전용 진단 프로그램 `SystemBG.exe`에 남아 있다. 이미 실행 중일 때 다시 실행하면 그쪽에서 설정 창을 열고 끝낸다(`--autostart`로 실행한 것이면 아무것도 하지 않는다).
+1.0.5부터 상주 프로그램은 `OrcusSolarSystemWallpaperMachine.App.exe`이고, `--diag`는 읽기 전용 진단 프로그램 `OrcusSolarSystemWallpaperMachine.exe`에 남아 있다. 이미 실행 중일 때 다시 실행하면 그쪽에서 설정 창을 열고 끝낸다(`--autostart`로 실행한 것이면 아무것도 하지 않는다).
 
 | 인자 | 동작 |
 |---|---|
@@ -3802,13 +3802,13 @@ dotnet run --project tools/PoC/PolicyProbe  -- --log docs/poc/V-13.log
 
 **생성·수정 파일**
 
-- 루트: `SystemBG.sln`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `NuGet.config`, `.editorconfig`, `build/build.ps1`
-- `src/SystemBG.Core/*`, `src/SystemBG.Data/*`, `src/SystemBG.Ephemeris/*` (§9.1 전 파일)
-- `src/SystemBG.Host/Program.cs`, `Diagnostics/DiagCommands.cs` (콘솔 진단 진입점만)
+- 루트: `OrcusSolarSystemWallpaperMachine.sln`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `NuGet.config`, `.editorconfig`, `build/build.ps1`
+- `src/OrcusSolarSystemWallpaperMachine.Core/*`, `src/OrcusSolarSystemWallpaperMachine.Data/*`, `src/OrcusSolarSystemWallpaperMachine.Ephemeris/*` (§9.1 전 파일)
+- `src/OrcusSolarSystemWallpaperMachine.Host/Program.cs`, `Diagnostics/DiagCommands.cs` (콘솔 진단 진입점만)
 - `contracts/catalog.schema.json`, `contracts/settings.schema.json`
 - `catalog/core.catalog.json`, `missions.json`, `leap_seconds.json`, `constellations_b1875.json`, `link_allowlist.json`, `examples/voyager.plugin.json`
 - `tools/CatalogBuilder/*`, `seed/seed.db`(산출물)
-- `tests/SystemBG.Ephemeris.Tests/*`, `tests/SystemBG.Data.Tests/*`, `tests/fixtures/shared/*`
+- `tests/OrcusSolarSystemWallpaperMachine.Ephemeris.Tests/*`, `tests/OrcusSolarSystemWallpaperMachine.Data.Tests/*`, `tests/fixtures/shared/*`
 
 **태스크 체크리스트**
 
@@ -3832,7 +3832,7 @@ dotnet run --project tools/PoC/PolicyProbe  -- --log docs/poc/V-13.log
 
 **완료 기준(DoD)**
 
-- `dotnet test` 전부 통과, `SystemBG.Ephemeris` 라인 커버리지 ≥ 85%.
+- `dotnet test` 전부 통과, `OrcusSolarSystemWallpaperMachine.Ephemeris` 라인 커버리지 ≥ 85%.
 - §11.1의 허용 오차표를 자동 테스트가 통과(Horizons 소스·케플러 폴백 양쪽).
 - 네트워크를 끊은 상태에서 `--diag ephem`이 전 천체를 `seed` 소스로 출력, `seed.db`를 치우면 `kepler` 소스로 출력(빈 결과 없음).
 - 네트워크 연결 상태에서 스케줄러 1회전이 19건을 간격 ≥ 1.5초로 수행하고 `fetch_audit_log`에 기록.
@@ -3842,12 +3842,12 @@ dotnet run --project tools/PoC/PolicyProbe  -- --log docs/poc/V-13.log
 
 ```powershell
 pwsh build/build.ps1 -Configuration Release                      # restore(locked) + build(warnaserror)
-dotnet test tests/SystemBG.Ephemeris.Tests -c Release --collect "XPlat Code Coverage"
-dotnet test tests/SystemBG.Data.Tests -c Release
+dotnet test tests/OrcusSolarSystemWallpaperMachine.Ephemeris.Tests -c Release --collect "XPlat Code Coverage"
+dotnet test tests/OrcusSolarSystemWallpaperMachine.Data.Tests -c Release
 dotnet run --project tools/CatalogBuilder -- verify-standish
 dotnet run --project tools/CatalogBuilder -- build-seed --dry-run   # 요청을 보내지 않음. 실제 생성은 선택(seed/README.md)
-dotnet run --project src/SystemBG.Host -- --diag ephem --utc 2026-12-26T00:00:00Z
-dotnet run --project src/SystemBG.Host -- --diag ephem --utc 2026-12-26T00:00:00Z --source kepler
+dotnet run --project src/OrcusSolarSystemWallpaperMachine.Host -- --diag ephem --utc 2026-12-26T00:00:00Z
+dotnet run --project src/OrcusSolarSystemWallpaperMachine.Host -- --diag ephem --utc 2026-12-26T00:00:00Z --source kepler
 # 오프라인 시나리오: 네트워크 어댑터 비활성화 후 위 두 명령 재실행 → 결과 동일(소스만 seed/kepler)
 # 장애 시나리오: hosts 파일로 ssd.jpl.nasa.gov를 차단 → 브레이커 Open 전이와 audit 기록 확인
 ```
@@ -3868,12 +3868,12 @@ dotnet run --project src/SystemBG.Host -- --diag ephem --utc 2026-12-26T00:00:00
 
 **생성·수정 파일**
 
-- `src/SystemBG.Desktop/*` 전부
-- `src/SystemBG.Host/`: `app.manifest`, `HostBootstrap.cs`, `Threads/*`, `WebView/WebViewEnvironmentFactory.cs`, `WebViewHost.cs`, `WebViewSecurity.cs`(기본 가드), `Companion/TrayIcon.cs`(종료·복구 메뉴만), `Lifecycle/ShutdownCoordinator.cs`, `CrashHandlers.cs`, `ControlPipeServer.cs`
-- `src/SystemBG.Guardian/*`
+- `src/OrcusSolarSystemWallpaperMachine.Desktop/*` 전부
+- `src/OrcusSolarSystemWallpaperMachine.Host/`: `app.manifest`, `HostBootstrap.cs`, `Threads/*`, `WebView/WebViewEnvironmentFactory.cs`, `WebViewHost.cs`, `WebViewSecurity.cs`(기본 가드), `Companion/TrayIcon.cs`(종료·복구 메뉴만), `Lifecycle/ShutdownCoordinator.cs`, `CrashHandlers.cs`, `ControlPipeServer.cs`
+- `src/OrcusSolarSystemWallpaperMachine.Guardian/*`
 - `src/ui/layer.html` + 임시 `src/ui/src/layer/debugGrid.ts`(좌표 격자·Safe Zone 가드·검증 마커)
 - `tools/Restore-Desktop.ps1`, `tools/e2e/Explorer-Restart.ps1`
-- `tests/SystemBG.Desktop.Tests/*`, `tests/SystemBG.IntegrationTests/Layer*`
+- `tests/OrcusSolarSystemWallpaperMachine.Desktop.Tests/*`, `tests/OrcusSolarSystemWallpaperMachine.IntegrationTests/Layer*`
 
 **태스크 체크리스트**
 
@@ -3895,7 +3895,7 @@ dotnet run --project src/SystemBG.Host -- --diag ephem --utc 2026-12-26T00:00:00
 - [x] 단일 인스턴스 뮤텍스 + 종료 요청(`--quit`, `--restore`). `--settings`는 Phase 5
 - [x] Phase 1 상주 서비스 연결: 갱신 스케줄러, 캐시 정리(유휴 시), 시계 변경 감지
 - [ ] 타 라이브 배경화면 앱 충돌 감지(§3.8)
-- [x] `Restore-Desktop.ps1`: 앱의 `--restore` 호출, 실패하면 배경 재적용, `-WhatIf`. Run 키 제거는 `Remove-SystemBG.ps1`로 나눴다(1.0.6)
+- [x] `Restore-Desktop.ps1`: 앱의 `--restore` 호출, 실패하면 배경 재적용, `-WhatIf`. Run 키 제거는 `Remove-OrcusSolarSystemWallpaperMachine.ps1`로 나눴다(1.0.6)
 - [x] 테스트: 상태 머신, 결합 순서, 복원, 감시, 배치의 단위 시험과 `--self-test`
 
 **완료 기준(DoD)**
@@ -3911,10 +3911,10 @@ dotnet run --project src/SystemBG.Host -- --diag ephem --utc 2026-12-26T00:00:00
 **검증 명령·시나리오**
 
 ```powershell
-dotnet test tests/SystemBG.Desktop.Tests -c Release
-dotnet run --project src/SystemBG.Host -- --diag layer                 # 토폴로지·핸들·불변식 H1~H7 JSON
+dotnet test tests/OrcusSolarSystemWallpaperMachine.Desktop.Tests -c Release
+dotnet run --project src/OrcusSolarSystemWallpaperMachine.Host -- --diag layer                 # 토폴로지·핸들·불변식 H1~H7 JSON
 pwsh tools/e2e/Explorer-Restart.ps1 -Iterations 20 -MaxRecoverySeconds 5
-taskkill /f /im SystemBG.exe ; Start-Sleep 3 ; dotnet run --project src/SystemBG.Host -- --diag layer   # Guardian 복원·재기동 확인
+taskkill /f /im OrcusSolarSystemWallpaperMachine.exe ; Start-Sleep 3 ; dotnet run --project src/OrcusSolarSystemWallpaperMachine.Host -- --diag layer   # Guardian 복원·재기동 확인
 pwsh tools/Restore-Desktop.ps1 -WhatIf
 # 수동: 배경 사진→슬라이드쇼→단색 변경, 테마 전환, Win+D, 가상 데스크톱 전환, 모니터 케이블 분리/연결,
 #       배율 변경, 절전 진입·복귀, 잠금·해제
@@ -3928,7 +3928,7 @@ pwsh tools/Restore-Desktop.ps1 -WhatIf
 | Windows 업데이트로 토폴로지 변경 | 구조 기반 탐지 + Degraded 상태 + 정적 스냅샷 모드(Phase 6에서 완성) |
 | 잔상 | `[V-17]` 결과대로 복원 단계 구성, Guardian·잠금 파일·수동 스크립트 |
 | 크래시 루프 | 10분 3회 한도 → 안전 모드 |
-| 롤백 | 트레이 "끝내기" 또는 `SystemBG.App.exe --quit` → 자동 복원. 실패 시 `Restore-Desktop.ps1`. 설치 전이므로 잔여물은 `%LOCALAPPDATA%\SystemBG` 폴더뿐 |
+| 롤백 | 트레이 "끝내기" 또는 `OrcusSolarSystemWallpaperMachine.App.exe --quit` → 자동 복원. 실패 시 `Restore-Desktop.ps1`. 설치 전이므로 잔여물은 `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine` 폴더뿐 |
 
 ## 10.4 Phase 3 — 렌더링 엔진
 
@@ -3937,10 +3937,10 @@ pwsh tools/Restore-Desktop.ps1 -WhatIf
 **생성·수정 파일**
 
 - `src/ui/`: 빌드 구성 전부, `layer.html`, `src/shared/ipc/*`, `src/shared/astro/*`, `src/shared/state/*`, `src/layer/**`(§9.1)
-- `src/SystemBG.Ipc/*`, `src/SystemBG.Host/WebView/UiSessionManager.cs`, `WebViewProcessMonitor.cs`
+- `src/OrcusSolarSystemWallpaperMachine.Ipc/*`, `src/OrcusSolarSystemWallpaperMachine.Host/WebView/UiSessionManager.cs`, `WebViewProcessMonitor.cs`
 - `contracts/ipc/*.schema.json`(hello, settings, catalog, layout, time, ephem, policy, lifecycle, verify, ready, firstFrame, hitRegions, error, perf)
 - `catalog/scale_presets.json`, `assets/textures/*`, `assets/fonts/*`
-- `tests/ui/*`(Vitest·Playwright), `tests/SystemBG.Ipc.Tests/*`
+- `tests/ui/*`(Vitest·Playwright), `tests/OrcusSolarSystemWallpaperMachine.Ipc.Tests/*`
 
 **태스크 체크리스트**
 
@@ -3978,8 +3978,8 @@ npm --prefix src/ui ci
 npm --prefix src/ui run lint ; npm --prefix src/ui run typecheck ; npm --prefix src/ui test
 npm --prefix src/ui run build
 npx --prefix src/ui playwright test                                   # 스냅샷·CSP 위반 검사
-dotnet test tests/SystemBG.Ipc.Tests -c Release
-dotnet run --project src/SystemBG.Host -- --log-level Debug           # 디버그 오버레이로 프레임 시간 확인
+dotnet test tests/OrcusSolarSystemWallpaperMachine.Ipc.Tests -c Release
+dotnet run --project src/OrcusSolarSystemWallpaperMachine.Host -- --log-level Debug           # 디버그 오버레이로 프레임 시간 확인
 pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Report out/idle.json
 # 수동: 작업 관리자에서 레이어 렌더러 프로세스 종료 → 자동 복구 / 배율 변경 → 선명도 유지 / 프리셋 연타
 ```
@@ -4000,12 +4000,12 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Report out/idle.json
 
 **생성·수정 파일**
 
-- `src/SystemBG.Input/*` 전부
-- `src/SystemBG.Host/Companion/PanelWindow.cs`, `PanelController.cs`, `PanelPlacement.cs`, `ExternalLinkOpener.cs`
+- `src/OrcusSolarSystemWallpaperMachine.Input/*` 전부
+- `src/OrcusSolarSystemWallpaperMachine.Host/Companion/PanelWindow.cs`, `PanelController.cs`, `PanelPlacement.cs`, `ExternalLinkOpener.cs`
 - `src/ui/panel.html`, `src/ui/src/panel/**`, `src/ui/src/layer/overlay/{Tooltip,HighlightRing}.tsx`
 - `contracts/ipc/`: `host.pointer.event`, `host.selection.sync`, `host.panel.*`, `ui.command`, `ui.panel.resize`
 - `tools/e2e/DesktopRegression.ps1`
-- `tests/SystemBG.Input.Tests/*`, `tests/SystemBG.IntegrationTests/Input*`, `tests/ui/panel/*`
+- `tests/OrcusSolarSystemWallpaperMachine.Input.Tests/*`, `tests/OrcusSolarSystemWallpaperMachine.IntegrationTests/Input*`, `tests/ui/panel/*`
 
 **태스크 체크리스트**
 
@@ -4043,11 +4043,11 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Report out/idle.json
 **검증 명령·시나리오**
 
 ```powershell
-dotnet test tests/SystemBG.Input.Tests -c Release
+dotnet test tests/OrcusSolarSystemWallpaperMachine.Input.Tests -c Release
 pwsh tools/e2e/DesktopRegression.ps1 -All -Baseline out/desktop-baseline.json     # 앱 미실행 기준선
-dotnet run --project src/SystemBG.Host ; pwsh tools/e2e/DesktopRegression.ps1 -All -CompareTo out/desktop-baseline.json
-dotnet run --project src/SystemBG.Host -- --diag input                           # 백엔드, 지연 히스토그램, 게이트 통계
-dotnet run --project src/SystemBG.Host -- --diag icons                           # 점유 맵, 보정 계수, 띠
+dotnet run --project src/OrcusSolarSystemWallpaperMachine.Host ; pwsh tools/e2e/DesktopRegression.ps1 -All -CompareTo out/desktop-baseline.json
+dotnet run --project src/OrcusSolarSystemWallpaperMachine.Host -- --diag input                           # 백엔드, 지연 히스토그램, 게이트 통계
+dotnet run --project src/OrcusSolarSystemWallpaperMachine.Host -- --diag icons                           # 점유 맵, 보정 계수, 띠
 npx --prefix src/ui playwright test tests/ui/panel
 # 수동: 1000Hz 마우스로 10분 사용 / 컨텍스트 메뉴 열린 채 천체 위 이동(툴팁 없어야 함) /
 #       탐색기에서 바탕화면으로 파일 드래그 / 관리자 권한 창 위 이동 / 듀얼 모니터에서 각각 클릭
@@ -4069,12 +4069,12 @@ npx --prefix src/ui playwright test tests/ui/panel
 
 **생성·수정 파일**
 
-- `src/SystemBG.Policy/*` 전부
-- `src/SystemBG.Host/Companion/TrayMenu.cs`, `SettingsWindow.cs`, `Lifecycle/AutostartManager.cs`, `DeepSleepController.cs`
-- `src/SystemBG.Data/Settings/SettingsService.cs`(검증·변경 이벤트 완성)
+- `src/OrcusSolarSystemWallpaperMachine.Policy/*` 전부
+- `src/OrcusSolarSystemWallpaperMachine.Host/Companion/TrayMenu.cs`, `SettingsWindow.cs`, `Lifecycle/AutostartManager.cs`, `DeepSleepController.cs`
+- `src/OrcusSolarSystemWallpaperMachine.Data/Settings/SettingsService.cs`(검증·변경 이벤트 완성)
 - `src/ui/settings.html`, `src/ui/src/settings/**`, `src/ui/src/shared/i18n/*`, HUD SIM 배지
 - `contracts/settings.schema.json` 확정, `contracts/ipc/`: `ui.settings.patch`, `ui.ephem.requestRange`, `host.ephem.status`, `host.toast`, `host.reply`
-- `tests/SystemBG.Policy.Tests/*`, `tests/ui/settings/*`
+- `tests/OrcusSolarSystemWallpaperMachine.Policy.Tests/*`, `tests/ui/settings/*`
 
 **태스크 체크리스트**
 
@@ -4111,9 +4111,9 @@ npx --prefix src/ui playwright test tests/ui/panel
 **검증 명령·시나리오**
 
 ```powershell
-dotnet test tests/SystemBG.Policy.Tests -c Release
+dotnet test tests/OrcusSolarSystemWallpaperMachine.Policy.Tests -c Release
 npm --prefix src/ui test -- i18n ; npx --prefix src/ui playwright test tests/ui/settings
-dotnet run --project src/SystemBG.Host -- --diag policy                # 현재 상태, 신호, 가시 면적
+dotnet run --project src/OrcusSolarSystemWallpaperMachine.Host -- --diag policy                # 현재 상태, 신호, 가시 면적
 pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자동 판정
 # 수동: 전체화면 게임/브라우저 F11/동영상 진입·이탈, 창 최대화로 바탕화면 가림, 모니터 끄기, 잠금,
 #       RDP 접속, 전원 분리(노트북), 절전 모드 토글, 시스템 시각 ±1일·±10년 변경, 시간대 변경
@@ -4135,9 +4135,9 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 
 **생성·수정 파일**
 
-- `installer/SystemBG.iss`, `build/publish.ps1`, `build/package.ps1`, `build/verify-release.ps1`
-- `src/SystemBG.Desktop/Layer/StaticSnapshotFallback.cs`(옵트인 완성)
-- `src/SystemBG.Core/Logging/*`(구조화 이벤트 정리), 덤프 보존 정책
+- `installer/OrcusSolarSystemWallpaperMachine.iss`, `build/publish.ps1`, `build/package.ps1`, `build/verify-release.ps1`
+- `src/OrcusSolarSystemWallpaperMachine.Desktop/Layer/StaticSnapshotFallback.cs`(옵트인 완성)
+- `src/OrcusSolarSystemWallpaperMachine.Core/Logging/*`(구조화 이벤트 정리), 덤프 보존 정책
 - `tools/perf/*`(Measure-Startup, Soak, WPR 프로필), `tools/Restore-Desktop.ps1` 확정
 - `docs/USER_GUIDE.md`, `docs/TROUBLESHOOTING.md`, `README.md`, `assets/textures/LICENSES.md`, 서드파티 고지
 
@@ -4146,9 +4146,9 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 1.0.6에서 포터블 ZIP을 먼저 만들었고, 1.0.9에서 같은 파일로 설치 프로그램을 더했다. 포터블은 레지스트리와 시작 메뉴를 건드리지 않아 제거가 폴더 삭제로 끝나고, 서명 없이도 내용을 확인하기 쉽다. 결과와 남은 확인은 [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)에 있다.
 
 - [x] 게시(`scripts/publish-portable.ps1`): 자체 포함 win-x64, ReadyToRun, 버전, 빌드 경로 제거, 라이선스 수집, 해시. 전체 시드는 `-IncludeSeed`를 줄 때만 넣으며 v0.1.0에는 넣지 않는다. Guardian은 Native AOT가 아니다(ADR-011)
-- [x] Inno Setup 설치 프로그램(`installer/SystemBG.iss`, `scripts/build-installer.ps1`): 관리자 권한 없음, 한국어와 영어, 시작 메뉴, 자동 시작 선택(D-06), WebView2 확인, 제거 전 `--restore`, 자료 삭제 확인
+- [x] Inno Setup 설치 프로그램(`installer/OrcusSolarSystemWallpaperMachine.iss`, `scripts/build-installer.ps1`): 관리자 권한 없음, 한국어와 영어, 시작 메뉴, 자동 시작 선택(D-06), WebView2 확인, 제거 전 `--restore`, 자료 삭제 확인
 - [ ] 설치 프로그램의 실제 설치, 업그레이드, 제거 확인
-- [x] 제거(`Remove-SystemBG.ps1`): 종료 → 바탕화면 복원 → 자동 시작 항목 제거 → 사용자 자료 삭제. 뒤의 둘은 요청할 때만 한다. 프로그램 폴더는 사용자가 지운다
+- [x] 제거(`Remove-OrcusSolarSystemWallpaperMachine.ps1`): 종료 → 바탕화면 복원 → 자동 시작 항목 제거 → 사용자 자료 삭제. 뒤의 둘은 요청할 때만 한다. 프로그램 폴더는 사용자가 지운다
 - [x] 포터블 ZIP: `portable.flag`, 상대 경로 데이터
 - [ ] 정적 스냅샷 모드(§3.2.4). 결합하지 못했을 때의 알림은 있다
 - [x] 로그 이벤트 사전(§11.4) 정리, 민감 정보 가림(사용자 폴더, 설치 폴더, 공유 폴더, SID, IP, 이메일)
@@ -4177,7 +4177,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 .\scripts\measure-app.ps1 -Minutes 10                         # 실행 중인 앱의 유휴 자원
 .\scripts\measure-app.ps1 -Minutes 1440 -Csv artifacts\soak.csv
 .\scripts\measure-clicks.ps1 -Interactive                     # 실제 클릭 1,000회(직접 실행)
-.\.dotnet\dotnet.exe list SystemBG.sln package --vulnerable --include-transitive
+.\.dotnet\dotnet.exe list OrcusSolarSystemWallpaperMachine.sln package --vulnerable --include-transitive
 # 깨끗한 VM: 설치 → 재부팅(자동 시작) → 사용 → 재설치(업그레이드) → 제거 → 잔여물 검사 스크립트
 ```
 
@@ -4437,7 +4437,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 
 | 대상 | 도구 | 보는 것 |
 |---|---|---|
-| CPU·깨어남 | Windows Performance Recorder(`tools/perf/systembg.wprp`) → WPA "CPU Usage (Precise)" | 프로세스·스레드별 CPU, 컨텍스트 스위치, 타이머 깨어남 |
+| CPU·깨어남 | Windows Performance Recorder(`tools/perf/orcussolarsystemwallpapermachine.wprp`) → WPA "CPU Usage (Precise)" | 프로세스·스레드별 CPU, 컨텍스트 스위치, 타이머 깨어남 |
 | GPU | `typeperf "\GPU Engine(*)\Utilization Percentage"`, `"\GPU Process Memory(*)\Dedicated Usage"`, 작업 관리자 GPU 열 | 엔진별 사용률, 프로세스별 VRAM |
 | 프레임 | PresentMon(`msedgewebview2.exe` 대상), 디버그 성능 오버레이, `ui.perf.report` | 프레임 시간 분포, 드로 콜 |
 | 렌더러 내부 | 디버그 빌드에서 DevTools Performance·Memory 패널 | 스크립트·레이아웃·페인트, 힙 스냅샷 |
@@ -4492,7 +4492,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 
 ### 11.4.1 구조화 로그 이벤트 사전
 
-형식: CLEF(JSON 한 줄), 공통 필드 `@t`, `@l`, `evt`, `sid`(세션 ID, 무작위). 파일 `logs\systembg-YYYYMMDD.log`.
+형식: CLEF(JSON 한 줄), 공통 필드 `@t`, `@l`, `evt`, `sid`(세션 ID, 무작위). 파일 `logs\orcussolarsystemwallpapermachine-YYYYMMDD.log`.
 
 **구현(1.0.6)**: 실제로 기록하는 이벤트는 다음과 같다. 그 아래 표는 처음 계획이다.
 
@@ -4546,7 +4546,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 | 증상 | 원인 후보 | 진단 | 복구 절차 |
 |---|---|---|---|
 | 배경이 원래 Windows 배경 그대로(레이어 안 보임) | 바인딩 실패, 토폴로지 미지원, 타 배경화면 앱에 가려짐, 정책 숨김 | `--diag layer`의 `state`·`topology`·`H1~H7`. 로그 `layer.bind.fail`, `layer.conflict`, `policy.state` | ① 트레이 "바탕화면 복구" ② 타 라이브 배경화면 앱 종료 ③ "바탕 화면 배경 이미지 표시" 켜기 ④ Degraded가 지속되면 정적 스냅샷 모드 승인 |
-| 종료 후에도 태양계 화면이 남음(잔상) | 비정상 종료, 복원 단계 실패 | `run\layer.lock` 존재 여부, `layer.restore` 로그 | ① `SystemBG.App.exe --restore` ② 배포본의 `Restore-Desktop.cmd -ReapplyWallpaper` ③ 설정 → 개인 설정에서 배경 다시 선택 ④ Explorer 재시작 |
+| 종료 후에도 태양계 화면이 남음(잔상) | 비정상 종료, 복원 단계 실패 | `run\layer.lock` 존재 여부, `layer.restore` 로그 | ① `OrcusSolarSystemWallpaperMachine.App.exe --restore` ② 배포본의 `Restore-Desktop.cmd -ReapplyWallpaper` ③ 설정 → 개인 설정에서 배경 다시 선택 ④ Explorer 재시작 |
 | Explorer 재시작 후 복구 안 됨 | `TaskbarCreated` 미수신, 셸 초기화 지연, 백오프 중 | `layer.rebind`·`shell.*` 로그, 상태 `WaitingShell`/`Backoff` | ① 30초 대기(백오프 상한) ② 트레이 "바탕화면 복구" ③ 앱 재시작 |
 | 바탕화면 아이콘 조작이 이상함 | (설계상 발생 불가) 타 프로그램 영향 가능성 | 앱을 종료한 상태에서 재현되는지 확인. `--no-input`으로 기동해 비교 | ① 앱 종료로 재현 여부 판별 ② 재현 안 되면 `--diag input`·`--diag icons` 결과와 함께 결함 보고(K1 위반 = 최우선 결함) |
 | 호버·클릭이 전혀 반응 없음 | 입력 백엔드 실패, 정책 중단, 히트 영역 미동기화, 수정자 키 설정 | `--diag input`의 `backend`·`state`·`gateRejects`, `--diag policy` | ① 트레이 "상호작용" 체크 확인, "게임 모드" 해제 ② 설정의 수정자 키 확인 ③ 앱 재시작 ④ `interaction.backend`를 반대 백엔드로 |
@@ -4560,7 +4560,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 | 기동 직후 반복 종료 → 안전 모드 | 크래시 루프(드라이버·런타임·DB 손상) | `run\crashes.json`, `dumps\`, `guardian.restart`, `db.recovery` | ① 안전 모드 알림의 "다시 시도" ② `data\cache.db` 삭제 ③ `WebView2\` 폴더 삭제 ④ 재설치 |
 | 사용자 플러그인 천체가 안 보임 | 검증 실패, 데이터 대기, 프리셋 범위 밖 | 설정 → 카탈로그의 파일별 결과, `catalog.import` | ① 거부 사유대로 JSON 수정 ② "다시 읽기" ③ 프리셋을 심우주로 ④ 네트워크 연결 후 "지금 갱신" |
 | 설정이 초기화됨 | `app.db` 손상 후 재생성 | `db.recovery` | `data\app.db.bak-*`가 있으면 앱 종료 후 교체 |
-| 제거 후 잔여물 | 제거 중 프로세스 생존, 사용자 데이터 보존 선택 | 잔여물 검사 스크립트 | 배포본의 `Remove-SystemBG.cmd -RemoveAutostart -RemoveData` |
+| 제거 후 잔여물 | 제거 중 프로세스 생존, 사용자 데이터 보존 선택 | 잔여물 검사 스크립트 | 배포본의 `Remove-OrcusSolarSystemWallpaperMachine.cmd -RemoveAutostart -RemoveData` |
 
 진단 정보 수집: 트레이 "진단 정보 복사"는 `--diag all` 결과(개인정보 없음)를 클립보드에 넣는다. 결함 보고에는 이 JSON + 해당 일자 로그 파일을 첨부한다.
 
@@ -4605,7 +4605,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 
 | ID | 항목 | 확정 기본값 | 변경 시 영향 범위 |
 |---|---|---|---|
-| D-01 | 제품명·아이콘 | "System BG"(가칭) 유지, 실행 파일 `SystemBG.exe` | 리소스·설치 스크립트 문자열 |
+| D-01 | 제품명·아이콘 | "Orcus SolarSystem WallpaperMachine"으로 확정(1.0.10). 빈칸을 쓸 수 없는 곳은 `OrcusSolarSystemWallpaperMachine`, 소문자만 쓰는 곳은 `orcussolarsystemwallpapermachine`. 실행 파일은 `OrcusSolarSystemWallpaperMachine.App.exe` | 다시 바꾸면 솔루션, 네임스페이스, 자료 폴더, 자동 시작 값, 설치 프로그램의 `AppId`까지 바뀐다 |
 | D-02 | 다중 모니터 기본 모드 | `primary`(주 모니터만) | 설정 기본값 1개 |
 | D-03 | 코드 서명 | 개인 사용 v1.0은 미서명 + SHA-256 공개. **공개 배포 전에는 서명 필수**(SmartScreen·AV 오탐 완화) | 빌드 스크립트 서명 단계 |
 | D-04 | 앰비언트 모션 기본값 | `off`(완전 정지 화면, 전력 우선) | 설정 기본값 |
@@ -4674,11 +4674,12 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 | 1.0.2 | 2026-12-26 | Phase 1 잔여 코어 구현 반영. 체크리스트 상태, 시계 추상화는 `TimeProvider`, 요청 간격·브레이커는 단조 시계, 조건에 막힌 갱신은 15분 뒤 재확인, 시계를 뒤로 돌린 경우의 갱신 조건과 일일 상한, 증분 정리의 전제 조건, 탐사 임무·별자리 데이터의 출처 규칙, 로그 이벤트 4종 추가. 계획에 범위가 없던 설정(`interaction.hoverDelayMs`, `layout.scale`, `policy.deepSleepMinutes`, `policy.batteryFpsCap`)은 `settings.schema.json`에 임시 범위를 두었고 해당 화면 단계에서 확정한다 |
 | 1.0.3 | 2026-12-27 | 거리 기본값을 실제 선형으로, 천체 크기를 실제 상호 비율로 변경(ADR-008, §6.1.2, §6.5.1, §6.5.2). 확대·이동, 확대 구체(§7.1), WebGL2 본체 렌더러와 표면 지도(§6.7) 추가. 설정 `view.bodySize`, `layers.sunTrueSize` 추가 |
 | 1.0.4 | 2026-12-27 | Phase 0 실측 반영. 레이어 창 생성 순서를 `SetParent` → `WS_EX_LAYERED`로 바로잡고 다시 그리기와 `supportedOS`를 필수로 명시(§3.1.2, §3.3, §3.5.1). 아이콘 위치의 자동 오프셋 보정과 UIA 핸들 규칙(§4.6.1). VRAM 목표를 WebView2 기본 비용을 포함한 유휴 320MB · 활성 384MB로, V-15 준비 시간을 새 프로필 600ms · 재실행 400ms로 조정(NFR-02, §8.1, V-15, V-16). 4K의 VRAM 목표는 실측 자료가 없어 삭제했고 재면서 정한다. GPU 업로드 뒤 디코딩 버퍼를 버리는 규칙(§8.3) |
-| 1.0.5 | 2026-12-27 | Phase 2와 Phase 4 구현 반영. 상주 프로그램은 `SystemBG.App.exe`(§9.1, §9.5.8). UI 스레드 하나와 공유 환경(§2.6), 배경 설정을 바꾸지 않는 폴백(§3.2.4), 쉬는 상태의 동작과 `MemoryUsageTargetLevel` 제외(§8.2, §8.3), 숨은 창 안의 WebView 표시 상태(§8.3), Guardian 시작 방식(ADR-011, §3.7.3). 원격 데스크톱에서는 그리지 않도록 변경. 체크리스트 상태를 갱신했고 실제 바탕화면 확인은 [PHASE2_4_RESULTS.md](PHASE2_4_RESULTS.md)의 절차로 남아 있다 |
+| 1.0.5 | 2026-12-27 | Phase 2와 Phase 4 구현 반영. 상주 프로그램은 `OrcusSolarSystemWallpaperMachine.App.exe`(§9.1, §9.5.8). UI 스레드 하나와 공유 환경(§2.6), 배경 설정을 바꾸지 않는 폴백(§3.2.4), 쉬는 상태의 동작과 `MemoryUsageTargetLevel` 제외(§8.2, §8.3), 숨은 창 안의 WebView 표시 상태(§8.3), Guardian 시작 방식(ADR-011, §3.7.3). 원격 데스크톱에서는 그리지 않도록 변경. 체크리스트 상태를 갱신했고 실제 바탕화면 확인은 [PHASE2_4_RESULTS.md](PHASE2_4_RESULTS.md)의 절차로 남아 있다 |
 | 1.0.6 | 2026-12-27 | Phase 5와 Phase 6 구현 반영. 시점 조절 모드와 고정한 채로 확대·이동(§1.5, §4.7.5), 설정 창·트레이·타임 머신·링크의 구현 범위(§7.2.3, §7.3, §8.5.4), 배터리와 딥슬립(§8.2, §8.3), 메모리 덤프를 기본으로 만들지 않는 정책(§2.6, §3.7.3, §8.5.6), 실제 로그 이벤트(§11.4.1), 시드 생성 명령과 용량(§5.5.2). 설치 프로그램 대신 포터블 ZIP(§10.7), 정적 스냅샷 모드·`Occluded`·Native AOT는 만들지 않음. 사용자가 V-02, V-03, V-05, V-10, V-13, V-14, V-17을 실제 바탕화면에서 확인했고 V-18은 남아 있다 |
 | 1.0.7 | 2026-12-27 | 배포본이 바탕화면에 붙은 직후 죽던 문제 수정. 크기를 줄이는 규칙이 UI Automation에 필요한 파일까지 뺐다. 닿는 파일을 모두 남겨 배포본이 141MB가 됐다(§8.1). 아이콘 읽기 실패는 앱을 끝내지 않고 `icons.fail`로 남기며, 안전 모드로 시작하면 `app.safeMode`를 남긴다(§11.4.1) |
 | 1.0.8 | 2026-12-27 | v0.1.0 배포 결정 반영. 전체 시드 DB를 배포본에 넣지 않음(ADR-007, §5.5.3, D-08), 설치 크기 목표를 120MB에서 150MB로 변경(§8.1). 시드가 없을 때 왜행성은 요소 한 벌로 계산하며 세레스의 오차가 최대 약 3.3°다. 콜드 스타트 목표 1.2초는 구간별 추정의 합(1.38~1.98초)보다 짧아 실측과 맞지 않으며, 배포본으로 열 번 잰 뒤 다시 정한다. 사용자가 고친 포터블 배포본의 실제 실행과 복원을 확인했다 |
 | 1.0.9 | 2026-12-27 | v0.1.0에 설치 프로그램 추가(ADR-013, §10.7). v1.1로 미뤘던 항목을 당겼다. Inno Setup 7, 현재 사용자에게만 설치. 제거할 때 자료를 남기는 것이 기본이며, 자동 시작은 설치할 때 기본으로 켜고 다시 설치할 때는 지금 상태를 따른다. 실제 설치와 제거는 사용자 확인으로 남아 있다 |
+| 1.0.10 | 2026-12-27 | 제품 이름을 Orcus SolarSystem WallpaperMachine(구 SystemBG)으로 확정하고 코드, 실행 파일, 자료와 설치 폴더, 자동 시작 값, 설치 프로그램, 문서를 모두 바꿈(D-01). 설치 프로그램의 `AppId`도 새로 발급했으므로 앞선 이름의 설치본과 이어지지 않는다. 설정과 자료도 옮기지 않는다 |
 
 Phase 0 결과로 `[V-nn]` 가정이 바뀌면 해당 절을 고치고 1.0.x로 올린다. Phase 종료 게이트마다 예산표(§8.1)의 "목표"를 실측값과 나란히 기록한다.
 

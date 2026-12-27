@@ -95,7 +95,7 @@
 | `SetParent` 뒤 | 없음 | 없음 | 안 보임(`SetLayeredWindowAttributes` 오류 87) |
 
 - 원인은 적용 순서다. 부모에 넣기 전에 적용하면 스타일과 alpha 255는 정상으로 읽히는데 화면에는 합성되지 않는다. **실제 25H2 바탕화면의 비교 결과(0/16, 0/16, 16/16)가 이 조사와 같아 확정했다.**
-- 순서를 바꾸려면 매니페스트에 `supportedOS`가 있어야 한다. `DesktopProbe`에는 없어서 추가했다. 제품 실행 파일(`SystemBG.exe`)에는 이미 있다.
+- 순서를 바꾸려면 매니페스트에 `supportedOS`가 있어야 한다. `DesktopProbe`에는 없어서 추가했다. 제품 실행 파일(`OrcusSolarSystemWallpaperMachine.exe`)에는 이미 있다.
 - 같은 모의 환경에서 WebView2 화면은 적용 순서와 관계없이, `WS_EX_LAYERED`가 없어도 60fps로 보였다.
 - 계획서 §3.3의 생성 순서를 `SetParent` → `WS_EX_LAYERED` → 다시 그리기로 고쳤다.
 
@@ -166,10 +166,10 @@ IFolderView 조회 단계별 HRESULT:
 준비:
 
 ```powershell
-.\.dotnet\dotnet.exe build SystemBG.sln -c Release
+.\.dotnet\dotnet.exe build OrcusSolarSystemWallpaperMachine.sln -c Release
 $env:DOTNET_ROOT = "$PWD\.dotnet"
 $probe = '.\tools\PoC\DesktopProbe\bin\Release\net10.0-windows\DesktopProbe.exe'
-$app   = '.\src\SystemBG.Host\bin\Release\net10.0-windows\SystemBG.exe'
+$app   = '.\src\OrcusSolarSystemWallpaperMachine.Host\bin\Release\net10.0-windows\OrcusSolarSystemWallpaperMachine.exe'
 ```
 
 `DesktopProbe`는 `--interactive` 없이는 아무것도 하지 않고, 키 입력을 받을 수 없는 환경에서도 시작하지 않는다. ESC, Ctrl+C, 콘솔 창 닫기, 시간 만료 중 무엇으로 끝나도 시험 창을 없애고 바탕화면을 다시 그린 뒤 창 계층이 실행 전과 같은지 출력한다.

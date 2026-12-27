@@ -1,6 +1,6 @@
 # 배포 점검표
 
-포터블 배포본과 설치 프로그램을 만들고 확인하는 절차와, `main`에 합치거나 배포하기 전에 볼 목록이다. 마지막으로 확인한 날은 2026-12-27, 브랜치는 `feat/phase6-release`다.
+포터블 배포본과 설치 프로그램을 만들고 확인하는 절차와, `main`에 합치거나 배포하기 전에 볼 목록이다. 마지막으로 확인한 날은 2026-12-27, 브랜치는 `refactor/rebrand-orcus`다.
 
 ## 상태 요약
 
@@ -9,7 +9,7 @@
 | 빌드와 자동 시험 | 통과. 경고 0, 오류 0, 실패 0, 건너뜀 0 |
 | 2·4단계의 실제 바탕화면 확인 | 사용자가 확인함([결과](PHASE2_4_RESULTS.md)). V-18 등 일부는 PENDING_MANUAL |
 | 5단계의 실제 바탕화면 확인 | PENDING_MANUAL([절차](PHASE5_RESULTS.md#직접-확인하는-절차)) |
-| 배포본의 실제 바탕화면 실행 | 사용자가 확인함. [고친 배포본](#배포본에서만-난-문제)이 바탕화면에 붙어 계속 실행되고 `--restore`로 정상 복원됨. 자동 시작, 제거, .NET이 없는 PC는 PENDING_MANUAL |
+| 배포본의 실제 바탕화면 실행 | PENDING_MANUAL. 이름을 바꾸기 전의 [배포본](#배포본에서만-난-문제)은 사용자가 확인함: 바탕화면에 붙어 계속 실행되고 `--restore`로 정상 복원됨. 자동 시작, 제거, .NET이 없는 PC는 그때도 확인하지 않음 |
 | 설치 프로그램 | 컴파일과 정적 점검 통과. 실제 설치, 업그레이드, 제거는 PENDING_MANUAL([절차](#설치-프로그램-시험)) |
 | 실제 바탕화면의 성능 측정 | PENDING_MANUAL |
 | 코드 서명 | 하지 않음 |
@@ -41,11 +41,12 @@ Set-ExecutionPolicy -Scope Process Bypass
 ### 배포본 시험
 
 ```powershell
-$try = "$env:TEMP\sbg-try"
-Expand-Archive artifacts\publish\SystemBG-0.1.0-win-x64.zip $try
-& "$try\SystemBG-0.1.0-win-x64\SystemBG.App.exe"          # 실행. 끝내기는 트레이에서
-& "$try\SystemBG-0.1.0-win-x64\Restore-Desktop.cmd"       # 끝내고 바탕화면 되돌리기
-& "$try\SystemBG-0.1.0-win-x64\Remove-SystemBG.cmd" -WhatIf -RemoveAutostart -RemoveData   # 무엇을 지울지만 표시
+$try = "$env:TEMP\orcus-try"
+Expand-Archive artifacts\publish\OrcusSolarSystemWallpaperMachine-0.1.0-win-x64.zip $try
+$dir = "$try\OrcusSolarSystemWallpaperMachine-0.1.0-win-x64"
+& "$dir\OrcusSolarSystemWallpaperMachine.App.exe"          # 실행. 끝내기는 트레이에서
+& "$dir\Restore-Desktop.cmd"                               # 끝내고 바탕화면 되돌리기
+& "$dir\Remove-OrcusSolarSystemWallpaperMachine.cmd" -WhatIf -RemoveAutostart -RemoveData   # 무엇을 지울지만 표시
 ```
 
 같은 폴더에 새 배포본을 덮어 풀면 `data`가 남는다. 앞의 배포본이 거듭 죽어 안전 모드가 됐다면 새 배포본도 트레이만 뜬다. 앞의 배포본에서 `--restore`를 실행하거나, 트레이 메뉴에서 안전 모드를 끝낸다.
@@ -53,7 +54,7 @@ Expand-Archive artifacts\publish\SystemBG-0.1.0-win-x64.zip $try
 자동 시작은 설정 → 일반에서 켜거나 끈 뒤 확인한다.
 
 ```powershell
-reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v SystemBG   # 켰으면 경로와 --autostart, 껐으면 찾을 수 없다고 나옴
+reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v OrcusSolarSystemWallpaperMachine   # 켰으면 경로와 --autostart, 껐으면 찾을 수 없다고 나옴
 ```
 
 ### 설치 프로그램
@@ -64,7 +65,7 @@ reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v SystemBG   # 켰
 .\scripts\build-installer.ps1
 ```
 
-`artifacts\publish`에 `SystemBG-0.1.0-win-x64-Setup.exe`가 생기고 `SHA256SUMS.txt`에 한 줄이 더해진다.
+`artifacts\publish`에 `OrcusSolarSystemWallpaperMachine-0.1.0-win-x64-Setup.exe`가 생기고 `SHA256SUMS.txt`에 한 줄이 더해진다.
 
 | 옵션 | 뜻 |
 |---|---|
@@ -73,39 +74,41 @@ reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v SystemBG   # 켰
 | `-SignCommand <명령>` | 서명([아래](#서명)) |
 | `-PackageDir <폴더>`, `-OutDir <폴더>`, `-Iscc <경로>` | 배포본의 위치 / 결과 위치 / 컴파일러의 위치 |
 
-포터블에만 쓰는 `portable.flag`, `data`, `README.txt`, `Remove-SystemBG`는 넣지 않는다. 컴파일러가 경고를 하나라도 내거나, 든 파일의 수가 넣으려던 수와 다르면 실패한다. 폴더 이름의 빈칸, 괄호, `[ ]`는 문제없다.
+포터블에만 쓰는 `portable.flag`, `data`, `README.txt`, `Remove-OrcusSolarSystemWallpaperMachine`은 넣지 않는다. 컴파일러가 경고를 하나라도 내거나, 든 파일의 수가 넣으려던 수와 다르면 실패한다. 폴더 이름의 빈칸, 괄호, `[ ]`는 문제없다.
 
 설치 프로그램은 다음과 같이 동작한다.
 
 - 관리자 권한 없이 현재 사용자에게만 설치한다. x64 Windows 11이 아니거나 WebView2 런타임이 없으면 멈춘다.
-- 포터블 폴더와 `%LOCALAPPDATA%\SystemBG`에는 설치하지 않는다. 앞의 것은 설치본이 포터블로 동작하게 되고, 뒤의 것은 제거할 때 자료와 섞인다.
+- 포터블 폴더와 `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine`에는 설치하지 않는다. 앞의 것은 설치본이 포터블로 동작하게 되고, 뒤의 것은 제거할 때 자료와 섞인다.
 - 다시 설치할 때 자동 시작 체크는 지난번에 고른 값이 아니라 지금 상태를 따른다.
 - 제거할 때는 `--restore`를 먼저 실행한다. 앱이 끝나지 않으면 아무것도 지우지 않고 멈춘다. 자동 시작 항목은 이 설치본을 가리킬 때만 지운다.
 
 ### 설치 프로그램 시험
 
-실제로 설치하지는 않았으므로 모두 PENDING_MANUAL이다. 이미 `%LOCALAPPDATA%\SystemBG`에 자료가 있으면 설치본이 이어서 쓴다. 포터블이 실행 중이면 먼저 끝낸다.
+실제로 설치하지는 않았으므로 모두 PENDING_MANUAL이다. 이미 `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine`에 자료가 있으면 설치본이 이어서 쓴다. 포터블이 실행 중이면 먼저 끝낸다.
+
+**앞선 이름(구 SystemBG)의 시험 설치본이 있으면 먼저 제거한다.** `AppId`가 달라 새 설치 프로그램이 알아보지 못하고, 뮤텍스 이름도 달라 둘이 함께 실행된다.
 
 | 순서 | 할 일 | 합격 기준 |
 |---|---|---|
-| 1 | 설치. 자동 시작을 켠 채로 둠 | 관리자 권한을 묻지 않음. 시작 메뉴에 System BG와 "System BG 바탕화면 복원"이 생김. 아래 확인에서 `portable.flag`는 False, `Run` 값은 설치한 경로와 `--autostart` |
+| 1 | 설치. 자동 시작을 켠 채로 둠 | 관리자 권한을 묻지 않음. 시작 메뉴에 Orcus SolarSystem WallpaperMachine과 "Orcus SolarSystem WallpaperMachine 바탕화면 복원"이 생김. 아래 확인에서 `portable.flag`는 False, `Run` 값은 설치한 경로와 `--autostart` |
 | 2 | 시작 메뉴에서 실행 | 아이콘 뒤에 태양계가 보이고, 설정 → 일반의 자동 시작이 켜져 있음. 프로그램 폴더에 `data`가 생기지 않음 |
-| 3 | 시작 메뉴의 "System BG 바탕화면 복원" | 앱이 끝나고 원래 바탕화면으로 돌아옴 |
+| 3 | 시작 메뉴의 "Orcus SolarSystem WallpaperMachine 바탕화면 복원" | 앱이 끝나고 원래 바탕화면으로 돌아옴 |
 | 4 | 로그아웃했다가 로그인 | 저절로 실행됨 |
 | 5 | 설정에서 자동 시작을 끄고, 앱을 켜 둔 채 Setup.exe를 다시 실행(업그레이드) | 앱을 끝내고 설치함. 자동 시작 체크가 꺼져 있고 설정이 그대로 남음 |
-| 6 | 앱을 켜 둔 채 설정 → 앱에서 제거. 자료 삭제는 "아니요" | 바탕화면이 돌아온 뒤 지워짐. 프로그램 폴더, 시작 메뉴, `Run` 값이 없고 `%LOCALAPPDATA%\SystemBG`는 남음 |
-| 7 | 다시 설치하고 제거. 자료 삭제는 "예" | `%LOCALAPPDATA%\SystemBG`도 없음. **지금까지의 설정과 받아 둔 자료가 지워진다** |
+| 6 | 앱을 켜 둔 채 설정 → 앱에서 제거. 자료 삭제는 "아니요" | 바탕화면이 돌아온 뒤 지워짐. 프로그램 폴더, 시작 메뉴, `Run` 값이 없고 `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine`은 남음 |
+| 7 | 다시 설치하고 제거. 자료 삭제는 "예" | `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine`도 없음. **지금까지의 설정과 받아 둔 자료가 지워진다** |
 | 8 | 영어로 한 번 설치(`/LANG=en`) | 글이 잘리거나 섞이지 않음 |
 | 9 | WebView2가 없는 PC(가상 머신)에서 실행 | 안내가 나오고, "예"를 누르면 내려받는 페이지가 열리며, 설치하지 않고 끝남 |
 
 ```powershell
-$setup = '.\artifacts\publish\SystemBG-0.1.0-win-x64-Setup.exe'
-$app = "$env:LOCALAPPDATA\Programs\SystemBG"
-& $setup "/LOG=$env:TEMP\sbg-setup.log"                         # 설치와 업그레이드. 기록을 남긴다
-Test-Path "$app\portable.flag"                                  # False
-reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v SystemBG
-& "$app\unins000.exe" "/LOG=$env:TEMP\sbg-uninstall.log"        # 제거. 설정 → 앱에서 해도 같다
-Test-Path $app, "$env:LOCALAPPDATA\SystemBG"                    # 제거가 끝난 뒤. 6에서는 False, True
+$setup = '.\artifacts\publish\OrcusSolarSystemWallpaperMachine-0.1.0-win-x64-Setup.exe'
+& $setup "/LOG=$env:TEMP\orcus-setup.log"             # 설치와 업그레이드. 기록을 남긴다. 창을 닫은 뒤 아래로 넘어간다
+$app = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{F9D7CE7F-EBC5-460C-A897-E451B001D543}_is1').InstallLocation.TrimEnd('\')   # 고른 위치
+Test-Path "$app\portable.flag"                        # False
+reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v OrcusSolarSystemWallpaperMachine
+& "$app\unins000.exe" "/LOG=$env:TEMP\orcus-uninstall.log"   # 제거. 설정 → 앱에서 해도 같다
+Test-Path $app, "$env:LOCALAPPDATA\OrcusSolarSystemWallpaperMachine"   # 제거가 끝난 뒤. 6에서는 False, True
 ```
 
 ### 서명
@@ -124,7 +127,7 @@ if ($LASTEXITCODE -ne 0) { throw '서명 실패' }
 .\scripts\publish-portable.ps1 -SignScript .\sign.ps1 -SelfTest
 ```
 
-`SystemBG*.exe`, `SystemBG*.dll`, `*.ps1`이 대상이며, 하나라도 서명이 유효하지 않으면 배포본을 만들지 않는다. 압축과 해시 계산은 서명 뒤에 한다.
+`OrcusSolarSystemWallpaperMachine*.exe`, `OrcusSolarSystemWallpaperMachine*.dll`, `*.ps1`이 대상이며, 하나라도 서명이 유효하지 않으면 배포본을 만들지 않는다. 압축과 해시 계산은 서명 뒤에 한다.
 
 설치 프로그램은 그 배포본으로 만들면서 서명 명령을 따로 준다. Inno Setup이 `$f`를 서명할 파일로, `$q`를 큰따옴표로 바꾸고, Setup.exe와 제거 프로그램에 한 번씩 부른다. 작은따옴표로 감싸야 PowerShell이 `$`를 건드리지 않는다.
 
@@ -161,13 +164,13 @@ v0.1.0 배포본에는 넣지 않는다. 배포본이 약 13MB 커지고, 만들
 ## 자동 점검
 
 ```powershell
-.\.dotnet\dotnet.exe build SystemBG.sln -c Release
-.\.dotnet\dotnet.exe test SystemBG.sln -c Release --no-build
+.\.dotnet\dotnet.exe build OrcusSolarSystemWallpaperMachine.sln -c Release
+.\.dotnet\dotnet.exe test OrcusSolarSystemWallpaperMachine.sln -c Release --no-build
 $env:DOTNET_ROOT = "$PWD\.dotnet"
-$app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
+$app = '.\src\OrcusSolarSystemWallpaperMachine.App\bin\Release\net10.0-windows\OrcusSolarSystemWallpaperMachine.App.exe'
 & $app --self-test artifacts\check\gl | Out-Host; $LASTEXITCODE
 & $app --self-test artifacts\check\2d --no-webgl | Out-Host; $LASTEXITCODE
-.\.dotnet\dotnet.exe list SystemBG.sln package --vulnerable --include-transitive
+.\.dotnet\dotnet.exe list OrcusSolarSystemWallpaperMachine.sln package --vulnerable --include-transitive
 ```
 
 2026-12-27의 결과다.
@@ -180,10 +183,17 @@ $app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
 | 프리뷰 자체 점검 | WebGL2 37/37, Canvas 2D 35/35 |
 | 배포본 자체 점검(.NET을 찾지 못하게 하고 저장소 밖에서 실행) | 71/71. ZIP을 따로 풀어 2D로 돌려도 71/71 |
 | 배포본 크기 | 파일 342개, 141MB, ZIP 60MB. v0.1.0의 목표는 150MB 이하([이유](#크기-목표)) |
-| 설치 프로그램 | Inno Setup 7.1.1로 컴파일, 경고 0, 오류 0. 파일 338개, 47MB([해시](RELEASE_NOTES_v0.1.0.md#설치와-실행)) |
+| 설치 프로그램 | Inno Setup 7.1.1로 컴파일, 경고 0, 오류 0. 파일 338개, 47MB |
 | 설치할 파일만으로 자체 점검 | 71/71. 프로그램 폴더의 파일은 늘거나 바뀌지 않음 |
-| 설치 스크립트의 판단 부분 | 설치하기 전에 반드시 멈추는 시험용 컴파일본으로 확인: WebView2 확인, 포터블 폴더와 자료 폴더 거부, 앱에 보내는 명령이 대화 상자로 막히지 않음, 자동 시작의 기본값 |
+| 설치 스크립트의 판단 부분 | 이름을 바꾸기 전에, 설치하기 전에 반드시 멈추는 시험용 컴파일본으로 확인: WebView2 확인, 포터블 폴더와 자료 폴더 거부, 앱에 보내는 명령이 대화 상자로 막히지 않음, 자동 시작의 기본값 |
 | 취약한 패키지 | 0건 |
+
+커밋 `c3bbcc8`에서 만든 파일이다. 문서만 고친 뒤에는 다시 만들지 않는다. 다시 만들면 해시가 달라진다.
+
+| 파일 | 바이트 | SHA-256 |
+|---|---|---|
+| `OrcusSolarSystemWallpaperMachine-0.1.0-win-x64-Setup.exe` | 49,688,205 | `3f7adb49cb809e52594ec73cd5701c209c91a951ed0578e38e57a4a3997b1329` |
+| `OrcusSolarSystemWallpaperMachine-0.1.0-win-x64.zip` | 63,248,591 | `f5439a1b2c3445a89be473a85bafa8cd2d794fc5335f07d007e56f0bbd33fdcd` |
 
 자체 점검은 화면이 멈춘 시간도 재므로 다른 무거운 일과 함께 돌리지 않는다. 시험과 동시에 돌렸을 때 시작할 때의 멈춤이 기준 1,000ms를 3ms 넘었고, 배포본을 막 빌드한 직후에 시작 뒤의 멈춤이 기준 500ms를 넘어 695ms로 실패한 적이 한 번 있다. 곧바로 다시 돌리면 89~93ms였다. 실패하면 배포본 스크립트를 한 번 더 실행한다. 같은 항목이 거듭 실패하면 결과에 적힌 자리("… 다음")부터 살핀다.
 
@@ -273,9 +283,9 @@ Start-Sleep 12
 시작 시간은 기록에서 읽는다.
 
 ```powershell
-$logs = "$env:LOCALAPPDATA\SystemBG\logs"   # 포터블이면 배포본의 data\logs
+$logs = "$env:LOCALAPPDATA\OrcusSolarSystemWallpaperMachine\logs"   # 포터블이면 배포본의 data\logs
 $start = $null
-Get-ChildItem $logs -Filter systembg-*.log | Sort-Object LastWriteTime | Get-Content -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json } | ForEach-Object {
+Get-ChildItem $logs -Filter orcussolarsystemwallpapermachine-*.log | Sort-Object LastWriteTime | Get-Content -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json } | ForEach-Object {
   if ($_.evt -eq 'app.start') { $start = [datetime]$_.'@t' }
   elseif ($_.evt -eq 'ui.firstFrame' -and $start) { '{0:s}  {1:0.00}초' -f $start, ([datetime]$_.'@t' - $start).TotalSeconds; $start = $null }
 }
@@ -321,10 +331,10 @@ USER 핸들은 4,000번을 눌러도 38 → 41, 41 → 40이었다. 클릭 수�
 메모리 덤프는 기본으로 만들지 않는다. 메모리에는 가릴 수 없는 경로와 이름이 들어 있기 때문이다. 원인을 찾는 데 꼭 필요하면 PowerShell 창 하나에서만 켜고 실행한다.
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:TEMP\sbg-dumps" | Out-Null
+New-Item -ItemType Directory -Force "$env:TEMP\orcus-dumps" | Out-Null
 $env:DOTNET_DbgEnableMiniDump = '1'
 $env:DOTNET_DbgMiniDumpType = '1'
-$env:DOTNET_DbgMiniDumpName = "$env:TEMP\sbg-dumps\systembg-%p.dmp"
+$env:DOTNET_DbgMiniDumpName = "$env:TEMP\orcus-dumps\orcussolarsystemwallpapermachine-%p.dmp"
 & $app
 ```
 
@@ -352,22 +362,22 @@ v0.1.0을 기준으로 끝낸 것에 표시했다.
 
 - [x] `build`와 `test`가 경고 0, 오류 0, 실패 0, 건너뜀 0
 - [x] `--self-test`가 WebGL2와 `--no-webgl` 모두 종료 코드 0
-- [x] 배포본(ZIP)을 실제 바탕화면에서 실행하고 기록에 `icons.map`이 있는지 확인. `--restore`로 복원
+- [ ] 이름을 바꾼 배포본(ZIP)을 실제 바탕화면에서 실행하고 기록에 `icons.map`이 있는지 확인. `--restore`로 복원(바꾸기 전의 배포본으로는 확인함)
 - [ ] 5단계 절차 1~14를 실제 바탕화면에서 확인(15는 노트북이 있을 때)
 - [ ] 바탕화면의 기본 조작이 그대로인지 다시 확인: 왼쪽 끌기, Ctrl+휠, 우클릭 메뉴, 아이콘 이동
 - [ ] `measure-app.ps1 -Minutes 10` 합격
 - [ ] 실제 클릭 1,000회에서 놓친 클릭 0
-- [ ] 배포본에서 자동 시작 켜고 끄기, `Restore-Desktop.cmd`, `Remove-SystemBG.cmd` 확인
+- [ ] 배포본에서 자동 시작 켜고 끄기, `Restore-Desktop.cmd`, `Remove-OrcusSolarSystemWallpaperMachine.cmd` 확인
 - [ ] 설치 프로그램 시험 1~8을 실제 PC에서 확인(9는 WebView2가 없는 PC가 있을 때)
 - [x] `git log --oneline`에 의도하지 않은 커밋이 없음
 - [x] 비밀 값, 개인 경로, 데이터 파일이 커밋에 없음(`git ls-files`)
 
-`feat/phase6-release`가 앞선 단계의 브랜치를 모두 포함하므로 `main`은 빨리 감기로 맞춘다. 병합 커밋은 생기지 않는다.
+`refactor/rebrand-orcus`가 앞선 단계의 브랜치를 모두 포함하므로 `main`은 빨리 감기로 맞춘다. 병합 커밋은 생기지 않는다.
 
 ```powershell
 git switch main
-git merge --ff-only feat/phase6-release
-git tag -a v0.1.0 -m "System BG v0.1.0"
+git merge --ff-only refactor/rebrand-orcus
+git tag -a v0.1.0 -m "Orcus SolarSystem WallpaperMachine v0.1.0"
 ```
 
 `v0.1.0` 태그가 앞선 커밋에 이미 있으면 마지막 명령 전에 `git tag -d v0.1.0`으로 지운다. 아직 밖으로 내보내지 않은 태그일 때만 이렇게 한다.

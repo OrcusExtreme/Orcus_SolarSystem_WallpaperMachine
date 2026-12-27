@@ -1,4 +1,4 @@
-# System BG 0.1.0 릴리스 노트
+# Orcus SolarSystem WallpaperMachine 0.1.0 릴리스 노트
 
 2026-12-27
 
@@ -32,45 +32,49 @@ ARM64와 Windows 10은 지원하지 않는다. 다른 라이브 배경화면 프
 
 | 파일 | 크기 | SHA-256 |
 |---|---|---|
-| `SystemBG-0.1.0-win-x64-Setup.exe` | 47MB(49,699,254바이트) | `2618359296eccc701ab45b12a9eab68d4cf904c5b3ba873ff8b8c4f556b31099` |
-| `SystemBG-0.1.0-win-x64.zip` | 60MB | `35e7d4f6e8cb575add62ea802ef1115d577594a18a86c2743e15ca5cd4f9a6bd` |
+| `OrcusSolarSystemWallpaperMachine-0.1.0-win-x64-Setup.exe` | 47MB(49,688,205바이트) | `3f7adb49cb809e52594ec73cd5701c209c91a951ed0578e38e57a4a3997b1329` |
+| `OrcusSolarSystemWallpaperMachine-0.1.0-win-x64.zip` | 60MB(63,248,591바이트) | `f5439a1b2c3445a89be473a85bafa8cd2d794fc5335f07d007e56f0bbd33fdcd` |
 
-커밋 `6d626c3`에서 만든 파일의 값이다. 소스에서 다시 만들면 값이 달라지므로 함께 나온 `SHA256SUMS.txt`와 비교한다.
+커밋 `c3bbcc8`에서 만든 파일의 값이다. 소스에서 다시 만들면 값이 달라지므로 함께 나온 `SHA256SUMS.txt`와 비교한다.
 
 ```powershell
-Get-FileHash .\SystemBG-0.1.0-win-x64-Setup.exe
+Get-FileHash .\OrcusSolarSystemWallpaperMachine-0.1.0-win-x64-Setup.exe
 ```
 
 두 파일 모두 서명되지 않았다. Windows가 보호 화면을 띄우면 해시를 확인한 뒤 "추가 정보 → 실행"을 누른다.
 
+**앞선 이름(구 SystemBG)의 시험판을 설치했으면 먼저 제거한다**
+
+Windows의 설정 → 앱 → 설치된 앱에서 제거하면 된다. 이번 설치 프로그램은 앞선 이름의 설치본을 알아보지 못해 덮어쓰거나 지우지 않는다. 그대로 두면 두 프로그램이 함께 실행되고 자동 시작 항목도 따로 남는다. 앞선 이름의 설정과 받아 둔 자료는 이어받지 않는다.
+
 **설치 프로그램**
 
-1. `SystemBG-0.1.0-win-x64-Setup.exe`를 실행한다. WebView2 런타임이 없으면 내려받는 곳을 알려 주고 멈춘다.
+1. `OrcusSolarSystemWallpaperMachine-0.1.0-win-x64-Setup.exe`를 실행한다. WebView2 런타임이 없으면 내려받는 곳을 알려 주고 멈춘다.
 2. 바탕화면 바로가기와 자동 시작을 고른다. 자동 시작은 켜져 있다.
-3. 시작 메뉴의 System BG로 실행한다. 프로그램은 `%LOCALAPPDATA%\Programs\SystemBG`에, 설정과 자료는 `%LOCALAPPDATA%\SystemBG`에 놓인다.
+3. 시작 메뉴의 Orcus SolarSystem WallpaperMachine으로 실행한다. 프로그램은 `%LOCALAPPDATA%\Programs\OrcusSolarSystemWallpaperMachine`에, 설정과 자료는 `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine`에 놓인다.
 
 새 판은 그 위에 다시 설치한다. 실행 중이면 설치 프로그램이 끝내며, 설정과 자료, 자동 시작을 켜고 끈 상태는 그대로 남는다.
 
 **포터블 ZIP**
 
 1. 쓰기 권한이 있는 폴더에 푼다. `Program Files`는 피한다.
-2. `SystemBG.App.exe`를 실행한다. 설정과 자료는 같은 폴더의 `data`에 저장된다.
+2. `OrcusSolarSystemWallpaperMachine.App.exe`를 실행한다. 설정과 자료는 같은 폴더의 `data`에 저장된다.
 
 포터블을 쓰다가 설치 프로그램으로 바꿀 때는 포터블을 먼저 끝낸다. 설정은 저절로 옮겨지지 않는다.
 
-설정은 알림 영역의 System BG 아이콘을 두 번 누르면 열린다. 끝내려면 같은 아이콘의 메뉴에서 "끝내기"를 고른다. 자세한 사용법은 [README](../README.md)에 있다.
+설정은 알림 영역의 Orcus SolarSystem WallpaperMachine 아이콘을 두 번 누르면 열린다. 끝내려면 같은 아이콘의 메뉴에서 "끝내기"를 고른다. 자세한 사용법은 [README](../README.md)에 있다.
 
 ## 바탕화면이 이상할 때
 
-시작 메뉴의 "System BG 바탕화면 복원"이나 프로그램 폴더의 `Restore-Desktop.cmd`를 실행한다. 프로그램을 끝내고 원래 바탕화면으로 되돌리며, 여러 번 실행해도 된다. 그래도 태양계가 남아 보이면 `Restore-Desktop.cmd -ReapplyWallpaper`를 실행한다.
+시작 메뉴의 "Orcus SolarSystem WallpaperMachine 바탕화면 복원"이나 프로그램 폴더의 `Restore-Desktop.cmd`를 실행한다. 프로그램을 끝내고 원래 바탕화면으로 되돌리며, 여러 번 실행해도 된다. 그래도 태양계가 남아 보이면 `Restore-Desktop.cmd -ReapplyWallpaper`를 실행한다.
 
 ## 지우기
 
-**설치 프로그램으로 설치했으면** Windows의 설정 → 앱 → 설치된 앱에서 System BG를 제거한다. 바탕화면을 되돌린 뒤 파일과 자동 시작 항목을 지우고, 설정과 자료도 지울지 묻는다. 그대로 두는 것이 기본이다.
+**설치 프로그램으로 설치했으면** Windows의 설정 → 앱 → 설치된 앱에서 Orcus SolarSystem WallpaperMachine을 제거한다. 바탕화면을 되돌린 뒤 파일과 자동 시작 항목을 지우고, 설정과 자료도 지울지 묻는다. 그대로 두는 것이 기본이다.
 
 **포터블이면** 다음과 같이 한다.
 
-1. 프로그램 폴더에서 터미널을 열고 `.\Remove-SystemBG.cmd -RemoveAutostart -RemoveData`를 실행한다. 무엇을 지울지 하나씩 묻는다. `-WhatIf`를 붙이면 지우지 않고 보여 주기만 한다.
+1. 프로그램 폴더에서 터미널을 열고 `.\Remove-OrcusSolarSystemWallpaperMachine.cmd -RemoveAutostart -RemoveData`를 실행한다. 무엇을 지울지 하나씩 묻는다. `-WhatIf`를 붙이면 지우지 않고 보여 주기만 한다.
 2. 프로그램 폴더를 지운다.
 
 Windows의 배경 그림 설정은 바꾸지 않는다. 앱은 자동 시작을 켰을 때만 레지스트리에 값 하나를 쓴다. 설치 프로그램은 여기에 더해 Windows의 앱 목록에 제거 정보를 등록하며, 제거하면 함께 지운다.

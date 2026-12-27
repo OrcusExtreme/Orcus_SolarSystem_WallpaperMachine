@@ -1,4 +1,4 @@
-# System BG
+# Orcus SolarSystem WallpaperMachine
 
 태양계의 실제 위치를 바탕화면 아이콘 뒤에 띄우는 Windows 11용 배경화면이다. 위치는 NASA JPL Horizons 자료로 계산하고, 천체에 마우스를 올리거나 누르면 정보를 보여 준다.
 
@@ -15,16 +15,16 @@
 
 | | 설치 프로그램 | 포터블 ZIP |
 |---|---|---|
-| 파일 | `SystemBG-<버전>-win-x64-Setup.exe` | `SystemBG-<버전>-win-x64.zip` |
+| 파일 | `OrcusSolarSystemWallpaperMachine-<버전>-win-x64-Setup.exe` | `OrcusSolarSystemWallpaperMachine-<버전>-win-x64.zip` |
 | 이럴 때 | 한 PC에서 계속 쓸 때 | 설치하지 않고 써 보거나 폴더째 옮길 때 |
-| 프로그램 폴더 | `%LOCALAPPDATA%\Programs\SystemBG` | 압축을 푼 폴더 |
-| 설정과 자료 | `%LOCALAPPDATA%\SystemBG` | 프로그램 폴더의 `data` |
+| 프로그램 폴더 | `%LOCALAPPDATA%\Programs\OrcusSolarSystemWallpaperMachine` | 압축을 푼 폴더 |
+| 설정과 자료 | `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine` | 프로그램 폴더의 `data` |
 | 바로가기 | 시작 메뉴. 바탕화면은 선택 | 없음 |
 
 - **설치 프로그램**: 실행해서 안내를 따른다. Windows를 시작할 때 자동으로 실행할지도 여기서 고른다.
-- **포터블 ZIP**: 쓰기 권한이 있는 폴더에 풀고 `SystemBG.App.exe`를 실행한다. `Program Files`는 피한다.
+- **포터블 ZIP**: 쓰기 권한이 있는 폴더에 풀고 `OrcusSolarSystemWallpaperMachine.App.exe`를 실행한다. `Program Files`는 피한다.
 
-실행하면 알림 영역에 System BG 아이콘이 생기고 아이콘 뒤에 태양계가 나타난다.
+실행하면 알림 영역에 Orcus SolarSystem WallpaperMachine 아이콘이 생기고 아이콘 뒤에 태양계가 나타난다.
 
 서명되지 않은 프로그램이라 Windows가 보호 화면을 띄울 수 있다. 받은 파일의 SHA-256이 `SHA256SUMS.txt`와 같은지 확인한 뒤 "추가 정보 → 실행"을 누른다.
 
@@ -41,7 +41,7 @@
 | 이동 | 빈 바탕화면에서 가운데 단추로 끌기 |
 | 자유롭게 움직이기 | 시점 조절 모드(`Ctrl+Alt+Z` 또는 트레이 메뉴) |
 | 처음 위치로 | 트레이 메뉴 → 시점 초기화 |
-| 설정 | 트레이 아이콘을 두 번 누르거나 `SystemBG.App.exe`를 다시 실행 |
+| 설정 | 트레이 아이콘을 두 번 누르거나 `OrcusSolarSystemWallpaperMachine.App.exe`를 다시 실행 |
 | 끝내기 | 트레이 메뉴 → 끝내기 |
 
 아이콘 선택과 이동, 범위 선택, Ctrl+휠(아이콘 크기), 우클릭 메뉴는 평소와 똑같이 동작한다. 바탕화면의 입력을 가로채지 않기 때문이다.
@@ -71,7 +71,7 @@
 
 | 증상 | 해결 |
 |---|---|
-| 바탕화면이 이상하거나 태양계가 남아 있음 | 시작 메뉴의 "System BG 바탕화면 복원" 또는 프로그램 폴더의 `Restore-Desktop.cmd`. 그래도 남으면 `Restore-Desktop.cmd -ReapplyWallpaper` |
+| 바탕화면이 이상하거나 태양계가 남아 있음 | 시작 메뉴의 "Orcus SolarSystem WallpaperMachine 바탕화면 복원" 또는 프로그램 폴더의 `Restore-Desktop.cmd`. 그래도 남으면 `Restore-Desktop.cmd -ReapplyWallpaper` |
 | 태양계가 보이지 않음 | 트레이 메뉴 → 바탕화면에 다시 붙이기 |
 | 마우스에 반응하지 않음 | 트레이 메뉴의 "마우스로 천체 고르기"가 켜져 있는지 확인. 전체 화면 앱이 있으면 끔 |
 | `Ctrl+Alt+Z`가 듣지 않음 | 다른 프로그램이 쓰는 단축키다. 설정 → 조작에서 바꿈 |
@@ -82,11 +82,11 @@
 
 ## 지우기
 
-**설치 프로그램으로 설치했으면** Windows의 설정 → 앱 → 설치된 앱에서 System BG를 제거한다. 프로그램을 끝내고 바탕화면을 되돌린 뒤 파일과 자동 시작 항목을 지운다. 설정과 자료도 지울지는 마지막에 묻는다.
+**설치 프로그램으로 설치했으면** Windows의 설정 → 앱 → 설치된 앱에서 Orcus SolarSystem WallpaperMachine을 제거한다. 프로그램을 끝내고 바탕화면을 되돌린 뒤 파일과 자동 시작 항목을 지운다. 설정과 자료도 지울지는 마지막에 묻는다.
 
 **포터블이면** 다음과 같이 한다.
 
-1. `Remove-SystemBG.cmd -RemoveAutostart -RemoveData`를 실행한다. 프로그램을 끝내고, 바탕화면을 되돌리고, 자동 시작 항목과 자료를 지운다. `-WhatIf`를 붙이면 무엇을 할지만 보여 준다.
+1. `Remove-OrcusSolarSystemWallpaperMachine.cmd -RemoveAutostart -RemoveData`를 실행한다. 프로그램을 끝내고, 바탕화면을 되돌리고, 자동 시작 항목과 자료를 지운다. `-WhatIf`를 붙이면 무엇을 할지만 보여 준다.
 2. 프로그램 폴더를 지운다.
 
 Windows의 배경 그림 설정은 처음부터 바꾸지 않는다.
