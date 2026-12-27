@@ -2,6 +2,8 @@
   <!-- 바탕화면에 상주하는 프로그램. 실행하면 아이콘과 배경 사이에 태양계를 넣는다. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <!-- 작업 관리자와 시작 프로그램 목록에 나오는 이름 -->
+    <AssemblyTitle>System BG</AssemblyTitle>
     <TargetFramework>net10.0-windows</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
     <UseWindowsForms>true</UseWindowsForms>

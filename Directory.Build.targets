@@ -4,4 +4,15 @@
     <Reference Remove="@(Reference->WithMetadataValue('Filename', 'Microsoft.Web.WebView2.Wpf'))" />
     <Reference Remove="@(Reference->WithMetadataValue('Filename', 'Microsoft.Web.WebView2.WinForms'))" />
   </ItemGroup>
+  <!-- 자체 포함 배포에는 데스크톱 런타임이 통째로 들어간다. 쓰지 않는 WPF 45MB를 뺀다(목록은 런타임의 RuntimeList.xml에서 Profile이 WPF인 파일). -->
+  <Target Name="RemoveUnusedWpf" AfterTargets="ResolveRuntimePackAssets" Condition="'$(UseWPF)' != 'true'">
+    <PropertyGroup>
+      <WpfFiles>^(Presentation.*|WindowsBase|WindowsFormsIntegration|DirectWriteForwarder|ReachFramework|System\.Xaml|System\.Printing|System\.Windows\.(Controls\.Ribbon|Input\.Manipulations|Presentation|Primitives)|UIAutomation.*|.*_cor3)$</WpfFiles>
+    </PropertyGroup>
+    <ItemGroup>
+      <UnusedWpf Include="@(RuntimePackAsset)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '$(WpfFiles)'))" />
+      <RuntimePackAsset Remove="@(UnusedWpf)" />
+      <ReferenceCopyLocalPaths Remove="@(UnusedWpf)" />
+    </ItemGroup>
+  </Target>
 </Project>

@@ -10,7 +10,10 @@
     <Deterministic>true</Deterministic>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- 배포본(scripts/publish-portable.ps1)도 같은 잠금 파일로 복원한다. -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <Version>0.1.0</Version>
     <Product>System BG</Product>
+    <Company>System BG</Company>
   </PropertyGroup>
 </Project>
