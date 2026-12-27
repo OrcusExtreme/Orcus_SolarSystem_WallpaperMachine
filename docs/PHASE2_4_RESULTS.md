@@ -110,6 +110,8 @@ $app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
 | `layer.bind` | 결합 결과. `topology`가 `Raised`, `problem`이 null이면 정상. 아니면 실패한 단계의 이름 |
 | `input.on`, `input.off` | 전역 입력의 등록과 해제. 해제할 때 받은 누름(`presses`), 뗌(`releases`), 처리(`handled`) 수를 남긴다. 셋이 같으면 놓친 클릭이 없다 |
 | `icons.map` | 읽은 아이콘 수와 보정값. 이 PC에서 예상되는 값은 `dx=-14`, `dy=3` |
+| `icons.fail` | 아이콘을 읽지 못한 원인. 예외 종류마다 한 번만 남긴다. 앱은 아이콘 자리를 넉넉히 잡고 계속한다 |
+| `app.safeMode` | 10분 안에 세 번 죽어 안전 모드로 시작했다. 바탕화면에는 아무것도 나오지 않는다 |
 | `policy.state` | 쉬는 이유 |
 | `shell.restart`, `layer.destroyed` | Explorer 재시작을 알아챔 |
 | `guardian.crash` | 비정상 종료와 다음 조치 |

@@ -3,7 +3,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 1.0.6 |
+| 문서 버전 | 1.0.7 |
 | 기준일 | 2026-12-26 (KST) |
 | 상태 | 구현 착수 승인본 — Phase 0부터 순서대로 실행 |
 | 코드네임 / 제품 가칭 | ORCUS / **System BG** |
@@ -2271,7 +2271,7 @@ function ComputeLayout(monitor, taskbar, iconMap, s /*settings*/) -> Layout
 | Explorer 재시작 → 복구 | ≤ 5s |
 | 전체화면 진입 → 렌더 정지 / 입력 해제 | ≤ 1s / ≤ 250ms |
 
-배포·저장 예산: 설치 크기 ≤ 120MB(self-contained 런타임 포함. 1.0.6 배포본은 시드 없이 119MB이고, 전체 시드를 넣으면 약 132MB로 넘는다), 사용자 데이터 ≤ 150MB(`cache.db` ≤ 50MB, WebView2 사용자 데이터 폴더 ≤ 60MB, 로그 ≤ 10MB), 덤프는 별도 상한 200MB.
+배포·저장 예산: 설치 크기 ≤ 120MB(self-contained 런타임 포함. 1.0.7 배포본은 시드 없이 141MB로 목표를 넘고, 전체 시드를 넣으면 약 154MB다. UI Automation이 WPF 파일 일부를 부르기 때문이며, 줄이는 방법은 [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md#배포본에서만-난-문제)에 있다), 사용자 데이터 ≤ 150MB(`cache.db` ≤ 50MB, WebView2 사용자 데이터 폴더 ≤ 60MB, 로그 ≤ 10MB), 덤프는 별도 상한 200MB.
 
 ## 8.2 상태별 동적 FPS 정책
 
@@ -4497,8 +4497,8 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 
 | 묶음 | `evt` |
 |---|---|
-| 시작과 끝 | `app.start`, `app.stop`, `app.restored`, `app.start.fail`, `app.crash`, `app.fail`, `task.unobserved`, `bus.handler.fail` |
-| 레이어 | `layer.bind`, `layer.bind.fail`, `layer.degraded`, `layer.destroyed`, `layer.detach`, `layer.fault`, `layer.repair`, `layer.resize`, `layer.sleep`, `layer.stale`, `layer.static`, `shell.restart`, `icons.map`, `snapshot.save.fail` |
+| 시작과 끝 | `app.start`, `app.stop`, `app.restored`, `app.start.fail`, `app.safeMode`, `app.crash`, `app.fail`, `task.unobserved`, `bus.handler.fail` |
+| 레이어 | `layer.bind`, `layer.bind.fail`, `layer.degraded`, `layer.destroyed`, `layer.detach`, `layer.fault`, `layer.repair`, `layer.resize`, `layer.sleep`, `layer.stale`, `layer.static`, `shell.restart`, `icons.map`, `icons.fail`, `snapshot.save.fail` |
 | 입력과 시점 | `input.on`, `input.off`(누름·뗌·처리 수), `input.lost`, `input.register.fail`, `hotkey`, `view.adjust` |
 | 화면 | `ui.firstFrame`, `ui.error`, `ui.hang`, `ipc.reject`, `webview.fail`(이유, 종료 코드), `webview.start.fail`, `webview.suspend.fail`, `webview.call.fail`, `webview.capture.fail`, `webview.dumps.pruned`, `panel.open.fail`, `panel.prewarm.fail`, `settings.open.fail` |
 | 정책과 설정 | `policy.state`, `settings.corrected`, `settings.rejected`, `autostart.set`, `autostart.fail`, `link.open`, `link.failed`, `link.rejected`, `time.discontinuity` |
@@ -4675,6 +4675,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 | 1.0.4 | 2026-12-27 | Phase 0 실측 반영. 레이어 창 생성 순서를 `SetParent` → `WS_EX_LAYERED`로 바로잡고 다시 그리기와 `supportedOS`를 필수로 명시(§3.1.2, §3.3, §3.5.1). 아이콘 위치의 자동 오프셋 보정과 UIA 핸들 규칙(§4.6.1). VRAM 목표를 WebView2 기본 비용을 포함한 유휴 320MB · 활성 384MB로, V-15 준비 시간을 새 프로필 600ms · 재실행 400ms로 조정(NFR-02, §8.1, V-15, V-16). 4K의 VRAM 목표는 실측 자료가 없어 삭제했고 재면서 정한다. GPU 업로드 뒤 디코딩 버퍼를 버리는 규칙(§8.3) |
 | 1.0.5 | 2026-12-27 | Phase 2와 Phase 4 구현 반영. 상주 프로그램은 `SystemBG.App.exe`(§9.1, §9.5.8). UI 스레드 하나와 공유 환경(§2.6), 배경 설정을 바꾸지 않는 폴백(§3.2.4), 쉬는 상태의 동작과 `MemoryUsageTargetLevel` 제외(§8.2, §8.3), 숨은 창 안의 WebView 표시 상태(§8.3), Guardian 시작 방식(ADR-011, §3.7.3). 원격 데스크톱에서는 그리지 않도록 변경. 체크리스트 상태를 갱신했고 실제 바탕화면 확인은 [PHASE2_4_RESULTS.md](PHASE2_4_RESULTS.md)의 절차로 남아 있다 |
 | 1.0.6 | 2026-12-27 | Phase 5와 Phase 6 구현 반영. 시점 조절 모드와 고정한 채로 확대·이동(§1.5, §4.7.5), 설정 창·트레이·타임 머신·링크의 구현 범위(§7.2.3, §7.3, §8.5.4), 배터리와 딥슬립(§8.2, §8.3), 메모리 덤프를 기본으로 만들지 않는 정책(§2.6, §3.7.3, §8.5.6), 실제 로그 이벤트(§11.4.1), 시드 생성 명령과 용량(§5.5.2). 설치 프로그램 대신 포터블 ZIP(§10.7), 정적 스냅샷 모드·`Occluded`·Native AOT는 만들지 않음. 사용자가 V-02, V-03, V-05, V-10, V-13, V-14, V-17을 실제 바탕화면에서 확인했고 V-18은 남아 있다 |
+| 1.0.7 | 2026-12-27 | 배포본이 바탕화면에 붙은 직후 죽던 문제 수정. 크기를 줄이는 규칙이 UI Automation에 필요한 파일까지 뺐다. 닿는 파일을 모두 남겨 배포본이 141MB가 됐다(§8.1). 아이콘 읽기 실패는 앱을 끝내지 않고 `icons.fail`로 남기며, 안전 모드로 시작하면 `app.safeMode`를 남긴다(§11.4.1) |
 
 Phase 0 결과로 `[V-nn]` 가정이 바뀌면 해당 절을 고치고 1.0.x로 올린다. Phase 종료 게이트마다 예산표(§8.1)의 "목표"를 실측값과 나란히 기록한다.
 
