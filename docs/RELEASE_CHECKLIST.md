@@ -209,6 +209,8 @@ $env:DOTNET_DbgMiniDumpName = "$env:TEMP\sbg-dumps\systembg-%p.dmp"
 
 ## main 병합 전 점검표
 
+저장소에는 아직 `main` 브랜치가 없다. `feat/phase6-release`가 앞선 단계의 브랜치를 모두 포함하므로, 점검을 마친 뒤 `git branch main feat/phase6-release`로 만들면 된다.
+
 - [ ] `build`와 `test`가 경고 0, 오류 0, 실패 0, 건너뜀 0
 - [ ] `--self-test`가 WebGL2와 `--no-webgl` 모두 종료 코드 0
 - [ ] 5단계 절차 1~14를 실제 바탕화면에서 확인(15는 노트북이 있을 때)
@@ -216,8 +218,8 @@ $env:DOTNET_DbgMiniDumpName = "$env:TEMP\sbg-dumps\systembg-%p.dmp"
 - [ ] `measure-app.ps1 -Minutes 10` 합격
 - [ ] 실제 클릭 1,000회에서 놓친 클릭 0
 - [ ] 배포본을 다른 폴더에 풀어 실행, 자동 시작 켜고 끄기, `Restore-Desktop.cmd`, `Remove-SystemBG.cmd` 확인
-- [ ] `git log main..HEAD`에 의도하지 않은 커밋이 없음
-- [ ] 비밀 값, 개인 경로, 데이터 파일이 커밋에 없음(`git diff --stat main..HEAD`)
+- [ ] `git log --oneline`에 의도하지 않은 커밋이 없음
+- [ ] 비밀 값, 개인 경로, 데이터 파일이 커밋에 없음(`git ls-files`)
 
 공개 배포에는 다음이 더 필요하다.
 
