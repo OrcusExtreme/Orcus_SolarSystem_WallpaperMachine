@@ -3,6 +3,7 @@ using Serilog;
 using Serilog.Events;
 using SystemBG.Core;
 using SystemBG.Core.Logging;
+using SystemBG.Host;
 using SystemBG.Ipc;
 using Timer = System.Windows.Forms.Timer;
 
@@ -11,6 +12,8 @@ namespace SystemBG.Preview;
 /// <summary>미리보기 창. WebView2를 창 전체에 얹고 메시지를 <see cref="UiSession"/>에 넘긴다.</summary>
 internal sealed class PreviewForm : Form
 {
+    private const string Page = "preview.html";
+
     private readonly AppPaths _paths;
     private readonly ILogger _log;
     private readonly bool _webGl;
@@ -42,9 +45,9 @@ internal sealed class PreviewForm : Form
     /// <param name="opened">페이지를 열기 직전에 부른다(자동 점검용).</param>
     public async Task StartAsync(Func<CoreWebView2, Task>? opened = null)
     {
-        // 브라우저 옵션이 다르면 데이터 폴더를 같이 쓸 수 없다.
-        CoreWebView2Controller controller = await PreviewWebView.CreateAsync(
-            Handle, Path.Combine(_paths.InstallDir, "ui"), Path.Combine(_paths.Root, "webview2", _webGl ? "preview" : "preview-2d"), _webGl);
+        CoreWebView2Environment environment = await UiWebView.CreateEnvironmentAsync(
+            Path.Combine(_paths.Root, "webview2", _webGl ? "preview" : "preview-2d"), _webGl);
+        CoreWebView2Controller controller = await UiWebView.CreateControllerAsync(environment, Handle, Path.Combine(_paths.InstallDir, "ui"), Page);
         if (IsDisposed)
         {
             controller.Close();
@@ -58,7 +61,7 @@ internal sealed class PreviewForm : Form
         _tick.Start();
         if (opened is not null)
             await opened(controller.CoreWebView2);
-        PreviewWebView.Open(controller);
+        UiWebView.Open(controller, Page);
     }
 
     private void OnProcessFailed(object? sender, CoreWebView2ProcessFailedEventArgs e)

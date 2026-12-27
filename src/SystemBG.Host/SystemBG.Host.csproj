@@ -10,6 +10,7 @@
     <ProjectReference Include="..\SystemBG.Core\SystemBG.Core.csproj" />
     <ProjectReference Include="..\SystemBG.Data\SystemBG.Data.csproj" />
     <ProjectReference Include="..\SystemBG.Ephemeris\SystemBG.Ephemeris.csproj" />
+    <ProjectReference Include="..\SystemBG.Ipc\SystemBG.Ipc.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" />

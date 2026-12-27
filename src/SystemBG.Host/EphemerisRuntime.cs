@@ -18,18 +18,19 @@ namespace SystemBG.Host;
 
 /// <summary>
 /// DB, 카탈로그, 설정, 천체력 엔진의 조립. <see cref="Scheduler"/>는 만들기만 하고 시작하지 않는다.
-/// 상주 모드가 생기면 그쪽에서 정책 상태를 넘기고 <see cref="RefreshScheduler.Start"/>를 부른다.
+/// 상주 프로그램만 <see cref="RefreshScheduler.Start"/>를 부르고, 쉬는 동안에는 <see cref="PolicyAllows"/>로 막는다.
 /// </summary>
 internal sealed class EphemerisRuntime : IAsyncDisposable
 {
     private readonly SystemDatabase _db;
     private readonly HorizonsClient _client;
+    private volatile bool _policyAllows = true;
 
     /// <param name="keplerOnly">캐시와 시드를 쓰지 않고 오프라인 폴백만 사용한다(진단용).</param>
     public EphemerisRuntime(AppPaths paths, string? seedDb, bool keplerOnly, ILogger log)
     {
         TimeProvider time = TimeProvider.System;
-        var bus = new EventBus(ex => log.Event(LogEventLevel.Error, "bus.handler.fail", ex));
+        IEventBus bus = Bus = new EventBus(ex => log.Event(LogEventLevel.Error, "bus.handler.fail", ex));
         TimeScales = new TimeScales(LeapSecondTable.Parse(File.ReadAllText(Path.Combine(paths.CatalogDir, "leap_seconds.json"))));
         Constellations = ConstellationCatalog.Load(Path.Combine(paths.CatalogDir, "constellations_b1875.json"));
         _db = SystemDatabase.Open(paths.AppDb, paths.CacheDb, seedDb ?? paths.SeedDb);
@@ -71,6 +72,15 @@ internal sealed class EphemerisRuntime : IAsyncDisposable
         }
     }
 
+    public IEventBus Bus { get; }
+
+    /// <summary>정책상 자료를 받아도 되는가. 스케줄러가 요청 직전마다 읽는다.</summary>
+    public bool PolicyAllows
+    {
+        get => _policyAllows;
+        set => _policyAllows = value;
+    }
+
     public TimeScales TimeScales { get; }
 
     public ConstellationCatalog Constellations { get; }
@@ -101,7 +111,7 @@ internal sealed class EphemerisRuntime : IAsyncDisposable
     public RefreshConditions Conditions() => new(
         Settings.Get<bool>(SettingKeys.FetchEnabled),
         Settings.Get<bool>(SettingKeys.MeteredFetch),
-        PolicyAllows: true,
+        PolicyAllows,
         Bodies.VisibleIn(Settings.Get<string>(SettingKeys.Preset)));
 
     public async ValueTask DisposeAsync()

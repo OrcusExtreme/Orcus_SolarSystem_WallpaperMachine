@@ -65,6 +65,14 @@
           "SystemBG.Core": "[0.1.0, )"
         }
       },
+      "systembg.ipc": {
+        "type": "Project",
+        "dependencies": {
+          "SystemBG.Core": "[0.1.0, )",
+          "SystemBG.Data": "[0.1.0, )",
+          "SystemBG.Ephemeris": "[0.1.0, )"
+        }
+      },
       "Microsoft.Data.Sqlite": {
         "type": "CentralTransitive",
         "requested": "[10.0.16, )",
