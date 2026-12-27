@@ -78,7 +78,9 @@ internal sealed class SelfTest
 
     private async Task StepsAsync()
     {
+        using var delay = new UiDelay();
         await BindAsync();
+        double starting = delay.Take();
         await LayoutAsync();
         await HoverAsync();
         await PanelAsync();
@@ -92,7 +94,31 @@ internal sealed class SelfTest
         await CrashAsync();
         await StaticAsync();
         await ResizeAsync();
+        // 레이어는 Explorer 창의 자식이라 이 스레드가 오래 멈추면 바탕화면 조작도 늦어질 수 있다.
+        double running = delay.Take();
+        Add("UI 스레드가 오래 멈추지 않음", starting < 1000 && running < 500, $"가장 긴 멈춤: 시작할 때 {starting:0}ms, 그 뒤 {running:0}ms");
         Quit();
+    }
+
+    /// <summary>다른 스레드에서 20ms마다 일을 넘겨 UI 스레드가 받을 때까지 걸린 가장 긴 시간을 잰다.</summary>
+    private sealed class UiDelay : IDisposable
+    {
+        private readonly SynchronizationContext _ui = SynchronizationContext.Current!;
+        private readonly System.Threading.Timer _timer;
+        private double _longest;
+
+        public UiDelay() => _timer = new System.Threading.Timer(_ => Send(), null, 0, 20);
+
+        /// <summary>지난번에 물은 뒤의 가장 긴 멈춤 [ms]. UI 스레드에서만 부른다.</summary>
+        public double Take() => (_longest, _longest = 0).Item1;
+
+        public void Dispose() => _timer.Dispose();
+
+        private void Send()
+        {
+            long sent = Stopwatch.GetTimestamp();
+            _ui.Post(_ => _longest = Math.Max(_longest, Stopwatch.GetElapsedTime(sent).TotalMilliseconds), null);
+        }
     }
 
     // ── 단계 ─────────────────────────────────────────────────────────
