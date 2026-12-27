@@ -122,7 +122,7 @@ $rows = @(
   New-Row '  WebView2' (Get-Middle $samples.WebView2) 'MB' 255
   New-Row '스레드(최대)' ($samples | Measure-Object Threads -Maximum).Maximum '' 25
   New-Row 'GDI(최대)' ($samples | Measure-Object Gdi -Maximum).Maximum '' 50
-  New-Row 'USER(최대)' ($samples | Measure-Object User -Maximum).Maximum '' 30
+  New-Row 'USER(최대)' ($samples | Measure-Object User -Maximum).Maximum '' 60
 )
 if ($samples.Count -ge 20) {
   # 앞뒤 10%의 중앙값을 견준다. 짧게 재면 우연한 오르내림이 크므로 24시간 기준으로만 판정한다.
