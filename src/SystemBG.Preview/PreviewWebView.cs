@@ -10,10 +10,10 @@ internal static class PreviewWebView
     private const string Page = Origin + "preview.html";
 
     /// <param name="uiDir">화면 파일이 있는 폴더.</param>
-    public static async Task<CoreWebView2Controller> CreateAsync(nint window, string uiDir, string userDataDir)
+    public static async Task<CoreWebView2Controller> CreateAsync(nint window, string uiDir, string userDataDir, bool webGl)
     {
         // 다른 창에 가려졌다고 잘못 판단해 그리기를 멈추지 않게 한다. 최소화 처리는 창이 직접 한다.
-        var options = new CoreWebView2EnvironmentOptions("--disable-features=CalculateNativeWinOcclusion")
+        var options = new CoreWebView2EnvironmentOptions("--disable-features=CalculateNativeWinOcclusion" + (webGl ? "" : " --disable-webgl --disable-webgl2"))
         {
             AreBrowserExtensionsEnabled = false,
             IsCustomCrashReportingEnabled = true,

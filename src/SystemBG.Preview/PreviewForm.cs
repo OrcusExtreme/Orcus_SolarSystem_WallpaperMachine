@@ -13,12 +13,14 @@ internal sealed class PreviewForm : Form
 {
     private readonly AppPaths _paths;
     private readonly ILogger _log;
+    private readonly bool _webGl;
     private readonly Timer _tick = new() { Interval = 1000 };
     private CoreWebView2Controller? _controller;
 
-    public PreviewForm(AppPaths paths, UiSources sources, string version, ILogger log)
+    /// <param name="webGl">false면 WebGL을 꺼서 2D 대체 화면을 확인한다.</param>
+    public PreviewForm(AppPaths paths, UiSources sources, string version, bool webGl, ILogger log)
     {
-        (_paths, _log) = (paths, log);
+        (_paths, _webGl, _log) = (paths, webGl, log);
         Text = "System BG 미리보기";
         BackColor = Color.FromArgb(5, 6, 10);
         ClientSize = new Size(1280, 860);
@@ -37,10 +39,12 @@ internal sealed class PreviewForm : Form
     /// <summary>화면을 열기 시작한 뒤의 WebView. 그 전에는 null.</summary>
     public CoreWebView2? Web => _controller?.CoreWebView2;
 
-    public async Task StartAsync()
+    /// <param name="opened">페이지를 열기 직전에 부른다(자동 점검용).</param>
+    public async Task StartAsync(Func<CoreWebView2, Task>? opened = null)
     {
+        // 브라우저 옵션이 다르면 데이터 폴더를 같이 쓸 수 없다.
         CoreWebView2Controller controller = await PreviewWebView.CreateAsync(
-            Handle, Path.Combine(_paths.InstallDir, "ui"), Path.Combine(_paths.Root, "webview2", "preview"));
+            Handle, Path.Combine(_paths.InstallDir, "ui"), Path.Combine(_paths.Root, "webview2", _webGl ? "preview" : "preview-2d"), _webGl);
         if (IsDisposed)
         {
             controller.Close();
@@ -52,6 +56,8 @@ internal sealed class PreviewForm : Form
         controller.CoreWebView2.ProcessFailed += OnProcessFailed;
         FitWebView();
         _tick.Start();
+        if (opened is not null)
+            await opened(controller.CoreWebView2);
         PreviewWebView.Open(controller);
     }
 

@@ -18,22 +18,24 @@ internal static class PreviewMain
     private static int Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        bool portable = false;
-        string? selfTest = null;
+        bool portable = false, webGl = true, perf = false;
+        string? outDir = null;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--portable")
                 portable = true;
-            else if (args[i] == "--self-test" && i + 1 < args.Length)
-                selfTest = Path.GetFullPath(args[++i]);
+            else if (args[i] == "--no-webgl")
+                webGl = false;
+            else if (args[i] is "--self-test" or "--perf" && i + 1 < args.Length)
+                (perf, outDir) = (args[i] == "--perf", Path.GetFullPath(args[++i]));
             else
-                return Fail("사용법: SystemBG.Preview [--portable] [--self-test <결과 폴더>]", selfTest is not null, 2);
+                return Fail("사용법: SystemBG.Preview [--portable] [--no-webgl] [--self-test <결과 폴더> | --perf <결과 폴더>]", outDir is not null, 2);
         }
 
-        // 자동 점검은 사용자의 설정과 캐시를 건드리지 않도록 결과 폴더 안에 데이터를 둔다.
-        AppPaths paths = selfTest is null
+        // 자동 실행은 사용자의 설정과 캐시를 건드리지 않도록 결과 폴더 안에 데이터를 둔다.
+        AppPaths paths = outDir is null
             ? AppPaths.Resolve(AppContext.BaseDirectory, portable)
-            : new AppPaths(Path.Combine(selfTest, "data"), AppContext.BaseDirectory);
+            : new AppPaths(Path.Combine(outDir, "data"), AppContext.BaseDirectory);
         using Logger log = LogSetup.Create(paths.LogDir, PiiScrubber.ForCurrentUser());
 
         try
@@ -44,7 +46,7 @@ internal static class PreviewMain
         {
             return Fail(
                 "WebView2 런타임이 필요합니다.\nhttps://developer.microsoft.com/microsoft-edge/webview2/ 에서 Evergreen 런타임을 설치하십시오.",
-                selfTest is not null, 3);
+                outDir is not null, 3);
         }
 
         string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0";
@@ -52,9 +54,9 @@ internal static class PreviewMain
         var runtime = new EphemerisRuntime(paths, seedDb: null, keplerOnly: false, log);
         try
         {
-            using var form = new PreviewForm(paths, Sources(runtime, paths), version, log);
-            if (selfTest is not null)
-                return SelfTest.Run(form, selfTest);
+            using var form = new PreviewForm(paths, Sources(runtime, paths), version, webGl, log);
+            if (outDir is not null)
+                return perf ? PerfRun.Run(form, outDir) : SelfTest.Run(form, outDir, webGl);
             Application.Run(form);
             return 0;
         }
