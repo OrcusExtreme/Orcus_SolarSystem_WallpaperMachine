@@ -1,6 +1,6 @@
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.Ephemeris;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris;
 
 /// <param name="Data">Count × 6.</param>
 public sealed record StoredSamples(double[] Data, string? SolutionId);

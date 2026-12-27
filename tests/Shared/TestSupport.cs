@@ -1,10 +1,10 @@
 using System.Diagnostics;
-using SystemBG.CatalogBuilder;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.CatalogBuilder;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
-namespace SystemBG.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Tests;
 
 /// <summary>저장소의 픽스처와 카탈로그 위치.</summary>
 internal static class Repo
@@ -38,7 +38,7 @@ internal static class Repo
     {
         for (DirectoryInfo? dir = new(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "SystemBG.sln")))
+            if (File.Exists(Path.Combine(dir.FullName, "OrcusSolarSystemWallpaperMachine.sln")))
                 return dir.FullName;
         }
 

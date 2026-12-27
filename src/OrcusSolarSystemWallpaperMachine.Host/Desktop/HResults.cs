@@ -1,4 +1,4 @@
-namespace SystemBG.Host.Desktop;
+namespace OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
 internal static class HResults
 {

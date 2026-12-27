@@ -2,11 +2,11 @@
   <!-- 상주 프로그램이 죽으면 바탕화면을 되돌리고 다시 시작하는 감시 프로그램. 창도 입력도 만들지 않는다. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyTitle>System BG Guardian</AssemblyTitle>
+    <AssemblyTitle>Orcus SolarSystem WallpaperMachine Guardian</AssemblyTitle>
     <TargetFramework>net10.0-windows</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\SystemBG.Desktop\SystemBG.Desktop.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Desktop\OrcusSolarSystemWallpaperMachine.Desktop.csproj" />
   </ItemGroup>
 </Project>

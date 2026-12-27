@@ -1,8 +1,8 @@
-using SystemBG.Core;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 internal enum LinkResult
 {

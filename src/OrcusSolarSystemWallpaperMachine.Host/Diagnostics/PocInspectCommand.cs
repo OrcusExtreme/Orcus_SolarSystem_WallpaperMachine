@@ -1,12 +1,12 @@
 using System.Text;
 using System.Text.Json;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 using Serilog;
 using Serilog.Events;
-using SystemBG.Core;
-using SystemBG.Core.Logging;
-using SystemBG.Host.Desktop;
 
-namespace SystemBG.Host.Diagnostics;
+namespace OrcusSolarSystemWallpaperMachine.Host.Diagnostics;
 
 internal enum CheckStatus
 {

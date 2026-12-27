@@ -1,14 +1,14 @@
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Desktop.Input;
+using OrcusSolarSystemWallpaperMachine.Desktop.Layout;
+using OrcusSolarSystemWallpaperMachine.Desktop.Policy;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 using Serilog;
 using Serilog.Events;
-using SystemBG.Core.Logging;
-using SystemBG.Desktop.Input;
-using SystemBG.Desktop.Layout;
-using SystemBG.Desktop.Policy;
-using SystemBG.Host.Desktop;
-using SystemBG.Ipc;
 using Timer = System.Windows.Forms.Timer;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>패널에 띄울 내용과 놓을 자리.</summary>
 /// <param name="Body">null이면 <paramref name="Candidates"/> 가운데 고르게 한다.</param>

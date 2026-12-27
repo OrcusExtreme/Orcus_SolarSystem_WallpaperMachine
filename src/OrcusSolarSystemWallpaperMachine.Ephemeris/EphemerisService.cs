@@ -1,7 +1,7 @@
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.Ephemeris;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris;
 
 public interface IEphemerisProvider
 {

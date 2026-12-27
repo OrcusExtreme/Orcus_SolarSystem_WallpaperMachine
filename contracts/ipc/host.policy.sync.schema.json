@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/host.policy.sync.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/host.policy.sync.schema.json",
   "title": "전력 상태에 따른 제한. 설정보다 낮은 쪽을 쓴다",
   "type": "object",
   "additionalProperties": false,

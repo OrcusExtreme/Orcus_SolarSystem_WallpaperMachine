@@ -1,6 +1,6 @@
-using static SystemBG.Ephemeris.AstroConstants;
+using static OrcusSolarSystemWallpaperMachine.Ephemeris.AstroConstants;
 
-namespace SystemBG.Ephemeris.Kepler;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
 /// <summary>
 /// 저정밀 달 이론(최종 폴백). Meeus "Astronomical Algorithms" 47장 주요 항 절단식.

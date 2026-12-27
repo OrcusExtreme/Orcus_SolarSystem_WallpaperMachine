@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 
-namespace SystemBG.Desktop.Guard;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Guard;
 
 /// <summary>감시하는 실제 프로세스.</summary>
 /// <param name="executable">다시 시작할 프로그램.</param>

@@ -1,7 +1,7 @@
-using SystemBG.Desktop.Binding;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
 /// <summary>기억 속의 바탕화면. 레이어가 아닌 창을 옮기거나 바꾸려 하면 실패한다.</summary>
 internal sealed class FakeShell : IDesktopShell

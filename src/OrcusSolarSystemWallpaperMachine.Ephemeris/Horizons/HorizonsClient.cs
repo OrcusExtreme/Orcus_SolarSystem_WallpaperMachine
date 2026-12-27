@@ -4,12 +4,12 @@ using System.Net.Http.Headers;
 using System.Security.Authentication;
 using System.Text;
 using System.Text.Json;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 using Polly;
 using Polly.Retry;
-using SystemBG.Core;
-using SystemBG.Ephemeris.Kepler;
 
-namespace SystemBG.Ephemeris.Horizons;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
 
 public sealed record HorizonsClientOptions
 {
@@ -78,7 +78,7 @@ public sealed class HorizonsClient : IDisposable
             DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower,
         };
         string version = typeof(HorizonsClient).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
-        http.DefaultRequestHeaders.UserAgent.ParseAdd($"SystemBG/{version} (Windows; desktop-wallpaper)");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"OrcusSolarSystemWallpaperMachine/{version} (Windows; desktop-wallpaper)");
         http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         return http;
     }

@@ -1,15 +1,15 @@
+using OrcusSolarSystemWallpaperMachine.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Data;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 using Serilog;
 using Serilog.Events;
-using SystemBG.Core.Events;
-using SystemBG.Core.Logging;
-using SystemBG.Data;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Settings;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Time;
 
-namespace SystemBG.Host.Diagnostics;
+namespace OrcusSolarSystemWallpaperMachine.Host.Diagnostics;
 
 /// <summary>조회 감사 기록을 로그 파일에도 남긴다. 감사 표는 보존 기간이 지나면 지워지고 파일은 결함 보고에 첨부된다.</summary>
 internal sealed class LoggedFetchAudit(IFetchAuditLog inner, ILogger log) : IFetchAuditLog

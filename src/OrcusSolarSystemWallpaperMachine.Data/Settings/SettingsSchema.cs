@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using SystemBG.Data.Migrations;
+using OrcusSolarSystemWallpaperMachine.Data.Migrations;
 
-namespace SystemBG.Data.Settings;
+namespace OrcusSolarSystemWallpaperMachine.Data.Settings;
 
 /// <summary>
 /// 내장된 <c>contracts/settings.schema.json</c>. 기본값과 범위를 코드에 다시 적지 않는다.

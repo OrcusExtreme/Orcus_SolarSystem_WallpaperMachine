@@ -1,14 +1,14 @@
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Maintenance;
-using SystemBG.Data.Repositories;
-using SystemBG.Data.Settings;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Samples;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Maintenance;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Data.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Data.Tests;
 
 /// <summary>T-DATA-003: 창 밖 샘플 삭제, 감사 로그 상한, 용량 상한(LRU).</summary>
 public sealed class RetentionTests : IDisposable

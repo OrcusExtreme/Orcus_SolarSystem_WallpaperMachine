@@ -1,6 +1,6 @@
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Host.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Host.Tests;
 
 public class DesktopTopologyTests
 {

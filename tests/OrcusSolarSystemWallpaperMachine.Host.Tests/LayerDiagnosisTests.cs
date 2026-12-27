@@ -1,8 +1,8 @@
 using System.Text;
 using DesktopProbe;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Host.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Host.Tests;
 
 public class LayerDiagnosisTests
 {

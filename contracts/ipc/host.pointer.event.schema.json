@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/host.pointer.event.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/host.pointer.event.schema.json",
   "title": "커서가 천체에 한 일. 상태가 바뀔 때만 보낸다",
   "type": "object",
   "additionalProperties": false,

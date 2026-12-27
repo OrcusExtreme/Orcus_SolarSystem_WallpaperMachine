@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/host.catalog.sync.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/host.catalog.sync.schema.json",
   "title": "천체, 위성, 탐사, 스케일 표, 별자리. 모르는 값은 null",
   "type": "object",
   "additionalProperties": false,

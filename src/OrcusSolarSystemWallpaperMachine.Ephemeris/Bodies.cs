@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris;
 
 public enum MoonMode
 {

@@ -1,8 +1,8 @@
-using SystemBG.Desktop.Policy;
-using SystemBG.Host.Desktop;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Desktop.Policy;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Desktop.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
 public class PolicyEngineTests
 {

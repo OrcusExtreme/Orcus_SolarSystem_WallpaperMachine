@@ -1,6 +1,6 @@
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Input;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Input;
 
 internal enum PointerEventKind : byte
 {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/ui.ready.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/ui.ready.schema.json",
   "title": "화면이 메시지를 받을 준비가 됨",
   "type": "object",
   "additionalProperties": false,

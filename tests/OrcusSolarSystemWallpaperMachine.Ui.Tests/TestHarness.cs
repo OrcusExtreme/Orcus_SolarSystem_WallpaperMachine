@@ -1,16 +1,16 @@
 using System.Text.Json.Nodes;
-using SystemBG.Data;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Repositories;
-using SystemBG.Data.Settings;
-using SystemBG.Data.Tests;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Ipc;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Data;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Data.Tests;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Ipc;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 /// <summary>실제 카탈로그와 케플러 폴백으로 만든 화면 세션. 네트워크를 쓰지 않는다.</summary>
 internal sealed class UiFixture : IDisposable

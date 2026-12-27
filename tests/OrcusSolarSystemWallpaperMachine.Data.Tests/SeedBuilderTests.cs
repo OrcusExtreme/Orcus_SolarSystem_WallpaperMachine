@@ -2,17 +2,17 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using SystemBG.CatalogBuilder;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Repositories;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Samples;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.CatalogBuilder;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Data.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Data.Tests;
 
 /// <summary>전체 시드 생성기. 응답은 모두 모의이며 실제 대량 조회는 하지 않는다.</summary>
 public sealed class SeedBuilderTests : IDisposable

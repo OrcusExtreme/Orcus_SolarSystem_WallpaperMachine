@@ -1,8 +1,8 @@
 using System.Drawing;
 using Microsoft.Web.WebView2.Core;
-using SystemBG.Ipc;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 
-namespace SystemBG.Host;
+namespace OrcusSolarSystemWallpaperMachine.Host;
 
 /// <summary>잠근 설정으로 화면을 여는 WebView2(계획서 §8.5). 앱이 배포한 파일 말고는 아무것도 열지 않는다.</summary>
 internal static class UiWebView

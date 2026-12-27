@@ -1,6 +1,6 @@
-using SystemBG.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Core.Events;
 
-namespace SystemBG.Ephemeris.Time;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
 /// <summary>재생 속도(§7.3.3). 월과 연은 율리우스년 기준의 고정 길이다.</summary>
 public enum SimRate

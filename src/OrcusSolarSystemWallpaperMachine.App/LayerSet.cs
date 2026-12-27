@@ -1,15 +1,15 @@
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Desktop.Guard;
+using OrcusSolarSystemWallpaperMachine.Desktop.Input;
+using OrcusSolarSystemWallpaperMachine.Desktop.Layout;
+using OrcusSolarSystemWallpaperMachine.Desktop.Policy;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 using Serilog;
 using Serilog.Events;
-using SystemBG.Core.Logging;
-using SystemBG.Desktop.Binding;
-using SystemBG.Desktop.Guard;
-using SystemBG.Desktop.Input;
-using SystemBG.Desktop.Layout;
-using SystemBG.Desktop.Policy;
-using SystemBG.Host.Desktop;
-using SystemBG.Ipc;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>모니터 하나를 덮는 창과 그 안의 화면.</summary>
 internal sealed class Layer(LayerTarget target, LayerWindow window) : IDisposable

@@ -1,6 +1,6 @@
-using SystemBG.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
 
-namespace SystemBG.Data.Repositories;
+namespace OrcusSolarSystemWallpaperMachine.Data.Repositories;
 
 public sealed class FetchAuditRepository(SystemDatabase db) : IFetchAuditLog
 {

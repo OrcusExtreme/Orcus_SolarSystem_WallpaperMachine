@@ -1,7 +1,7 @@
-using SystemBG.Ephemeris.Kepler;
-using static SystemBG.Ephemeris.AstroConstants;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using static OrcusSolarSystemWallpaperMachine.Ephemeris.AstroConstants;
 
-namespace SystemBG.Ephemeris.Moons;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Moons;
 
 /// <summary>모행성 중심 평균 요소로 위성을 전파하고 기준면을 ECLIPJ2000으로 회전한다.</summary>
 public static class MoonPropagator

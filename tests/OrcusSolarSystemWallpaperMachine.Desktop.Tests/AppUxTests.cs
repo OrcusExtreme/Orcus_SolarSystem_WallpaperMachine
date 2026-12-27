@@ -1,15 +1,15 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using SystemBG.App;
-using SystemBG.Core.Events;
-using SystemBG.Data;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Settings;
-using SystemBG.Desktop.Input;
-using SystemBG.Ipc;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.App;
+using OrcusSolarSystemWallpaperMachine.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Data;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Desktop.Input;
+using OrcusSolarSystemWallpaperMachine.Ipc;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Desktop.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
 public class HotkeyTests
 {

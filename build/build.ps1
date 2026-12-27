@@ -43,12 +43,12 @@ function Invoke-DotNet {
 
 Push-Location $root
 try {
-  $restore = @('restore', 'SystemBG.sln')
+  $restore = @('restore', 'OrcusSolarSystemWallpaperMachine.sln')
   if ($Locked) { $restore += '--locked-mode' }
   Invoke-DotNet @restore
-  Invoke-DotNet build SystemBG.sln -c $Configuration --no-restore
+  Invoke-DotNet build OrcusSolarSystemWallpaperMachine.sln -c $Configuration --no-restore
   if (-not $NoTest) {
-    $test = @('test', 'SystemBG.sln', '-c', $Configuration, '--no-build')
+    $test = @('test', 'OrcusSolarSystemWallpaperMachine.sln', '-c', $Configuration, '--no-build')
     if ($Coverage) { $test += @('--collect', 'XPlat Code Coverage', '--results-directory', 'TestResults') }
     Invoke-DotNet @test
   }

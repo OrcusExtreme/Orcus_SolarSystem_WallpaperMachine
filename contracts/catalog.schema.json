@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "System BG 천체 카탈로그",
+  "title": "Orcus SolarSystem WallpaperMachine 천체 카탈로그",
   "type": "object",
   "required": ["schemaVersion", "catalogVersion", "bodies"],
   "additionalProperties": false,

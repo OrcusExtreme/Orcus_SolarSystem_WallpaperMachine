@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace SystemBG.Data.Catalog;
+namespace OrcusSolarSystemWallpaperMachine.Data.Catalog;
 
 /// <param name="Ko">출처를 확인하지 못한 이름은 null. 화면에서는 라틴명만 보여 준다.</param>
 public sealed record ConstellationName(string La, string? Ko);

@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
-using SystemBG.Data.Migrations;
+using OrcusSolarSystemWallpaperMachine.Data.Migrations;
 
-namespace SystemBG.Data.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Data.Tests;
 
 /// <summary>T-DATA-001, T-DATA-004.</summary>
 public sealed class DatabaseTests : IDisposable
@@ -31,7 +31,7 @@ public sealed class DatabaseTests : IDisposable
     public void Portable_mode_keeps_data_next_to_the_executable()
     {
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        Assert.StartsWith(Path.Combine(local, "SystemBG"), Core.AppPaths.Resolve(_temp.Dir).AppDb, StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith(Path.Combine(local, "OrcusSolarSystemWallpaperMachine"), Core.AppPaths.Resolve(_temp.Dir).AppDb, StringComparison.OrdinalIgnoreCase);
         Assert.StartsWith(_temp.Dir, Core.AppPaths.Resolve(_temp.Dir, forcePortable: true).CacheDb, StringComparison.Ordinal);
 
         File.WriteAllText(Path.Combine(_temp.Dir, "portable.flag"), "");
@@ -47,7 +47,7 @@ public sealed class DatabaseTests : IDisposable
 
         Core.AppPaths paths = Core.AppPaths.Resolve(_temp.Dir);
 
-        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SystemBG");
+        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OrcusSolarSystemWallpaperMachine");
         Assert.Equal(root, paths.Root);
         Assert.All(
             [paths.DataDir, paths.AppDb, paths.CacheDb, paths.RunDir, paths.LogDir, paths.UserCatalogDir],

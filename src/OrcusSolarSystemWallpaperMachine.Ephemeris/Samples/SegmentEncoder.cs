@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace SystemBG.Ephemeris.Samples;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
 /// <summary>Float64 리틀 엔디언 직렬화. seed.db의 BLOB과 IPC(base64)가 같은 바이트 배열을 쓴다.</summary>
 public static class SegmentEncoder

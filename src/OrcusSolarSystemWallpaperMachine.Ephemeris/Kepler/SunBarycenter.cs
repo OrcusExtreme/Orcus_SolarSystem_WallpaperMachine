@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris.Kepler;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
 /// <summary>태양의 태양계 질량중심(SSB) 기준 상태. 샘플이 있으면 샘플을, 없으면 거대 행성 근사를 쓴다.</summary>
 /// <param name="sampler">캐시·시드의 태양 샘플 조회. 없는 시각이면 null을 반환한다.</param>

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 
-namespace SystemBG.Core.Logging;
+namespace OrcusSolarSystemWallpaperMachine.Core.Logging;
 
 /// <summary>로그 문자열에서 개인정보를 지운다(§8.5.6): 설치·프로필 경로, 사용자·컴퓨터 이름, 공유 폴더, 계정 식별자(SID), IP, 이메일, URL 자격 증명.</summary>
 public sealed partial class PiiScrubber

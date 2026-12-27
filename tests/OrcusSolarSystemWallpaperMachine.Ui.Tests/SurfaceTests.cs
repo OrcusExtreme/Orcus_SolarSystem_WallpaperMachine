@@ -1,10 +1,10 @@
 using System.Buffers.Binary;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using SystemBG.Ephemeris;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 /// <summary>자전축과 태양 방향, 고리, 표면 그림의 준비와 대체, 배포하는 파일.</summary>
 public class SurfaceTests

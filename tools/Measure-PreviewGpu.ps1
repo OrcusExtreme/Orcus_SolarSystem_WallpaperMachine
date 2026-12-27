@@ -7,7 +7,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
-$exe = Join-Path $repo 'src\SystemBG.Preview\bin\Release\net10.0-windows\SystemBG.Preview.exe'
+$exe = Join-Path $repo 'src\OrcusSolarSystemWallpaperMachine.Preview\bin\Release\net10.0-windows\OrcusSolarSystemWallpaperMachine.Preview.exe'
 if (-not (Test-Path $exe)) { throw '먼저 .\.dotnet\dotnet.exe build -c Release 로 빌드하십시오.' }
 $env:DOTNET_ROOT = Join-Path $repo '.dotnet'
 $OutDir = [IO.Path]::GetFullPath([IO.Path]::Combine((Get-Location).Path, $OutDir))

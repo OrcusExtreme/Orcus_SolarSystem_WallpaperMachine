@@ -1,4 +1,4 @@
-namespace SystemBG.Desktop.Policy;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Policy;
 
 /// <summary>쉬게 할 수 있는 화면 하나. WebView2의 일시 중단은 숨긴 화면에만 걸 수 있다.</summary>
 internal interface ISuspendableView

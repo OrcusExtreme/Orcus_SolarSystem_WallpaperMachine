@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
-using SystemBG.Core;
-using SystemBG.Core.Events;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ephemeris.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Tests;
 
 /// <summary>§5.5.4 갱신 예약. 네트워크 대신 가짜 갱신기를 쓴다.</summary>
 public sealed class RefreshSchedulerTests : IAsyncDisposable

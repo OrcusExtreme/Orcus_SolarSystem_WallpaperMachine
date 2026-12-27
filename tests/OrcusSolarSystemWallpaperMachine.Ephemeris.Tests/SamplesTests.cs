@@ -1,9 +1,9 @@
 using System.Text.Json;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Samples;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ephemeris.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Tests;
 
 /// <summary>T-EPH-006과 격자·직렬화.</summary>
 public class SamplesTests

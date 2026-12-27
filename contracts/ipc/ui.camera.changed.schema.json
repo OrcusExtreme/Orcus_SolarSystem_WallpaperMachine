@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/ui.camera.changed.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/ui.camera.changed.schema.json",
   "title": "바탕화면에서 사용자가 바꾼 시점. 설정 view.camera와 같은 모양",
   "type": "object",
   "additionalProperties": false,

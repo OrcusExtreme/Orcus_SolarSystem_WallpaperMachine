@@ -1,6 +1,6 @@
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Binding;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Binding;
 
 /// <summary>레이어 창이 있어야 할 상태와 어긋난 점.</summary>
 [Flags]

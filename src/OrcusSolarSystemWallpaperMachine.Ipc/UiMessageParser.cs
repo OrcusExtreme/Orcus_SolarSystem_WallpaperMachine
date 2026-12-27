@@ -3,10 +3,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
-using SystemBG.Core;
-using SystemBG.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
-namespace SystemBG.Ipc;
+namespace OrcusSolarSystemWallpaperMachine.Ipc;
 
 /// <summary>
 /// 화면이 보낸 메시지의 검증(§9.4.1): 오리진 → 크기 → 봉투 → 형식 허용 목록 → 페이로드(모르는 필드 거부) → 범위.
@@ -15,7 +15,7 @@ namespace SystemBG.Ipc;
 public static partial class UiMessageParser
 {
     public const int Protocol = 1;
-    public const string Host = "app.systembg.example";
+    public const string Host = "app.orcussolarsystemwallpapermachine.example";
     public const int MaxBytes = 256 * 1024;
 
     private const int MaxBodies = 128, MaxRegions = 256, MaxSteps = 1000, MaxErrorLength = 500, MaxPanelHeight = 100_000;

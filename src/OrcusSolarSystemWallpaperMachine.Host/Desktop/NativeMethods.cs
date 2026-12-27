@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace SystemBG.Host.Desktop;
+namespace OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
 /// <summary>읽기 전용 Win32 호출만 둔다. 창·입력·설정을 바꾸는 함수는 이 어셈블리에 넣지 않는다.</summary>
 internal static class NativeMethods

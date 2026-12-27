@@ -1,7 +1,7 @@
 using Serilog;
 using Serilog.Events;
 
-namespace SystemBG.Core.Logging;
+namespace OrcusSolarSystemWallpaperMachine.Core.Logging;
 
 /// <summary>
 /// 처리하지 못한 예외를 기록한다. 프로그램을 살려 두지는 않는다. 바로 끝나야 레이어 창이 사라지고 감시 프로그램이 다시 시작한다.

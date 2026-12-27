@@ -1,4 +1,4 @@
-namespace SystemBG.Desktop.Guard;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Guard;
 
 internal enum GuardianVerdict
 {

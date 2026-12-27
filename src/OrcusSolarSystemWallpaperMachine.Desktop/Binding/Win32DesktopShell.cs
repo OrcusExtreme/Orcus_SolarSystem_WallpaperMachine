@@ -1,6 +1,6 @@
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Binding;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Binding;
 
 /// <summary>실제 바탕화면. 창 제목이나 아이콘 이름은 읽지 않는다.</summary>
 internal sealed class Win32DesktopShell : IDesktopShell

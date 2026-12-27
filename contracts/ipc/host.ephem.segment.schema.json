@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/host.ephem.segment.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/host.ephem.segment.schema.json",
   "title": "한 천체의 균일 간격 표본",
   "type": "object",
   "additionalProperties": false,

@@ -1,15 +1,15 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SystemBG.Core;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Repositories;
-using SystemBG.Data.Settings;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Samples;
-using SystemBG.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
-namespace SystemBG.Ipc;
+namespace OrcusSolarSystemWallpaperMachine.Ipc;
 
 public sealed record UiSources(
     IBodyDirectory Bodies, BodyDetailRepository Details, MissionRepository Missions, ConstellationCatalog Constellations, ScalePresetCatalog Scale,

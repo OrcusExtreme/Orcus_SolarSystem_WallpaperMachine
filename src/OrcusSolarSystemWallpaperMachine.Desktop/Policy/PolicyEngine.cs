@@ -1,6 +1,6 @@
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Policy;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Policy;
 
 /// <summary>쉬어야 하는 이유. 위에 있을수록 먼저다(§8.2).</summary>
 internal enum PolicyState

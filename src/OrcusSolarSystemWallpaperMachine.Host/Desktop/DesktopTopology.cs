@@ -1,4 +1,4 @@
-namespace SystemBG.Host.Desktop;
+namespace OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
 internal readonly record struct PixelRect(int Left, int Top, int Right, int Bottom)
 {

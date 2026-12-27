@@ -1,8 +1,8 @@
 using System.Globalization;
-using SystemBG.Core.Threading;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Core.Threading;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Core.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Core.Tests;
 
 public sealed class DebouncerTests : IDisposable
 {

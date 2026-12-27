@@ -1,6 +1,6 @@
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Layout;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Layout;
 
 /// <summary>레이어 창 하나가 덮을 자리.</summary>
 /// <param name="Id">모니터 이름(예: DISPLAY1). 여러 모니터에 걸치면 span.</param>

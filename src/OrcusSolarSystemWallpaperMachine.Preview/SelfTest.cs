@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
-using SystemBG.Ipc;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 
-namespace SystemBG.Preview;
+namespace OrcusSolarSystemWallpaperMachine.Preview;
 
 /// <summary>숨은 창에서 화면을 조작해 보는 점검. 화면 그림과 결과를 폴더에 남기고, 제한 시간이 지나면 실패로 끝낸다.</summary>
 internal static class SelfTest
@@ -49,7 +49,7 @@ internal static class SelfTest
 
         if (webGl)
         {
-            JsonElement textures = JsonDocument.Parse(await page.EvalAsync("JSON.stringify(systemBg.status().textures)")).RootElement;
+            JsonElement textures = JsonDocument.Parse(await page.EvalAsync("JSON.stringify(orcussolarsystemwallpapermachine.status().textures)")).RootElement;
             string failed = string.Join(',', textures.GetProperty("failed").EnumerateArray().Select(f => f.GetString()));
             int procedural = textures.GetProperty("procedural").GetInt32();
             Add("표면 지도와 대체 무늬", failed == BlockedMap && procedural > 0 && textures.GetProperty("loaded").GetInt32() >= 10, textures.GetRawText());
@@ -98,7 +98,7 @@ internal static class SelfTest
         await page.ClickAsync("#modes button:nth-child(1)");
         await page.ClickAsync("#presets button:nth-child(2)");
         await Task.Delay(900);
-        string renderer = await page.EvalAsync("systemBg.status().renderer");
+        string renderer = await page.EvalAsync("orcussolarsystemwallpapermachine.status().renderer");
         add("그리는 방식", renderer == (webGl ? "webgl2" : "canvas2d"), renderer);
         string hud = await page.EvalAsync("document.getElementById('hud-distance').textContent + ' / ' + document.getElementById('hud-size').textContent");
         add("HUD 축척 문구", hud.Contains("실제 선형 · 1 AU = ") && hud.Contains("상호 비율 유지"), hud);
@@ -257,7 +257,7 @@ internal static class SelfTest
     }
 
     private static async Task<double> ZoomAsync(PageDriver page) =>
-        Math.Round(double.Parse(await page.EvalAsync("systemBg.status().zoom"), CultureInfo.InvariantCulture), 9);
+        Math.Round(double.Parse(await page.EvalAsync("orcussolarsystemwallpapermachine.status().zoom"), CultureInfo.InvariantCulture), 9);
 
     private static double Distance((double X, double Y) a, (double X, double Y) b) => Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)));
 }

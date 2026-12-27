@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace SystemBG.Desktop.Guard;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Guard;
 
 internal enum AutostartState
 {
@@ -33,7 +33,7 @@ internal interface IRunKey
 /// </summary>
 internal sealed class Autostart(IRunKey key, string command)
 {
-    public const string Name = "SystemBG";
+    public const string Name = "OrcusSolarSystemWallpaperMachine";
 
     /// <param name="executable">상주 프로그램의 전체 경로.</param>
     public static string CommandFor(string executable, bool portable) => $"\"{executable}\" --autostart{(portable ? " --portable" : "")}";

@@ -1,4 +1,4 @@
-namespace SystemBG.Desktop.Input;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Input;
 
 /// <summary>전역 단축키 하나. 설정 <c>interaction.adjustHotkey</c>의 표기(예: ctrl+alt+z)를 Windows의 값으로 바꾼다.</summary>
 /// <param name="Modifiers">MOD_* 조합.</param>

@@ -135,7 +135,7 @@ const adjustRows = () => [
 
 function aboutRows() {
   const line = (title, text) => element('div', { className: 'row' }, element('span', { textContent: title }), element('span', { textContent: text }));
-  const version = line('System BG', ''), running = line(t('about.status'), '');
+  const version = line('Orcus SolarSystem WallpaperMachine', ''), running = line(t('about.status'), '');
   painters.push(() => {
     version.lastChild.textContent = status ? t('about.version', status.version) : '';
     running.lastChild.textContent = status?.status ?? '';

@@ -1,15 +1,15 @@
 using System.Text;
-using SystemBG.App;
-using SystemBG.Desktop.Binding;
-using SystemBG.Desktop.Guard;
-using SystemBG.Desktop.Input;
-using SystemBG.Desktop.Policy;
-using SystemBG.Host.Desktop;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.App;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Desktop.Guard;
+using OrcusSolarSystemWallpaperMachine.Desktop.Input;
+using OrcusSolarSystemWallpaperMachine.Desktop.Policy;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Desktop.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
-/// <summary>상주 프로그램 가운데 창 없이 확인할 수 있는 부분. 전체 흐름은 <c>SystemBG.App --self-test</c>가 확인한다.</summary>
+/// <summary>상주 프로그램 가운데 창 없이 확인할 수 있는 부분. 전체 흐름은 <c>OrcusSolarSystemWallpaperMachine.App --self-test</c>가 확인한다.</summary>
 public class AppOptionsTests
 {
     [Fact]
@@ -75,7 +75,7 @@ public class AppStatusTests
             foreach (BindingState binding in Enum.GetValues<BindingState>())
             {
                 string text = Describe(policy, binding, isStatic: true), english = StatusText.Describe(false, policy, binding, false, true, new AppText(true));
-                Assert.All([text, english], t => Assert.True($"System BG - {t}".Length <= 127, t));
+                Assert.All([text, english], t => Assert.True($"Orcus SolarSystem WallpaperMachine - {t}".Length <= 127, t));
                 Assert.DoesNotContain(english, c => c >= 0x1100);
                 if (policy != PolicyState.Active)
                     Assert.StartsWith("쉬는 중", text);
@@ -100,7 +100,7 @@ public class AppWindowTests
     [Fact]
     public void The_app_declares_the_windows_versions_it_supports()
     {
-        string exe = Path.Combine(AppContext.BaseDirectory, "SystemBG.App.exe");
+        string exe = Path.Combine(AppContext.BaseDirectory, "OrcusSolarSystemWallpaperMachine.App.exe");
 
         Assert.Contains("8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a", Encoding.Latin1.GetString(File.ReadAllBytes(exe)));
     }
@@ -146,7 +146,7 @@ public class WatchedProcessTests
         using var folder = new TempFolder();
         var decided = new List<(int?, GuardianVerdict)>();
         var target = new Exits(-1, 0);
-        var loop = new GuardianLoop(target, folder.Files, new DesktopRestorer(new FakeShell(DesktopTopologyKind.Raised), folder.Files, new AppInstance("SystemBG.Test." + Guid.NewGuid())),
+        var loop = new GuardianLoop(target, folder.Files, new DesktopRestorer(new FakeShell(DesktopTopologyKind.Raised), folder.Files, new AppInstance("OrcusSolarSystemWallpaperMachine.Test." + Guid.NewGuid())),
             new ManualTimeProvider(DateTimeOffset.UnixEpoch));
         loop.Decided += (code, decision) => decided.Add((code, decision.Verdict));
 

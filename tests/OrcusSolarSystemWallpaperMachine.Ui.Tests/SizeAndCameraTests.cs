@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 /// <summary>실제 비율을 지키는 천체 크기, 히트 영역과의 분리, 확대와 이동.</summary>
 public partial class SizeAndCameraTests

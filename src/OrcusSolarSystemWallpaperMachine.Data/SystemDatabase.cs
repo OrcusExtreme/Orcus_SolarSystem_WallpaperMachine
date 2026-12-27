@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
-using SystemBG.Data.Migrations;
+using OrcusSolarSystemWallpaperMachine.Data.Migrations;
 
-namespace SystemBG.Data;
+namespace OrcusSolarSystemWallpaperMachine.Data;
 
 /// <summary>
 /// main = app.db, cache = cache.db, seed = seed.db(읽기 전용, 선택)를 묶은 단일 연결.

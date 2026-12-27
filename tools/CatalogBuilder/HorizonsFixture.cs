@@ -1,11 +1,11 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.CatalogBuilder;
+namespace OrcusSolarSystemWallpaperMachine.CatalogBuilder;
 
 /// <summary>Horizons 응답 원문과 그 요청. 도구가 저장하고 테스트가 같은 요청 객체로 다시 파싱한다.</summary>
 public sealed record HorizonsFixture(

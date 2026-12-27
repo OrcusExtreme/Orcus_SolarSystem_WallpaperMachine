@@ -1,10 +1,10 @@
-using SystemBG.CatalogBuilder;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Moons;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.CatalogBuilder;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Moons;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ephemeris.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Tests;
 
 /// <summary>케플러 폴백 vs Horizons 골든(§11.1.3 B·C·D).</summary>
 public class FallbackAccuracyTests

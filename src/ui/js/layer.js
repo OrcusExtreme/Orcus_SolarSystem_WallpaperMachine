@@ -101,6 +101,6 @@ page.listen({
   },
 });
 
-window.systemBg = Object.freeze({ status: stage.status });
+window.orcussolarsystemwallpapermachine = Object.freeze({ status: stage.status });
 
 page.ready({ webgl2: stage.renderer === 'webgl2', maxTextureSize: stage.maxTextureSize });

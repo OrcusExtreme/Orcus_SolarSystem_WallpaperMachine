@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
-using SystemBG.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
 
-namespace SystemBG.Data.Repositories;
+namespace OrcusSolarSystemWallpaperMachine.Data.Repositories;
 
 /// <summary>물리 제원. 출처를 확보하지 못한 값은 null이다. 자전축은 J2000 적도 좌표(ICRF)다.</summary>
 public sealed record BodyPhysical(

@@ -1,6 +1,6 @@
-using static SystemBG.Ephemeris.AstroConstants;
+using static OrcusSolarSystemWallpaperMachine.Ephemeris.AstroConstants;
 
-namespace SystemBG.Ephemeris.Kepler;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
 /// <summary>에포크 사다리: 여러 에포크의 접촉 요소 중 가장 가까운 세트를 고른다.</summary>
 public static class ElementLadder

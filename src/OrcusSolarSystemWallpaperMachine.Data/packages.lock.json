@@ -48,18 +48,18 @@
           "SQLitePCLRaw.core": "2.1.14"
         }
       },
-      "systembg.core": {
+      "orcussolarsystemwallpapermachine.core": {
         "type": "Project",
         "dependencies": {
           "Serilog": "[4.4.2, )",
           "Serilog.Sinks.File": "[8.0.0, )"
         }
       },
-      "systembg.ephemeris": {
+      "orcussolarsystemwallpapermachine.ephemeris": {
         "type": "Project",
         "dependencies": {
-          "Polly.Core": "[8.9.1, )",
-          "SystemBG.Core": "[0.1.0, )"
+          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.0, )",
+          "Polly.Core": "[8.9.1, )"
         }
       },
       "Polly.Core": {

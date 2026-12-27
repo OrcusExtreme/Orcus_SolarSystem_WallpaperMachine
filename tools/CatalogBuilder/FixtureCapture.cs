@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.CatalogBuilder;
+namespace OrcusSolarSystemWallpaperMachine.CatalogBuilder;
 
 /// <summary>
 /// 골든 픽스처 캡처. 천체당 최대 3건(작은 격자, 골든 에포크, 사다리 표본 또는 행성의 10년 간격 표본)과 오류 4건만 요청하며

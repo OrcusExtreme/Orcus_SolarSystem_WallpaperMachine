@@ -1,8 +1,8 @@
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
-using SystemBG.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
 
-namespace SystemBG.Host;
+namespace OrcusSolarSystemWallpaperMachine.Host;
 
 /// <summary>Windows의 연결 상태와 종량제 여부. 운영체제에 묻기만 하고 네트워크 요청은 보내지 않는다.</summary>
 internal sealed class WindowsNetworkStatus : INetworkStatus

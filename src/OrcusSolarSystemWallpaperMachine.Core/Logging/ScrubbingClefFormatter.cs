@@ -5,7 +5,7 @@ using System.Text.Json;
 using Serilog.Events;
 using Serilog.Formatting;
 
-namespace SystemBG.Core.Logging;
+namespace OrcusSolarSystemWallpaperMachine.Core.Logging;
 
 /// <summary>
 /// CLEF 한 줄(<c>@t, @l, evt, sid, …</c>). 모든 문자열을 JSON으로 이스케이프하기 전에 <see cref="PiiScrubber"/>로 거르므로

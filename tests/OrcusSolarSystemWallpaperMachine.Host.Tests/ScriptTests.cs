@@ -1,14 +1,14 @@
 using System.Diagnostics;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Host.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Host.Tests;
 
 /// <summary>배포·복구·제거 스크립트. 실제 레지스트리에는 쓰지 않고, 자료 폴더는 시험이 만든 것만 지운다.</summary>
 public sealed class ScriptTests : IDisposable
 {
     private static readonly string Portable = Repo.PathOf("scripts", "portable");
 
-    private readonly string _dir = Directory.CreateTempSubdirectory("systembg-script-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orcussolarsystemwallpapermachine-script-").FullName;
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
@@ -21,12 +21,12 @@ public sealed class ScriptTests : IDisposable
     /// <summary>실행 파일 대신 받은 인자를 적어 두는 가짜 프로그램을 둔 포터블 폴더.</summary>
     private string FakeInstall(string folder = "app")
     {
-        string app = Path.Combine(_dir, folder, "SystemBG.App.cmd");
+        string app = Path.Combine(_dir, folder, "OrcusSolarSystemWallpaperMachine.App.cmd");
         Directory.CreateDirectory(Path.Combine(_dir, folder, "data", "logs"));
-        Directory.CreateDirectory(Path.Combine(_dir, "local", "SystemBG"));
+        Directory.CreateDirectory(Path.Combine(_dir, "local", "OrcusSolarSystemWallpaperMachine"));
         File.WriteAllText(Path.Combine(_dir, folder, "portable.flag"), "");
         File.WriteAllText(Path.Combine(_dir, folder, "data", "logs", "a.log"), "x");
-        File.WriteAllText(Path.Combine(_dir, "local", "SystemBG", "b.txt"), "x");
+        File.WriteAllText(Path.Combine(_dir, "local", "OrcusSolarSystemWallpaperMachine", "b.txt"), "x");
         File.WriteAllText(app, "@echo %*>>\"%~dp0calls.txt\"\r\n@exit /b 0\r\n");
         return app;
     }
@@ -76,7 +76,7 @@ public sealed class ScriptTests : IDisposable
 
     [Theory]
     [InlineData("Restore-Desktop")]
-    [InlineData("Remove-SystemBG")]
+    [InlineData("Remove-OrcusSolarSystemWallpaperMachine")]
     public void Launchers_call_the_script_next_to_them(string name)
     {
         string text = File.ReadAllText(Path.Combine(Portable, name + ".cmd"));
@@ -87,7 +87,7 @@ public sealed class ScriptTests : IDisposable
 
     [Theory]
     [InlineData("Restore-Desktop")]
-    [InlineData("Remove-SystemBG")]
+    [InlineData("Remove-OrcusSolarSystemWallpaperMachine")]
     public async Task Launchers_return_the_exit_code_of_the_script(string name)
     {
         File.Copy(Path.Combine(Portable, name + ".cmd"), Path.Combine(_dir, name + ".cmd"));
@@ -111,7 +111,7 @@ public sealed class ScriptTests : IDisposable
         Assert.True(exit == 0, output);
         Assert.Equal(["--restore --reapply-wallpaper"], Calls(AwkwardFolder));
 
-        (exit, output) = await Launcher(Path.Combine(folder, "Remove-SystemBG.cmd"), $"-App \"{app}\" -WhatIf -RemoveAutostart -RemoveData");
+        (exit, output) = await Launcher(Path.Combine(folder, "Remove-OrcusSolarSystemWallpaperMachine.cmd"), $"-App \"{app}\" -WhatIf -RemoveAutostart -RemoveData");
 
         Assert.True(exit == 0, output);
         Assert.Single(Calls(AwkwardFolder));
@@ -124,12 +124,12 @@ public sealed class ScriptTests : IDisposable
     {
         string app = FakeInstall();
 
-        var (exit, output) = await PowerShell("-File", Path.Combine(Portable, "Remove-SystemBG.ps1"), "-App", app, "-WhatIf", "-RemoveAutostart", "-RemoveData");
+        var (exit, output) = await PowerShell("-File", Path.Combine(Portable, "Remove-OrcusSolarSystemWallpaperMachine.ps1"), "-App", app, "-WhatIf", "-RemoveAutostart", "-RemoveData");
 
         Assert.True(exit == 0, output);
         Assert.Empty(Calls());
         Assert.True(File.Exists(Path.Combine(_dir, "app", "data", "logs", "a.log")));
-        Assert.True(File.Exists(Path.Combine(_dir, "local", "SystemBG", "b.txt")));
+        Assert.True(File.Exists(Path.Combine(_dir, "local", "OrcusSolarSystemWallpaperMachine", "b.txt")));
     }
 
     [Theory]
@@ -137,7 +137,7 @@ public sealed class ScriptTests : IDisposable
     [InlineData(AwkwardFolder)]
     public async Task Removal_restores_first_and_keeps_data_unless_asked(string folder)
     {
-        string app = FakeInstall(folder), script = Path.Combine(Portable, "Remove-SystemBG.ps1");
+        string app = FakeInstall(folder), script = Path.Combine(Portable, "Remove-OrcusSolarSystemWallpaperMachine.ps1");
 
         var (exit, output) = await PowerShell("-File", script, "-App", app);
 
@@ -145,14 +145,14 @@ public sealed class ScriptTests : IDisposable
         Assert.Equal(["--restore"], Calls(folder));
         Assert.True(Directory.Exists(Path.Combine(_dir, folder, "data")));
         // 아래에서 정말 지우므로, 실제 사용자 자료가 아니라 시험 폴더를 보고 있는지 먼저 확인한다.
-        Assert.Contains(Path.Combine(_dir, "local", "SystemBG"), output, StringComparison.Ordinal);
-        Assert.DoesNotContain(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + @"\SystemBG", output, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(Path.Combine(_dir, "local", "OrcusSolarSystemWallpaperMachine"), output, StringComparison.Ordinal);
+        Assert.DoesNotContain(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + @"\OrcusSolarSystemWallpaperMachine", output, StringComparison.OrdinalIgnoreCase);
 
         (exit, output) = await PowerShell("-Command", $"& '{script}' -App '{app}' -RemoveData -Confirm:$false");
 
         Assert.True(exit == 0, output);
         Assert.False(Directory.Exists(Path.Combine(_dir, folder, "data")));
-        Assert.False(Directory.Exists(Path.Combine(_dir, "local", "SystemBG")));
+        Assert.False(Directory.Exists(Path.Combine(_dir, "local", "OrcusSolarSystemWallpaperMachine")));
         Assert.True(File.Exists(app)); // 프로그램 폴더는 사용자가 지운다
     }
 
@@ -194,7 +194,7 @@ public sealed class ScriptTests : IDisposable
         }
     }
 
-    private static readonly string SetupName = $"SystemBG-{typeof(Core.AppPaths).Assembly.GetName().Version!.ToString(3)}-win-x64-Setup";
+    private static readonly string SetupName = $"OrcusSolarSystemWallpaperMachine-{typeof(Core.AppPaths).Assembly.GetName().Version!.ToString(3)}-win-x64-Setup";
 
     private string OutDir => Path.Combine(_dir, AwkwardFolder);
 
@@ -204,8 +204,8 @@ public sealed class ScriptTests : IDisposable
         string package = Path.Combine(_dir, "pack [2]");
         foreach (string file in new[]
         {
-            "SystemBG.Guardian.exe", "Restore-Desktop.cmd", @"ui\data\kept.json", @"seed\seed.db", // 넣을 파일. 안쪽의 data는 앱의 것이다
-            "portable.flag", "README.txt", "Remove-SystemBG.cmd", "Remove-SystemBG.ps1", @"data\data\app.db", @"data\logs\a.log",
+            "OrcusSolarSystemWallpaperMachine.Guardian.exe", "Restore-Desktop.cmd", @"ui\data\kept.json", @"seed\seed.db", // 넣을 파일. 안쪽의 data는 앱의 것이다
+            "portable.flag", "README.txt", "Remove-OrcusSolarSystemWallpaperMachine.cmd", "Remove-OrcusSolarSystemWallpaperMachine.ps1", @"data\data\app.db", @"data\logs\a.log",
         })
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(package, file))!);
@@ -213,7 +213,7 @@ public sealed class ScriptTests : IDisposable
         }
 
         Directory.CreateDirectory(Path.Combine(package, "empty"));
-        File.Copy(typeof(Core.AppPaths).Assembly.Location, Path.Combine(package, "SystemBG.App.exe")); // 버전이 적힌 아무 실행 파일
+        File.Copy(typeof(Core.AppPaths).Assembly.Location, Path.Combine(package, "OrcusSolarSystemWallpaperMachine.App.exe")); // 버전이 적힌 아무 실행 파일
         return package;
     }
 
@@ -230,7 +230,7 @@ public sealed class ScriptTests : IDisposable
 
         Assert.True(exit == 0, output);
         string stage = Path.Combine(OutDir, SetupName + ".stage");
-        string[] expected = ["Restore-Desktop.cmd", .. seed ? [@"seed\seed.db"] : Array.Empty<string>(), "SystemBG.App.exe", "SystemBG.Guardian.exe", @"ui\data\kept.json"];
+        string[] expected = ["OrcusSolarSystemWallpaperMachine.App.exe", "OrcusSolarSystemWallpaperMachine.Guardian.exe", "Restore-Desktop.cmd", .. seed ? [@"seed\seed.db"] : Array.Empty<string>(), @"ui\data\kept.json"];
         Assert.Equal(expected, Directory.EnumerateFiles(stage, "*", SearchOption.AllDirectories).Select(p => Path.GetRelativePath(stage, p)).Order(StringComparer.OrdinalIgnoreCase));
         Assert.False(Directory.Exists(Path.Combine(stage, "data")));
         Assert.False(Directory.Exists(Path.Combine(stage, "empty")));

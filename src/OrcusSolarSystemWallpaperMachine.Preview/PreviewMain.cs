@@ -1,18 +1,18 @@
 using System.Reflection;
 using System.Text.Json.Nodes;
 using Microsoft.Web.WebView2.Core;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Host;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 using Serilog.Core;
 using Serilog.Events;
-using SystemBG.Core;
-using SystemBG.Core.Logging;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Repositories;
-using SystemBG.Data.Settings;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Host;
-using SystemBG.Ipc;
 
-namespace SystemBG.Preview;
+namespace OrcusSolarSystemWallpaperMachine.Preview;
 
 internal static class PreviewMain
 {
@@ -31,7 +31,7 @@ internal static class PreviewMain
             else if (args[i] is "--self-test" or "--perf" && i + 1 < args.Length)
                 (perf, outDir) = (args[i] == "--perf", Path.GetFullPath(args[++i]));
             else
-                return Fail("사용법: SystemBG.Preview [--portable] [--no-webgl] [--self-test <결과 폴더> | --perf <결과 폴더>]", outDir is not null, 2);
+                return Fail("사용법: OrcusSolarSystemWallpaperMachine.Preview [--portable] [--no-webgl] [--self-test <결과 폴더> | --perf <결과 폴더>]", outDir is not null, 2);
         }
 
         // 자동 실행은 사용자의 설정과 캐시를 건드리지 않도록 결과 폴더 안에 데이터를 둔다.
@@ -82,7 +82,7 @@ internal static class PreviewMain
         if (silent)
             Console.Error.WriteLine(message);
         else
-            MessageBox.Show(message, "System BG 미리보기", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(message, "Orcus SolarSystem WallpaperMachine 미리보기", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         return code;
     }
 }

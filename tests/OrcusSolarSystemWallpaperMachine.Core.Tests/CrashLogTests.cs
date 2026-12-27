@@ -1,13 +1,13 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
 using Serilog.Core;
-using SystemBG.Core.Logging;
 
-namespace SystemBG.Core.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Core.Tests;
 
 public sealed class CrashLogTests : IDisposable
 {
-    private readonly string _dir = Directory.CreateTempSubdirectory("systembg-crash-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orcussolarsystemwallpapermachine-crash-").FullName;
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 

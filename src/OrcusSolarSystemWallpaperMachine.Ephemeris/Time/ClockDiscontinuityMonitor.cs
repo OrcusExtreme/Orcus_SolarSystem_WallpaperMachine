@@ -1,6 +1,6 @@
-using SystemBG.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Core.Events;
 
-namespace SystemBG.Ephemeris.Time;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
 public enum DiscontinuitySource
 {

@@ -1,10 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using SystemBG.Ipc;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Ipc;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 /// <summary>한국어와 영어, 시간대, 설정 창의 항목, 팔레트.</summary>
 public partial class UiTextTests

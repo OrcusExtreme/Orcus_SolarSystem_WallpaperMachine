@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SystemBG.Core;
+using OrcusSolarSystemWallpaperMachine.Core;
 
-namespace SystemBG.Data.Catalog;
+namespace OrcusSolarSystemWallpaperMachine.Data.Catalog;
 
 public static class CatalogLoader
 {

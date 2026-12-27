@@ -1,6 +1,6 @@
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Input;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Input;
 
 /// <summary>커서 밑에 있는 것.</summary>
 internal enum PointerSurface

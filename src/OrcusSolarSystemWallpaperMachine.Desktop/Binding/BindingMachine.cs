@@ -1,4 +1,4 @@
-namespace SystemBG.Desktop.Binding;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Binding;
 
 internal enum BindingState
 {

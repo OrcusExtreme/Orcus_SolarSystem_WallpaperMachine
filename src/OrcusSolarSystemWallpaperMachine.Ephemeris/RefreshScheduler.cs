@@ -1,10 +1,10 @@
-using SystemBG.Core;
-using SystemBG.Core.Events;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Samples;
-using SystemBG.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
-namespace SystemBG.Ephemeris;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris;
 
 public interface INetworkStatus
 {

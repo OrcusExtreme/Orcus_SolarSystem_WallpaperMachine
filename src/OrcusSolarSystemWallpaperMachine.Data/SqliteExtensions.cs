@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 
-namespace SystemBG.Data;
+namespace OrcusSolarSystemWallpaperMachine.Data;
 
 internal static class SqliteExtensions
 {

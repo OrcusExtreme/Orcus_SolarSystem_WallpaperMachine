@@ -1,11 +1,11 @@
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 using Serilog;
 using Serilog.Events;
-using SystemBG.Core.Logging;
-using SystemBG.Desktop;
-using SystemBG.Host.Desktop;
-using SystemBG.Ipc;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>
 /// 설정 창. 바탕화면, 상세 패널과 브라우저 프로세스 하나를 함께 쓴다. 열 때 만들고 닫으면 없애므로 닫혀 있는 동안에는 메모리를 쓰지 않는다.
@@ -45,7 +45,7 @@ internal sealed class SettingsHost(IDesktopEnvironment environment, UiFactory fa
             return;
         }
 
-        var form = _form = new SettingsForm(Place()) { Text = text["System BG 설정", "System BG settings"] };
+        var form = _form = new SettingsForm(Place()) { Text = text["Orcus SolarSystem WallpaperMachine 설정", "Orcus SolarSystem WallpaperMachine settings"] };
         const int on = 1;
         _ = DesktopNative.DwmSetWindowAttribute(form.Handle, DarkMode, on, sizeof(int));
         form.FormClosed += (_, _) => OnClosed(form);
@@ -93,7 +93,7 @@ internal sealed class SettingsHost(IDesktopEnvironment environment, UiFactory fa
     public void SetTitle(AppText text)
     {
         if (_form is not null)
-            _form.Text = text["System BG 설정", "System BG settings"];
+            _form.Text = text["Orcus SolarSystem WallpaperMachine 설정", "Orcus SolarSystem WallpaperMachine settings"];
     }
 
     public void SetStatus(UiAppStatus status)

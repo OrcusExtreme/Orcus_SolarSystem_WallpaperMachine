@@ -1,13 +1,13 @@
 using System.Runtime.InteropServices;
-using SystemBG.Desktop;
-using SystemBG.Desktop.Binding;
-using SystemBG.Desktop.Guard;
-using SystemBG.Desktop.Icons;
-using SystemBG.Desktop.Input;
-using SystemBG.Desktop.Policy;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Desktop.Guard;
+using OrcusSolarSystemWallpaperMachine.Desktop.Icons;
+using OrcusSolarSystemWallpaperMachine.Desktop.Input;
+using OrcusSolarSystemWallpaperMachine.Desktop.Policy;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>
 /// 자동 점검용 바탕화면. 화면에서 멀리 떨어진 곳에 우리가 만든 창으로 Explorer와 같은 계층을 흉내 낸다.

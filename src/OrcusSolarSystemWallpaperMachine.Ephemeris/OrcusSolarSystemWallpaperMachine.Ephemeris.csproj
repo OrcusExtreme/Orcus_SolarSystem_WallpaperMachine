@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\SystemBG.Core\SystemBG.Core.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Core\OrcusSolarSystemWallpaperMachine.Core.csproj" />
     <PackageReference Include="Polly.Core" />
   </ItemGroup>
 </Project>

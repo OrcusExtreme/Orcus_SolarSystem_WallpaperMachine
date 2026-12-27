@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
-using SystemBG.Data.Catalog;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 public class ScaleAndProjectionTests
 {

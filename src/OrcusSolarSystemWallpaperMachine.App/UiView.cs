@@ -1,14 +1,14 @@
 using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Desktop.Policy;
+using OrcusSolarSystemWallpaperMachine.Host;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 using Serilog;
 using Serilog.Events;
-using SystemBG.Core;
-using SystemBG.Core.Logging;
-using SystemBG.Desktop.Policy;
-using SystemBG.Host;
-using SystemBG.Ipc;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>WebView 하나와 그 안의 화면과의 대화. UI 스레드에서만 쓴다.</summary>
 internal sealed class UiView : ISuspendableView, IDisposable

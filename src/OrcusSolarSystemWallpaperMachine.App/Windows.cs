@@ -1,9 +1,9 @@
 using System.Buffers.Binary;
 using System.Drawing.Drawing2D;
-using SystemBG.Desktop;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>
 /// 모니터 하나를 덮는 레이어 창. 숨은 최상위 창으로 만들어 바탕화면에 넣는다. 입력은 받지 않는다(WS_DISABLED).
@@ -106,7 +106,7 @@ internal sealed class PanelWindow : NativeWindow, IDisposable
     {
         CreateHandle(new CreateParams
         {
-            Caption = "System BG 천체 정보",
+            Caption = "Orcus SolarSystem WallpaperMachine 천체 정보",
             Style = unchecked((int)(DesktopNative.WsPopup | DesktopNative.WsClipChildren)),
             ExStyle = (int)(DesktopNative.WsExToolWindow | DesktopNative.WsExTopmost),
             Width = 400, Height = 600,
@@ -169,7 +169,7 @@ internal sealed class NoticeWindow : NativeWindow, IDisposable
 {
     public NoticeWindow() => CreateHandle(new CreateParams
     {
-        Caption = "System BG", Style = unchecked((int)DesktopNative.WsPopup), ExStyle = (int)DesktopNative.WsExToolWindow,
+        Caption = "Orcus SolarSystem WallpaperMachine", Style = unchecked((int)DesktopNative.WsPopup), ExStyle = (int)DesktopNative.WsExToolWindow,
     });
 
     public delegate void NoticeHandler(int message, nint wParam, nint lParam);

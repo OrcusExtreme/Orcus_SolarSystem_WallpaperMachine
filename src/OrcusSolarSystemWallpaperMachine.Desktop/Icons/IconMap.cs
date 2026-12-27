@@ -1,6 +1,6 @@
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Icons;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Icons;
 
 /// <summary>IFolderView가 준 위치 점에서 아이콘과 이름이 차지하는 사각형까지의 보정.</summary>
 /// <param name="Worst">보정한 뒤에도 남는 가장 큰 차이 [px].</param>

@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 public class FormatAndHitTests
 {

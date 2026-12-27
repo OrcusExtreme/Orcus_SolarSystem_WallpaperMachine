@@ -1,19 +1,19 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.Data.Sqlite;
-using SystemBG.CatalogBuilder;
-using SystemBG.Core;
-using SystemBG.Core.Events;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Repositories;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Samples;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.CatalogBuilder;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Data.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Data.Tests;
 
 /// <summary>T-EPH-007(소스 선택): 실제 카탈로그·SQLite·엔진을 묶은 캐시 → 시드 → 케플러 전환.</summary>
 public sealed class EphemerisPipelineTests : IDisposable

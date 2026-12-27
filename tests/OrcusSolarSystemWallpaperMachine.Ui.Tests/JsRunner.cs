@@ -3,9 +3,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Jint;
 using Jint.Runtime.Modules;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 /// <summary>화면의 실제 JS 모듈을 .NET 안에서 실행한다. 브라우저 기능(DOM, 캔버스)은 없다.</summary>
 internal static class Js

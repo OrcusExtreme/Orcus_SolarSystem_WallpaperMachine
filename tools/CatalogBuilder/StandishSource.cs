@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using SystemBG.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
-namespace SystemBG.CatalogBuilder;
+namespace OrcusSolarSystemWallpaperMachine.CatalogBuilder;
 
 /// <summary>JPL "Approximate Positions of the Planets" 표 1·2a·2b 원문 파서와 코드 상수 대조.</summary>
 public static class StandishSource

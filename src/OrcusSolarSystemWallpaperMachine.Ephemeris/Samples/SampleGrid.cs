@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris.Samples;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
 /// <summary>J2000에 정렬된 균일 격자: t(i) = J2000 + (KStart + i)·StepDays.</summary>
 public readonly record struct SampleGrid(double StepDays, long KStart, int Count)

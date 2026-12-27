@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/scale_presets.schema.json",
-  "title": "System BG 거리 스케일 프리셋",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/scale_presets.schema.json",
+  "title": "Orcus SolarSystem WallpaperMachine 거리 스케일 프리셋",
   "description": "태양 거리[AU]를 화면 반경 비율[0, 1]로 바꾸는 표. 단조 증가와 양 끝(0, 1)은 로더가 확인한다.",
   "type": "object",
   "additionalProperties": false,

@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris;
 
 public static class AstroConstants
 {

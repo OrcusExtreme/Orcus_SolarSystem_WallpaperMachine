@@ -1,8 +1,8 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
-using SystemBG.Data.Migrations;
+using OrcusSolarSystemWallpaperMachine.Data.Migrations;
 
-namespace SystemBG.Data;
+namespace OrcusSolarSystemWallpaperMachine.Data;
 
 /// <summary>손상된 DB 파일 격리와 복구(§9.2.4).</summary>
 internal static class DbRecovery

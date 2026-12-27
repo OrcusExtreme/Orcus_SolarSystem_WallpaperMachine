@@ -1,6 +1,6 @@
-using SystemBG.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Core.Events;
 
-namespace SystemBG.Core.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Core.Tests;
 
 public sealed class EventBusTests
 {

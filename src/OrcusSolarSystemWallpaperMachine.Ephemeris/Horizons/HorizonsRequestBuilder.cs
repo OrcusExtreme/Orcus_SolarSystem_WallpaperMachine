@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.Ephemeris.Horizons;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
 
 /// <summary>검증된 파라미터로만 만든 요청. 파서는 이 객체를 응답 검증 기준으로 쓴다.</summary>
 public sealed record HorizonsRequest(

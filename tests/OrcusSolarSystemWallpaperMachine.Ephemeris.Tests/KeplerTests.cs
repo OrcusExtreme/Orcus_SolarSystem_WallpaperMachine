@@ -1,7 +1,7 @@
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ephemeris.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Tests;
 
 /// <summary>T-EPH-002와 2체 전파 불변식.</summary>
 public class KeplerTests

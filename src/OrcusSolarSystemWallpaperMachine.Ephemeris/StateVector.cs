@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris;
 
 /// <summary>상태 벡터. ECLIPJ2000, 위치 AU, 속도 AU/day.</summary>
 public readonly record struct StateVector(double X, double Y, double Z, double Vx, double Vy, double Vz)

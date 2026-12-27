@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 
-namespace SystemBG.Preview;
+namespace OrcusSolarSystemWallpaperMachine.Preview;
 
 /// <summary>
 /// 숨은 1920×1080 창에서 정해진 동작을 차례로 하면서 프레임 간격을 잰다(계획서 V-16).
@@ -65,7 +65,7 @@ internal static class PerfRun
             await page.MouseAsync("mouseWheel", at, deltaY: -120);
             if (i % 4 == 3)
                 await Task.Delay(130); // 새 위치가 돌아온 뒤 이어서 확대한다
-            if (await page.EvalAsync("systemBg.status().zoom > 6") == "True")
+            if (await page.EvalAsync("orcussolarsystemwallpapermachine.status().zoom > 6") == "True")
                 break;
         }
 
@@ -79,7 +79,7 @@ internal static class PerfRun
     /// <param name="animated">계속 그리는 단계만 프레임 간격을 잰다. 유휴에서 재면 측정 자체가 프레임을 만든다.</param>
     private static async Task<Phase> MeasureAsync(PageDriver page, string name, bool animated, Func<Task> work)
     {
-        int before = int.Parse(await page.EvalAsync("systemBg.status().frames"), CultureInfo.InvariantCulture);
+        int before = int.Parse(await page.EvalAsync("orcussolarsystemwallpapermachine.status().frames"), CultureInfo.InvariantCulture);
         long start = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         if (animated)
             await page.EvalAsync("(() => { const times = window.frameTimes = []; const tick = t => { times.push(t); if (window.frameTimes === times) requestAnimationFrame(tick); }; requestAnimationFrame(tick); })()");
@@ -89,7 +89,7 @@ internal static class PerfRun
             ? JsonSerializer.Deserialize<double[]>(await page.EvalAsync("(() => { const t = window.frameTimes; window.frameTimes = null; return JSON.stringify(t.slice(1).map((v, i) => v - t[i])); })()"))!
             : [];
         Array.Sort(gaps);
-        string status = await page.EvalAsync("JSON.stringify(systemBg.status())");
+        string status = await page.EvalAsync("JSON.stringify(orcussolarsystemwallpapermachine.status())");
         int frames = JsonDocument.Parse(status).RootElement.GetProperty("frames").GetInt32() - before;
         return new Phase(
             name, start, end, frames, Math.Round(frames * 1000.0 / (end - start), 1),

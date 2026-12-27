@@ -1,10 +1,10 @@
 using System.Net;
-using SystemBG.CatalogBuilder;
-using SystemBG.Core;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.CatalogBuilder;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ephemeris.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Tests;
 
 /// <summary>T-EPH-007(네트워크): 재시도, 브레이커, 레이트 제한, 일일 상한.</summary>
 public sealed class HorizonsClientTests
@@ -212,7 +212,7 @@ public sealed class HorizonsClientTests
         using HttpClient http = HorizonsClient.CreateHttpClient();
 
         string agent = http.DefaultRequestHeaders.UserAgent.ToString();
-        Assert.StartsWith("SystemBG/", agent, StringComparison.Ordinal);
+        Assert.StartsWith("OrcusSolarSystemWallpaperMachine/", agent, StringComparison.Ordinal);
         Assert.DoesNotContain("@", agent, StringComparison.Ordinal);
         Assert.DoesNotContain(Environment.UserName, agent, StringComparison.OrdinalIgnoreCase);
     }

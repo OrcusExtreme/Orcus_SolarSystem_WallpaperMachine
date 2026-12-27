@@ -3,9 +3,9 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Desktop.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
 /// <summary>
 /// 배포본은 데스크톱 런타임에서 쓰지 않는 파일을 뺀다(<c>Directory.Build.targets</c>). 시험과 개발용 실행 파일은 PC에 있는 온전한 런타임을 쓰므로,
@@ -37,9 +37,9 @@ public class PackageTests
     public void Nothing_the_app_needs_is_left_out_of_the_package()
     {
         var left = new Regex(XDocument.Load(Repo.PathOf("Directory.Build.targets")).Descendants("WpfFiles").Single().Value);
-        string[] roots = [.. Available.Keys.Where(n => n.StartsWith("SystemBG", StringComparison.Ordinal) && !n.EndsWith(".Tests", StringComparison.Ordinal)), LoadedByName];
-        Assert.Contains("SystemBG.App", roots);
-        Assert.Contains("SystemBG.Guardian", roots);
+        string[] roots = [.. Available.Keys.Where(n => n.StartsWith("OrcusSolarSystemWallpaperMachine", StringComparison.Ordinal) && !n.EndsWith(".Tests", StringComparison.Ordinal)), LoadedByName];
+        Assert.Contains("OrcusSolarSystemWallpaperMachine.App", roots);
+        Assert.Contains("OrcusSolarSystemWallpaperMachine.Guardian", roots);
 
         var seen = new HashSet<string>(roots, StringComparer.OrdinalIgnoreCase);
         var queue = new Queue<string>(roots);

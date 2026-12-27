@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <RootNamespace>SystemBG.CatalogBuilder</RootNamespace>
+    <RootNamespace>OrcusSolarSystemWallpaperMachine.CatalogBuilder</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\SystemBG.Core\SystemBG.Core.csproj" />
-    <ProjectReference Include="..\..\src\SystemBG.Data\SystemBG.Data.csproj" />
-    <ProjectReference Include="..\..\src\SystemBG.Ephemeris\SystemBG.Ephemeris.csproj" />
+    <ProjectReference Include="..\..\src\OrcusSolarSystemWallpaperMachine.Core\OrcusSolarSystemWallpaperMachine.Core.csproj" />
+    <ProjectReference Include="..\..\src\OrcusSolarSystemWallpaperMachine.Data\OrcusSolarSystemWallpaperMachine.Data.csproj" />
+    <ProjectReference Include="..\..\src\OrcusSolarSystemWallpaperMachine.Ephemeris\OrcusSolarSystemWallpaperMachine.Ephemeris.csproj" />
   </ItemGroup>
 </Project>

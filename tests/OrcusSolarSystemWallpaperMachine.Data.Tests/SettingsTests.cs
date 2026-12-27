@@ -1,12 +1,12 @@
 using System.Text.Json.Nodes;
 using Json.Schema;
-using SystemBG.Core;
-using SystemBG.Core.Events;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Settings;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Data.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Data.Tests;
 
 public sealed class SettingsTests : IDisposable
 {

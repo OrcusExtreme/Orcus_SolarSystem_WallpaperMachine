@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SystemBG.Core;
-using SystemBG.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Events;
 
-namespace SystemBG.Data.Settings;
+namespace OrcusSolarSystemWallpaperMachine.Data.Settings;
 
 /// <summary>코드가 직접 읽는 설정 키. 전체 목록은 <c>contracts/settings.schema.json</c>에 있다.</summary>
 public static class SettingKeys

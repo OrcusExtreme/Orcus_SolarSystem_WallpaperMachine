@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
-using SystemBG.Ipc;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 
-namespace SystemBG.Preview;
+namespace OrcusSolarSystemWallpaperMachine.Preview;
 
 /// <summary>
 /// 창을 보여 주지 않고 실제 WebView2 화면을 조작한다(자동 점검, 성능 측정). 입력은 이 WebView 안에만 넣는다(전역 입력 아님).

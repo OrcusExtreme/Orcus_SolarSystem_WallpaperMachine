@@ -10,9 +10,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\SystemBG.Host\SystemBG.Host.csproj" />
+    <ProjectReference Include="..\..\..\src\OrcusSolarSystemWallpaperMachine.Host\OrcusSolarSystemWallpaperMachine.Host.csproj" />
     <PackageReference Include="Microsoft.Web.WebView2" />
-    <InternalsVisibleTo Include="SystemBG.Host.Tests" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.Host.Tests" />
   </ItemGroup>
   <ItemGroup>
     <!-- WPF는 UI Automation 참조에만 쓴다. WPF SDK가 바꾼 전역 using을 되돌린다. -->

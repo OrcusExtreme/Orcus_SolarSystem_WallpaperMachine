@@ -2,13 +2,13 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SystemBG.Data;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Data;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.CatalogBuilder;
+namespace OrcusSolarSystemWallpaperMachine.CatalogBuilder;
 
 internal enum SeedOutcome
 {

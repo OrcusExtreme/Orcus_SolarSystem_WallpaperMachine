@@ -1,28 +1,28 @@
 using System.Text.Json;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
 using Serilog.Core;
 using Serilog.Events;
-using SystemBG.Core.Logging;
 
-namespace SystemBG.Core.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Core.Tests;
 
 /// <summary>T-SEC-004의 단위 부분: 어떤 경로로 넘겨도 개인정보가 로그에 남지 않는다.</summary>
 public sealed class LoggingTests : IDisposable
 {
-    private readonly string _dir = Directory.CreateTempSubdirectory("systembg-log-").FullName;
+    private readonly string _dir = Directory.CreateTempSubdirectory("orcussolarsystemwallpapermachine-log-").FullName;
 
     // 일부러 천체 id와 같은 사용자 이름을 쓴다.
-    private static readonly PiiScrubber Scrubber = new(@"C:\Users\Pluto Kim", @"C:\Users\Pluto Kim\AppData\Local", "Pluto Kim", "DESK-7", @"E:\Hong Gildong\SystemBG\");
+    private static readonly PiiScrubber Scrubber = new(@"C:\Users\Pluto Kim", @"C:\Users\Pluto Kim\AppData\Local", "Pluto Kim", "DESK-7", @"E:\Hong Gildong\OrcusSolarSystemWallpaperMachine\");
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
     [Theory]
-    [InlineData(@"C:\Users\Pluto Kim\AppData\Local\SystemBG\data\app.db", @"%LOCALAPPDATA%\SystemBG\data\app.db")]
+    [InlineData(@"C:\Users\Pluto Kim\AppData\Local\OrcusSolarSystemWallpaperMachine\data\app.db", @"%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine\data\app.db")]
     [InlineData(@"c:\users\pluto kim\Desktop\a.txt", @"%USERPROFILE%\Desktop\a.txt")]
     [InlineData(@"C:\\Users\\Pluto Kim\\x", @"%USERPROFILE%\\x")]
     [InlineData("file:///C:/Users/Pluto Kim/x", "file:///%USERPROFILE%/x")]
     [InlineData(@"D:\Users\someone\x", @"%USERPROFILE%\x")]
     [InlineData("access denied for PLUTO KIM on DESK-7.", "access denied for <user> on <machine>.")]
-    [InlineData(@"E:\Hong Gildong\SystemBG\ui\layer.html", @"%APP%\ui\layer.html")]
+    [InlineData(@"E:\Hong Gildong\OrcusSolarSystemWallpaperMachine\ui\layer.html", @"%APP%\ui\layer.html")]
     [InlineData(@"cannot open \\nas-hong\photos\2026\a.png", @"cannot open \\<share>\2026\a.png")]
     [InlineData("owner S-1-5-21-1004336348-1177238915-682003330-1001 denied", "owner <sid> denied")]
     [InlineData("system S-1-5-18", "system S-1-5-18")]
@@ -73,7 +73,7 @@ public sealed class LoggingTests : IDisposable
         Assert.Equal((7.5, 12, true), (line.GetProperty("openMinutes").GetDouble(), line.GetProperty("rows").GetInt32(), line.GetProperty("ok").GetBoolean()));
         Assert.Equal(JsonValueKind.Null, line.GetProperty("http").ValueKind);
         Assert.Equal(["a", "b"], line.GetProperty("keys").EnumerateArray().Select(e => e.GetString()));
-        Assert.StartsWith("systembg-", Path.GetFileName(Assert.Single(Directory.GetFiles(_dir))), StringComparison.Ordinal);
+        Assert.StartsWith("orcussolarsystemwallpapermachine-", Path.GetFileName(Assert.Single(Directory.GetFiles(_dir))), StringComparison.Ordinal);
     }
 
     /// <summary>현재 사용자의 실제 이름과 경로를 모든 필드 종류로 흘려보낸 뒤 파일을 검사한다.</summary>

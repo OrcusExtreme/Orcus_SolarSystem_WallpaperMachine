@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 
-namespace SystemBG.Desktop.Guard;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Guard;
 
 /// <summary>
 /// 바탕화면에 결합한 동안 남겨 두는 표시. 정상으로 끝나면 지우므로, 남아 있으면 복원하지 못하고 끝난 것이다.

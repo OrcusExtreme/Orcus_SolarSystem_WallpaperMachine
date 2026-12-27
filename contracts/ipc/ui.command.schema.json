@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/ui.command.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/ui.command.schema.json",
   "title": "사용자 명령. time.*은 미리보기와 설정 창, panel.*은 상세 패널, settings.*은 설정 창에서만 받는다",
   "oneOf": [
     { "$ref": "#/$defs/set" }, { "$ref": "#/$defs/play" }, { "$ref": "#/$defs/plain" }, { "$ref": "#/$defs/step" }, { "$ref": "#/$defs/select" },

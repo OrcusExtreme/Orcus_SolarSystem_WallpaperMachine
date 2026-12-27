@@ -2,23 +2,23 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
 using Microsoft.Web.WebView2.Core;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Desktop.Guard;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Host;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 using Serilog.Core;
 using Serilog.Events;
-using SystemBG.Core;
-using SystemBG.Core.Logging;
-using SystemBG.Data.Catalog;
-using SystemBG.Desktop;
-using SystemBG.Desktop.Binding;
-using SystemBG.Desktop.Guard;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Host;
-using SystemBG.Ipc;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 internal static class AppMain
 {
-    private const string Title = "System BG";
+    private const string Title = "Orcus SolarSystem WallpaperMachine";
 
     [STAThread]
     private static int Main(string[] args)
@@ -86,14 +86,14 @@ internal static class AppMain
         SynchronizationContext ui = SynchronizationContext.Current!;
         DesktopApp? app = null;
         // 자동 점검은 다른 이름을 써서 실제로 실행 중인 프로그램과 섞이지 않는다.
-        using var instance = new AppInstance(selfTest ? $"SystemBG.App.SelfTest.{Environment.ProcessId}" : "SystemBG.App");
+        using var instance = new AppInstance(selfTest ? $"OrcusSolarSystemWallpaperMachine.App.SelfTest.{Environment.ProcessId}" : "OrcusSolarSystemWallpaperMachine.App");
         if (!instance.TryClaim(() => ui.Post(_ => app?.Quit(), null), () => ui.Post(_ => app?.OpenSettings(), null)))
         {
             // 이미 실행 중이다. 사용자가 다시 실행한 것이면 찾고 있다는 뜻이므로 설정 창을 열어 준다.
             const int anyProcess = -1;
             DesktopNative.AllowSetForegroundWindow(anyProcess);
             if (!options.Autostart && !instance.RequestShow())
-                Tell(text["이미 실행 중입니다. 알림 영역의 System BG 아이콘을 확인하십시오.", "Already running. Look for the System BG icon in the notification area."], MessageBoxIcon.Information);
+                Tell(text["이미 실행 중입니다. 알림 영역의 Orcus SolarSystem WallpaperMachine 아이콘을 확인하십시오.", "Already running. Look for the Orcus SolarSystem WallpaperMachine icon in the notification area."], MessageBoxIcon.Information);
             return 0;
         }
 
@@ -159,7 +159,7 @@ internal static class AppMain
         string[] arguments = ["--watch", Environment.ProcessId.ToString(CultureInfo.InvariantCulture), .. portable ? ["--portable"] : Array.Empty<string>()];
         try
         {
-            using var guardian = Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "SystemBG.Guardian.exe"), arguments) { UseShellExecute = false });
+            using var guardian = Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "OrcusSolarSystemWallpaperMachine.Guardian.exe"), arguments) { UseShellExecute = false });
         }
         catch (System.ComponentModel.Win32Exception ex)
         {

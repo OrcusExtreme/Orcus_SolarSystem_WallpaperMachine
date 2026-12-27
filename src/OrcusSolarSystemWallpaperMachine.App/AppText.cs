@@ -1,7 +1,7 @@
 using System.Globalization;
-using SystemBG.Core;
+using OrcusSolarSystemWallpaperMachine.Core;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>트레이, 알림, 창 제목에 쓰는 말. 화면 안의 문구는 <c>ui/js/core/i18n.js</c>에 있다.</summary>
 internal readonly record struct AppText(bool English)

@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris.Horizons;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
 
 /// <summary>요청 1회의 감사 기록. 개인정보를 담지 않는다.</summary>
 public sealed record FetchAuditEntry(

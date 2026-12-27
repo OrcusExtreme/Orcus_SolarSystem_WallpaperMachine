@@ -1,6 +1,6 @@
-using static SystemBG.Ephemeris.AstroConstants;
+using static OrcusSolarSystemWallpaperMachine.Ephemeris.AstroConstants;
 
-namespace SystemBG.Ephemeris.Kepler;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
 /// <summary>요소 → 상태 벡터 2체 전파. 결과의 원점은 요소의 중심과 같다.</summary>
 public static class TwoBody

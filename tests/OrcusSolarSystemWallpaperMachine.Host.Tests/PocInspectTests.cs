@@ -1,10 +1,10 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using SystemBG.Host.Desktop;
-using SystemBG.Host.Diagnostics;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Diagnostics;
 
-namespace SystemBG.Host.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Host.Tests;
 
 public class PocInspectTests
 {
@@ -83,7 +83,7 @@ public class PocInspectTests
         Assert.Equal(first.Topology, second.Topology);
     }
 
-    /// <summary>제품 실행 파일에는 창·입력·설정을 바꾸는 호출이 없어야 한다. 이런 코드는 SystemBG.Desktop과 tools/PoC에만 둔다.</summary>
+    /// <summary>제품 실행 파일에는 창·입력·설정을 바꾸는 호출이 없어야 한다. 이런 코드는 OrcusSolarSystemWallpaperMachine.Desktop과 tools/PoC에만 둔다.</summary>
     [Fact]
     public void Host_imports_no_state_changing_functions()
     {

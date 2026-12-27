@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Data.Sqlite;
 
-namespace SystemBG.Data.Migrations;
+namespace OrcusSolarSystemWallpaperMachine.Data.Migrations;
 
 public sealed record MigrationScript(int Version, string Name, string Sql)
 {

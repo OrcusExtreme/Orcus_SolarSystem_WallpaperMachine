@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/ui.hitRegions.sync.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/ui.hitRegions.sync.schema.json",
   "title": "천체의 히트 영역. 창 기준 물리 픽셀",
   "type": "object",
   "additionalProperties": false,

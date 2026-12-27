@@ -1,10 +1,10 @@
-using SystemBG.CatalogBuilder;
-using SystemBG.Core;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Samples;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.CatalogBuilder;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ephemeris.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Tests;
 
 /// <summary>T-EPH-005와 요청 빌더.</summary>
 public class HorizonsParserTests

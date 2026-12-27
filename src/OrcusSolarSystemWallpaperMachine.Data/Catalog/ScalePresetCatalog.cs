@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace SystemBG.Data.Catalog;
+namespace OrcusSolarSystemWallpaperMachine.Data.Catalog;
 
 /// <param name="Law">piecewise(매듭표) 또는 power(거듭제곱).</param>
 /// <param name="Knots">[태양 거리 AU, 화면 반경 비율]. power면 null.</param>

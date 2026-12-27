@@ -43,34 +43,34 @@
           "SQLitePCLRaw.core": "2.1.14"
         }
       },
-      "systembg.core": {
+      "orcussolarsystemwallpapermachine.core": {
         "type": "Project",
         "dependencies": {
           "Serilog": "[4.4.2, )",
           "Serilog.Sinks.File": "[8.0.0, )"
         }
       },
-      "systembg.data": {
+      "orcussolarsystemwallpapermachine.data": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Data.Sqlite": "[10.0.16, )",
-          "SystemBG.Core": "[0.1.0, )",
-          "SystemBG.Ephemeris": "[0.1.0, )"
+          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.0, )",
+          "OrcusSolarSystemWallpaperMachine.Ephemeris": "[0.1.0, )"
         }
       },
-      "systembg.ephemeris": {
+      "orcussolarsystemwallpapermachine.ephemeris": {
         "type": "Project",
         "dependencies": {
-          "Polly.Core": "[8.9.1, )",
-          "SystemBG.Core": "[0.1.0, )"
+          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.0, )",
+          "Polly.Core": "[8.9.1, )"
         }
       },
-      "systembg.ipc": {
+      "orcussolarsystemwallpapermachine.ipc": {
         "type": "Project",
         "dependencies": {
-          "SystemBG.Core": "[0.1.0, )",
-          "SystemBG.Data": "[0.1.0, )",
-          "SystemBG.Ephemeris": "[0.1.0, )"
+          "OrcusSolarSystemWallpaperMachine.Core": "[0.1.0, )",
+          "OrcusSolarSystemWallpaperMachine.Data": "[0.1.0, )",
+          "OrcusSolarSystemWallpaperMachine.Ephemeris": "[0.1.0, )"
         }
       },
       "Microsoft.Data.Sqlite": {

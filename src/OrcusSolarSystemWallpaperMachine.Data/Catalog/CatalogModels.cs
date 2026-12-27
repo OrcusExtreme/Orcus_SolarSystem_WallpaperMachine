@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace SystemBG.Data.Catalog;
+namespace OrcusSolarSystemWallpaperMachine.Data.Catalog;
 
 public sealed record LocalizedText(string? En, string? Ko);
 

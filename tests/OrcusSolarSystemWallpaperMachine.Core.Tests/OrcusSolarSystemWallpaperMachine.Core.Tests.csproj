@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\src\SystemBG.Core\SystemBG.Core.csproj" />
+    <ProjectReference Include="..\..\src\OrcusSolarSystemWallpaperMachine.Core\OrcusSolarSystemWallpaperMachine.Core.csproj" />
     <!-- tests/Shared의 공용 코드가 쓴다. -->
-    <ProjectReference Include="..\..\src\SystemBG.Ephemeris\SystemBG.Ephemeris.csproj" />
+    <ProjectReference Include="..\..\src\OrcusSolarSystemWallpaperMachine.Ephemeris\OrcusSolarSystemWallpaperMachine.Ephemeris.csproj" />
   </ItemGroup>
 </Project>

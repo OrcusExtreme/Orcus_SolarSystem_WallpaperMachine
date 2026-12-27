@@ -1,9 +1,9 @@
 using System.Windows.Forms;
-using SystemBG.Desktop.Binding;
-using SystemBG.Host.Desktop;
-using static SystemBG.Desktop.Tests.FakeShell;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using static OrcusSolarSystemWallpaperMachine.Desktop.Tests.FakeShell;
 
-namespace SystemBG.Desktop.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
 public class LayerBinderTests
 {

@@ -3,9 +3,9 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Data.Sqlite;
-using SystemBG.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
 
-namespace SystemBG.Data.Catalog;
+namespace OrcusSolarSystemWallpaperMachine.Data.Catalog;
 
 /// <summary><c>catalog/missions.json</c>을 app.db로 옮긴다. 형식은 <c>contracts/missions.schema.json</c>.</summary>
 public sealed class MissionImporter(SystemDatabase db, TimeProvider? time = null)

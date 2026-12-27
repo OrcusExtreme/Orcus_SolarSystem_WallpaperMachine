@@ -1,7 +1,7 @@
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.Data.Repositories;
+namespace OrcusSolarSystemWallpaperMachine.Data.Repositories;
 
 /// <summary>seed.db 세그먼트 BLOB에서 격자 구간을 잘라 읽는다. 해시가 맞지 않는 세그먼트는 없는 것으로 본다.</summary>
 public sealed class SeedReader(SystemDatabase db) : ISampleStore

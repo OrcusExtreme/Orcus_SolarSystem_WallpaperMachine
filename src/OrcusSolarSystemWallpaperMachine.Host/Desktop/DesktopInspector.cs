@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
 
-namespace SystemBG.Host.Desktop;
+namespace OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
 internal sealed record OsInfo(int Build, int? Ubr, string? DisplayVersion, string Architecture);
 

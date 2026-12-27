@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace SystemBG.Host.Desktop;
+namespace OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
 internal readonly record struct PixelPoint(int X, int Y);
 

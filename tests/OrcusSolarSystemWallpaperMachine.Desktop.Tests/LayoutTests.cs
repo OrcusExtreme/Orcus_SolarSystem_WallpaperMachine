@@ -1,7 +1,7 @@
-using SystemBG.Desktop.Layout;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Layout;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
 public class LayoutTests
 {

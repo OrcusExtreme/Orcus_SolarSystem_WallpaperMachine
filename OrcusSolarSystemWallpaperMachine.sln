@@ -5,13 +5,13 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Core", "src\SystemBG.Core\SystemBG.Core.csproj", "{40E0E9AA-A4DA-48DC-8758-5DB6587D9914}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Core", "src\OrcusSolarSystemWallpaperMachine.Core\OrcusSolarSystemWallpaperMachine.Core.csproj", "{40E0E9AA-A4DA-48DC-8758-5DB6587D9914}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Data", "src\SystemBG.Data\SystemBG.Data.csproj", "{8B315569-98B0-4342-A542-81A9FB42648C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Data", "src\OrcusSolarSystemWallpaperMachine.Data\OrcusSolarSystemWallpaperMachine.Data.csproj", "{8B315569-98B0-4342-A542-81A9FB42648C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Ephemeris", "src\SystemBG.Ephemeris\SystemBG.Ephemeris.csproj", "{A118A716-F54B-4158-9947-7C9096386604}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Ephemeris", "src\OrcusSolarSystemWallpaperMachine.Ephemeris\OrcusSolarSystemWallpaperMachine.Ephemeris.csproj", "{A118A716-F54B-4158-9947-7C9096386604}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Host", "src\SystemBG.Host\SystemBG.Host.csproj", "{96F76C08-AF86-4DB9-8D70-B35AFF6BCA9B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Host", "src\OrcusSolarSystemWallpaperMachine.Host\OrcusSolarSystemWallpaperMachine.Host.csproj", "{96F76C08-AF86-4DB9-8D70-B35AFF6BCA9B}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{07C2787E-EAC7-C090-1BA3-A61EC2A24D84}"
 EndProject
@@ -19,31 +19,31 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CatalogBuilder", "tools\Cat
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Data.Tests", "tests\SystemBG.Data.Tests\SystemBG.Data.Tests.csproj", "{637AB42A-7A6A-4823-B976-4B8859FE619C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Data.Tests", "tests\OrcusSolarSystemWallpaperMachine.Data.Tests\OrcusSolarSystemWallpaperMachine.Data.Tests.csproj", "{637AB42A-7A6A-4823-B976-4B8859FE619C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Ephemeris.Tests", "tests\SystemBG.Ephemeris.Tests\SystemBG.Ephemeris.Tests.csproj", "{EFE8537F-07F2-4C0D-873F-E24AF7A96512}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Ephemeris.Tests", "tests\OrcusSolarSystemWallpaperMachine.Ephemeris.Tests\OrcusSolarSystemWallpaperMachine.Ephemeris.Tests.csproj", "{EFE8537F-07F2-4C0D-873F-E24AF7A96512}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Core.Tests", "tests\SystemBG.Core.Tests\SystemBG.Core.Tests.csproj", "{A369E6F5-E733-4567-A241-86EA83C10F91}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Core.Tests", "tests\OrcusSolarSystemWallpaperMachine.Core.Tests\OrcusSolarSystemWallpaperMachine.Core.Tests.csproj", "{A369E6F5-E733-4567-A241-86EA83C10F91}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "PoC", "PoC", "{9805CA20-091D-C205-A834-85533ED3D742}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DesktopProbe", "tools\PoC\DesktopProbe\DesktopProbe.csproj", "{F0A6DFDA-E76F-493E-AB21-029D8A02DA78}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Host.Tests", "tests\SystemBG.Host.Tests\SystemBG.Host.Tests.csproj", "{6681B0AC-E3E5-4628-AE4A-EB3FC9977E59}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Host.Tests", "tests\OrcusSolarSystemWallpaperMachine.Host.Tests\OrcusSolarSystemWallpaperMachine.Host.Tests.csproj", "{6681B0AC-E3E5-4628-AE4A-EB3FC9977E59}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Ipc", "src\SystemBG.Ipc\SystemBG.Ipc.csproj", "{4B05390D-6D46-4724-A657-8AA4E504237A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Ipc", "src\OrcusSolarSystemWallpaperMachine.Ipc\OrcusSolarSystemWallpaperMachine.Ipc.csproj", "{4B05390D-6D46-4724-A657-8AA4E504237A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Preview", "src\SystemBG.Preview\SystemBG.Preview.csproj", "{CCC87351-ADB1-48BE-A41F-88E58848C019}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Preview", "src\OrcusSolarSystemWallpaperMachine.Preview\OrcusSolarSystemWallpaperMachine.Preview.csproj", "{CCC87351-ADB1-48BE-A41F-88E58848C019}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Ui.Tests", "tests\SystemBG.Ui.Tests\SystemBG.Ui.Tests.csproj", "{7AFE928A-D25F-485B-BB98-068DA1610BBA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Ui.Tests", "tests\OrcusSolarSystemWallpaperMachine.Ui.Tests\OrcusSolarSystemWallpaperMachine.Ui.Tests.csproj", "{7AFE928A-D25F-485B-BB98-068DA1610BBA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Desktop", "src\SystemBG.Desktop\SystemBG.Desktop.csproj", "{B213DC8B-0E6A-4C76-84FC-B8FB38EA1E2F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Desktop", "src\OrcusSolarSystemWallpaperMachine.Desktop\OrcusSolarSystemWallpaperMachine.Desktop.csproj", "{B213DC8B-0E6A-4C76-84FC-B8FB38EA1E2F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Desktop.Tests", "tests\SystemBG.Desktop.Tests\SystemBG.Desktop.Tests.csproj", "{6D203A05-F160-49A9-8014-473160ECCBBC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Desktop.Tests", "tests\OrcusSolarSystemWallpaperMachine.Desktop.Tests\OrcusSolarSystemWallpaperMachine.Desktop.Tests.csproj", "{6D203A05-F160-49A9-8014-473160ECCBBC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.App", "src\SystemBG.App\SystemBG.App.csproj", "{8AC1C566-F3C6-4E3C-A17C-F10F403472C2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.App", "src\OrcusSolarSystemWallpaperMachine.App\OrcusSolarSystemWallpaperMachine.App.csproj", "{8AC1C566-F3C6-4E3C-A17C-F10F403472C2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemBG.Guardian", "src\SystemBG.Guardian\SystemBG.Guardian.csproj", "{75949A43-E7BC-4095-BDCE-553D841B8ACA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrcusSolarSystemWallpaperMachine.Guardian", "src\OrcusSolarSystemWallpaperMachine.Guardian\OrcusSolarSystemWallpaperMachine.Guardian.csproj", "{75949A43-E7BC-4095-BDCE-553D841B8ACA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/host.layout.sync.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/host.layout.sync.schema.json",
   "title": "바탕화면 배치. 레이어의 왼쪽 위에서 잰 물리 픽셀",
   "type": "object",
   "additionalProperties": false,

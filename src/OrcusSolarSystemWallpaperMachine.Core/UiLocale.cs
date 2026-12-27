@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace SystemBG.Core;
+namespace OrcusSolarSystemWallpaperMachine.Core;
 
 /// <summary>화면과 트레이에 쓰는 말. 한국어와 영어만 있다.</summary>
 public static class UiLocale

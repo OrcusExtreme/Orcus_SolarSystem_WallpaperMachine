@@ -6,11 +6,11 @@
     <ApplicationManifest>..\..\tools\PoC\DesktopProbe\app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\SystemBG.App\SystemBG.App.csproj" />
-    <ProjectReference Include="..\..\src\SystemBG.Desktop\SystemBG.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\OrcusSolarSystemWallpaperMachine.App\OrcusSolarSystemWallpaperMachine.App.csproj" />
+    <ProjectReference Include="..\..\src\OrcusSolarSystemWallpaperMachine.Desktop\OrcusSolarSystemWallpaperMachine.Desktop.csproj" />
     <PackageReference Include="Jint" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\SystemBG.Ui.Tests\JsRunner.cs" LinkBase="Shared" />
+    <Compile Include="..\OrcusSolarSystemWallpaperMachine.Ui.Tests\JsRunner.cs" LinkBase="Shared" />
   </ItemGroup>
 </Project>

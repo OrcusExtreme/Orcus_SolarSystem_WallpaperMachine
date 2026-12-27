@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
-using SystemBG.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
-namespace SystemBG.Data.Repositories;
+namespace OrcusSolarSystemWallpaperMachine.Data.Repositories;
 
 /// <summary>seed의 에포크 사다리와 app의 예비·사용자 요소를 합쳐 조회한다.</summary>
 public sealed class ElementsRepository(SystemDatabase db) : IElementsSource

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/host.camera.gesture.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/host.camera.gesture.schema.json",
   "title": "바탕화면의 시점 조작",
   "description": "zoom이면 x, y는 확대의 중심(레이어의 왼쪽 위에서 잰 물리 픽셀)이고 factor는 곱할 배율이다. pan이면 x, y는 옮길 거리다. home이면 모두 쓰지 않는다.",
   "type": "object",

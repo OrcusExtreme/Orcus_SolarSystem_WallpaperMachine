@@ -1,7 +1,7 @@
-using SystemBG.Host.Desktop;
-using SystemBG.Ipc;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 
-namespace SystemBG.Desktop.Input;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Input;
 
 /// <param name="Candidates">커서 밑의 천체. 가까운 순서.</param>
 /// <param name="Ambiguous">하나로 정할 수 없어 목록에서 고르게 해야 한다.</param>

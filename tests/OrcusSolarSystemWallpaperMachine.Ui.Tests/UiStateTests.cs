@@ -1,11 +1,11 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Jint;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 /// <summary>Host가 실제로 보낸 메시지를 화면 모듈에 넣어 본다.</summary>
 public partial class UiStateTests

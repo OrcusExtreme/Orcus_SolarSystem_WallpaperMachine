@@ -1,14 +1,14 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Json.Schema;
-using SystemBG.Core;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Samples;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Ipc;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Ipc;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 internal static class SchemaFiles
 {
@@ -99,10 +99,10 @@ public class IpcTests
     }
 
     [Theory]
-    [InlineData("http://app.systembg.example/preview.html")]
-    [InlineData("https://app.systembg.example.evil.test/preview.html")]
-    [InlineData("https://app.systembg.example:8443/preview.html")]
-    [InlineData("https://user@app.systembg.example/")]
+    [InlineData("http://app.orcussolarsystemwallpapermachine.example/preview.html")]
+    [InlineData("https://app.orcussolarsystemwallpapermachine.example.evil.test/preview.html")]
+    [InlineData("https://app.orcussolarsystemwallpapermachine.example:8443/preview.html")]
+    [InlineData("https://user@app.orcussolarsystemwallpapermachine.example/")]
     [InlineData("file:///C:/ui/preview.html")]
     [InlineData("about:blank")]
     [InlineData("")]

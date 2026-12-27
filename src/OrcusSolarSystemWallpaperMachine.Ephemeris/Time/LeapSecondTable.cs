@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 
-namespace SystemBG.Ephemeris.Time;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
 /// <summary>ΔAT = TAI − UTC 표. 마지막 항목 이후는 마지막 값을 유지한다.</summary>
 public sealed class LeapSecondTable

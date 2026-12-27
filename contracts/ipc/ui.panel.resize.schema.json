@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/ui.panel.resize.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/ui.panel.resize.schema.json",
   "title": "패널 내용에 필요한 높이",
   "type": "object",
   "additionalProperties": false,

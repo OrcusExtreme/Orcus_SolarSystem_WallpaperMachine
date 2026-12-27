@@ -4,7 +4,7 @@
     <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\SystemBG.Host\SystemBG.Host.csproj" />
+    <ProjectReference Include="..\..\src\OrcusSolarSystemWallpaperMachine.Host\OrcusSolarSystemWallpaperMachine.Host.csproj" />
     <ProjectReference Include="..\..\tools\PoC\DesktopProbe\DesktopProbe.csproj" />
   </ItemGroup>
 </Project>

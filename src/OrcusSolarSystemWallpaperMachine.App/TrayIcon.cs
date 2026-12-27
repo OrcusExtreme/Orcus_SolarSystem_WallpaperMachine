@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Text.Json.Nodes;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Settings;
-using SystemBG.Desktop.Binding;
-using SystemBG.Desktop.Input;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Desktop.Input;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>알림 영역 아이콘. 자주 쓰는 설정은 메뉴에서 바로 바꾸고, 나머지는 설정 창에서 바꾼다.</summary>
 internal sealed class TrayIcon : IDisposable
@@ -50,7 +50,7 @@ internal sealed class TrayIcon : IDisposable
 
     private void Refresh()
     {
-        _icon.Text = $"System BG - {_app.Status}";
+        _icon.Text = $"Orcus SolarSystem WallpaperMachine - {_app.Status}";
         bool degraded = _app.Layers.State == BindingState.Degraded;
         if (degraded && !_toldDegraded)
         {

@@ -1,6 +1,6 @@
-using SystemBG.Ephemeris.Moons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Moons;
 
-namespace SystemBG.Ephemeris.Kepler;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
 public interface IOrbitalPropagator
 {

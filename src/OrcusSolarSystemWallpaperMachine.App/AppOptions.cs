@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 internal enum AppCommand
 {
@@ -30,7 +30,7 @@ internal sealed record AppOptions(
     private const int MaxClicks = 100_000, MaxIdleSeconds = 86_400;
 
     public const string Usage = """
-        사용법: SystemBG.App [옵션]
+        사용법: OrcusSolarSystemWallpaperMachine.App [옵션]
           (없음)                바탕화면에 태양계를 띄우고 트레이에 상주(이미 실행 중이면 설정 창을 엶)
             --settings          설정 창도 함께 엶
             --autostart         Windows 시작 프로그램으로 등록할 때 쓰는 표시(이미 실행 중이면 아무것도 하지 않음)

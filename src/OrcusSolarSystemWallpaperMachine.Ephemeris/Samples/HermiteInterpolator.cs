@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris.Samples;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
 /// <summary>위치·속도 샘플의 3차 Hermite 보간. 렌더용 TS 구현과 공유 픽스처로 동치성을 맞춘다(INV-7).</summary>
 public static class HermiteInterpolator

@@ -1,10 +1,10 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
 using Serilog;
-using SystemBG.Core;
-using SystemBG.Ephemeris;
 
-namespace SystemBG.Host.Diagnostics;
+namespace OrcusSolarSystemWallpaperMachine.Host.Diagnostics;
 
 internal static class DiagCommands
 {

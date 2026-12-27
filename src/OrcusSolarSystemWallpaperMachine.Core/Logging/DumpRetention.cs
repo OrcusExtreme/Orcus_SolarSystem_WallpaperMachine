@@ -1,4 +1,4 @@
-namespace SystemBG.Core.Logging;
+namespace OrcusSolarSystemWallpaperMachine.Core.Logging;
 
 /// <summary>
 /// 화면 프로세스가 죽을 때 WebView2가 남기는 덤프를 정리한다. 외부로 보내지 않게 했으므로(IsCustomCrashReportingEnabled) 지우는 것도 앱의 몫이다.

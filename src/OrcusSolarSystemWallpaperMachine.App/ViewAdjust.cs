@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using SystemBG.Desktop;
-using SystemBG.Desktop.Layout;
-using SystemBG.Host.Desktop;
-using SystemBG.Ipc;
+using OrcusSolarSystemWallpaperMachine.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Layout;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>
 /// 시점 조절 모드. 켜져 있는 동안만 바탕화면 바로 위에 거의 투명한 창을 덮어 보통 창처럼 휠, 끌기, 키보드를 받는다.
@@ -136,7 +136,7 @@ internal sealed class AdjustSurface : NativeWindow, IDisposable
     {
         CreateHandle(new CreateParams
         {
-            Caption = text["System BG 시점 조절", "System BG view adjust"],
+            Caption = text["Orcus SolarSystem WallpaperMachine 시점 조절", "Orcus SolarSystem WallpaperMachine view adjust"],
             Style = unchecked((int)DesktopNative.WsPopup), ExStyle = (int)(DesktopNative.WsExLayered | DesktopNative.WsExToolWindow),
             X = area.Left, Y = area.Top, Width = area.Width, Height = area.Height,
         });

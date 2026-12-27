@@ -1,8 +1,8 @@
 using Microsoft.Data.Sqlite;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
-namespace SystemBG.Data.Maintenance;
+namespace OrcusSolarSystemWallpaperMachine.Data.Maintenance;
 
 public sealed record RetentionLimits
 {

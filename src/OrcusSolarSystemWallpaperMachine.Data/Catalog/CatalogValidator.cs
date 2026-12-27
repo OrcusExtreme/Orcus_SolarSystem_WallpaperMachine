@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using SystemBG.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
 
-namespace SystemBG.Data.Catalog;
+namespace OrcusSolarSystemWallpaperMachine.Data.Catalog;
 
 /// <summary>
 /// 카탈로그 값 검증(§5.6.2). 구조는 <c>contracts/catalog.schema.json</c>과 같은 규칙을 쓰며

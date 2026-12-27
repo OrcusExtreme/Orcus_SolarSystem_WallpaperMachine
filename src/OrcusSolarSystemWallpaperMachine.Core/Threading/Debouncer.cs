@@ -1,4 +1,4 @@
-namespace SystemBG.Core.Threading;
+namespace OrcusSolarSystemWallpaperMachine.Core.Threading;
 
 /// <summary>
 /// 잇따른 신호를 한 번으로 모은다. 마지막 신호 뒤로 <c>quiet</c>만큼 조용해지면 실행하고,

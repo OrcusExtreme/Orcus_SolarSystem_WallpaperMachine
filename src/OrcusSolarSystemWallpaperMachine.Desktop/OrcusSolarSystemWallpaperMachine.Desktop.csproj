@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- 바탕화면과 전역 입력을 건드리는 코드는 모두 이 어셈블리에 둔다. 읽기 전용 관찰은 SystemBG.Host에 있다. -->
+  <!-- 바탕화면과 전역 입력을 건드리는 코드는 모두 이 어셈블리에 둔다. 읽기 전용 관찰은 OrcusSolarSystemWallpaperMachine.Host에 있다. -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
@@ -7,11 +7,11 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\SystemBG.Host\SystemBG.Host.csproj" />
-    <ProjectReference Include="..\SystemBG.Ipc\SystemBG.Ipc.csproj" />
-    <InternalsVisibleTo Include="SystemBG.App" />
-    <InternalsVisibleTo Include="SystemBG.Guardian" />
-    <InternalsVisibleTo Include="SystemBG.Desktop.Tests" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Host\OrcusSolarSystemWallpaperMachine.Host.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Ipc\OrcusSolarSystemWallpaperMachine.Ipc.csproj" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.App" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.Guardian" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.Desktop.Tests" />
   </ItemGroup>
   <ItemGroup>
     <!-- WPF는 UI Automation 참조에만 쓴다. WPF SDK가 바꾼 전역 using을 되돌린다. -->

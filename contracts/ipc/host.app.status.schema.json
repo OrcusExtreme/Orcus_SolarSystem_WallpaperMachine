@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/host.app.status.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/host.app.status.schema.json",
   "title": "설정 창에 보일 프로그램의 상태",
   "type": "object",
   "additionalProperties": false,

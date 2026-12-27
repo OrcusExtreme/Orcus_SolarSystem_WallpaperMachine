@@ -1,11 +1,11 @@
 using System.Text.Json.Nodes;
 using Json.Schema;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Repositories;
-using SystemBG.Ephemeris;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Data.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Data.Tests;
 
 /// <summary>T-DATA-002와 스키마 계약.</summary>
 public sealed class CatalogTests : IDisposable

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\..\src\SystemBG.Data\SystemBG.Data.csproj" />
+    <ProjectReference Include="..\..\src\OrcusSolarSystemWallpaperMachine.Data\OrcusSolarSystemWallpaperMachine.Data.csproj" />
     <PackageReference Include="JsonSchema.Net" />
   </ItemGroup>
   <ItemGroup>

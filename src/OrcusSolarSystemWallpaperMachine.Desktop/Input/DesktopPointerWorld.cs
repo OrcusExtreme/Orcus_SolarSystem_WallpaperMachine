@@ -1,7 +1,7 @@
-using SystemBG.Desktop.Icons;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Icons;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Input;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Input;
 
 /// <summary>커서 밑의 창과 키 상태. 시험에서는 가짜로 바꾼다.</summary>
 internal interface ICursorProbe

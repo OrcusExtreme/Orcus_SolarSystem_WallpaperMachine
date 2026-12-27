@@ -1,12 +1,12 @@
 using Microsoft.Data.Sqlite;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Data.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Data.Tests;
 
 /// <summary>테스트마다 새로 만드는 데이터 폴더.</summary>
 public sealed class TempData : IDisposable
 {
-    public string Dir { get; } = Directory.CreateTempSubdirectory("systembg-test-").FullName;
+    public string Dir { get; } = Directory.CreateTempSubdirectory("orcussolarsystemwallpapermachine-test-").FullName;
 
     public string AppDb => Path.Combine(Dir, "app.db");
     public string CacheDb => Path.Combine(Dir, "cache.db");

@@ -1,15 +1,15 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using SystemBG.Desktop;
-using SystemBG.Desktop.Binding;
-using SystemBG.Desktop.Guard;
-using SystemBG.Desktop.Icons;
-using SystemBG.Desktop.Input;
-using SystemBG.Desktop.Policy;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Desktop.Guard;
+using OrcusSolarSystemWallpaperMachine.Desktop.Icons;
+using OrcusSolarSystemWallpaperMachine.Desktop.Input;
+using OrcusSolarSystemWallpaperMachine.Desktop.Policy;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>앱이 Windows와 바탕화면에 묻고 시키는 일 전부. 자동 점검에서는 화면 밖의 가짜 바탕화면으로 바꾼다.</summary>
 internal interface IDesktopEnvironment

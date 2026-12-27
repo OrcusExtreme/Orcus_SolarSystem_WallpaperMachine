@@ -1,12 +1,12 @@
 using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
-using SystemBG.Data.Migrations;
-using SystemBG.Data.Repositories;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Data.Migrations;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.Data;
+namespace OrcusSolarSystemWallpaperMachine.Data;
 
 /// <summary>seed.db 스키마 생성·검사와 쓰기(빌드 도구·테스트용).</summary>
 public static class SeedSchema

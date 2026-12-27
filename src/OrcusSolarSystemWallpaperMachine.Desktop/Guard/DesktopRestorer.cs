@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using SystemBG.Desktop.Binding;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Guard;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Guard;
 
 /// <summary>실행 중인 상주 프로그램에 대한 조작. 시험에서는 가짜로 바꾼다.</summary>
 internal interface IRunningApp
@@ -76,7 +76,7 @@ internal sealed class AppInstance : IRunningApp, IDisposable
     private Mutex? _mutex;
 
     /// <param name="name">시험에서는 다른 이름을 써서 실제 상주 프로그램과 섞이지 않게 한다.</param>
-    public AppInstance(string name = "SystemBG.App") => (_mutexName, _quitName, _showName) = ($@"Local\{name}", $@"Local\{name}.Quit", $@"Local\{name}.Show");
+    public AppInstance(string name = "OrcusSolarSystemWallpaperMachine.App") => (_mutexName, _quitName, _showName) = ($@"Local\{name}", $@"Local\{name}.Quit", $@"Local\{name}.Show");
 
     /// <summary>상주 프로그램이 부른다. 이미 실행 중이면 false.</summary>
     /// <param name="onQuit">다른 프로세스가 종료를 요청했을 때. 스레드 풀에서 부른다.</param>

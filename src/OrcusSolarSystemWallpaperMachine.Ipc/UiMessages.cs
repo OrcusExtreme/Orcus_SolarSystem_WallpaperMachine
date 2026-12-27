@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
-using SystemBG.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
-namespace SystemBG.Ipc;
+namespace OrcusSolarSystemWallpaperMachine.Ipc;
 
 /// <summary>WebView마다 Host가 정해 둔 역할. 역할에 없는 메시지는 받지 않는다.</summary>
 public enum UiRole

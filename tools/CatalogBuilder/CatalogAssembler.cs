@@ -2,10 +2,10 @@ using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
-namespace SystemBG.CatalogBuilder;
+namespace OrcusSolarSystemWallpaperMachine.CatalogBuilder;
 
 /// <summary>
 /// sources/의 편집 데이터(bodies.json)와 기계 추출 수치(*.csv), 캡처한 Horizons 요소를 합쳐 catalog/를 만든다.

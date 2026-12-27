@@ -1,7 +1,7 @@
 using System.Text.Json;
-using SystemBG.Core;
+using OrcusSolarSystemWallpaperMachine.Core;
 
-namespace SystemBG.Data.Catalog;
+namespace OrcusSolarSystemWallpaperMachine.Data.Catalog;
 
 /// <summary>
 /// 브라우저로 열어도 되는 주소의 검사(§9.4.3). 주소는 앱과 함께 배포한 자료에서만 오지만, 사용자 카탈로그가 섞일 수 있으므로

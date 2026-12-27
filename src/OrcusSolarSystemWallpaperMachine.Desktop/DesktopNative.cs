@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop;
+namespace OrcusSolarSystemWallpaperMachine.Desktop;
 
 /// <summary>상태를 바꾸는 Win32 호출. 읽기 전용 호출은 <see cref="NativeMethods"/>에 있다.</summary>
 internal static class DesktopNative

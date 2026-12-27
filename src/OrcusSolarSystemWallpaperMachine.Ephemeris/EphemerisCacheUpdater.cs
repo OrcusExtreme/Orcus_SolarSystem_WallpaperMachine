@@ -1,9 +1,9 @@
-using SystemBG.Core;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Samples;
-using SystemBG.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
-namespace SystemBG.Ephemeris;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris;
 
 /// <summary>천체 하나의 캐시 창을 Horizons에서 받아 저장한다. 주기 실행은 <see cref="RefreshScheduler"/>의 몫이다.</summary>
 public sealed class EphemerisCacheUpdater(

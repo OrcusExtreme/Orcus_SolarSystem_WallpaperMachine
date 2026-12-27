@@ -8,8 +8,8 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\SystemBG.Host\SystemBG.Host.csproj" />
-    <ProjectReference Include="..\SystemBG.Ipc\SystemBG.Ipc.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Host\OrcusSolarSystemWallpaperMachine.Host.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Ipc\OrcusSolarSystemWallpaperMachine.Ipc.csproj" />
     <PackageReference Include="Microsoft.Web.WebView2" />
   </ItemGroup>
   <ItemGroup>

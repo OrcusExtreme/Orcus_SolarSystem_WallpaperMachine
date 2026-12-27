@@ -1,12 +1,12 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
-using SystemBG.CatalogBuilder;
-using SystemBG.Data;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.CatalogBuilder;
+using OrcusSolarSystemWallpaperMachine.Data;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
 const string usage = """
     사용법: CatalogBuilder <명령>  (저장소 루트에서 실행)
@@ -87,11 +87,11 @@ string FindRoot()
 {
     for (DirectoryInfo? dir = new(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
     {
-        if (File.Exists(Path.Combine(dir.FullName, "SystemBG.sln")))
+        if (File.Exists(Path.Combine(dir.FullName, "OrcusSolarSystemWallpaperMachine.sln")))
             return dir.FullName;
     }
 
-    throw new DirectoryNotFoundException("SystemBG.sln이 있는 저장소 루트를 찾을 수 없습니다.");
+    throw new DirectoryNotFoundException("OrcusSolarSystemWallpaperMachine.sln이 있는 저장소 루트를 찾을 수 없습니다.");
 }
 
 void WriteSeedSample(string path)

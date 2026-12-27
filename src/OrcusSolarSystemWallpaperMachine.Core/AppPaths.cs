@@ -1,8 +1,8 @@
-namespace SystemBG.Core;
+namespace OrcusSolarSystemWallpaperMachine.Core;
 
 /// <summary>
 /// 데이터 파일 위치. 실행 파일 옆에 <c>portable.flag</c>가 있거나 포터블을 강제하면 <c>.\data</c>,
-/// 아니면 <c>%LOCALAPPDATA%\SystemBG</c>를 쓴다.
+/// 아니면 <c>%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine</c>를 쓴다.
 /// </summary>
 public sealed record AppPaths(string Root, string InstallDir)
 {
@@ -21,7 +21,7 @@ public sealed record AppPaths(string Root, string InstallDir)
         string root = portable
             ? Path.Combine(installDir, "data")
             : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SystemBG");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OrcusSolarSystemWallpaperMachine");
         return new AppPaths(root, installDir);
     }
 }

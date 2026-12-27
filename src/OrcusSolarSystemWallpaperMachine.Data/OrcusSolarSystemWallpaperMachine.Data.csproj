@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\SystemBG.Core\SystemBG.Core.csproj" />
-    <ProjectReference Include="..\SystemBG.Ephemeris\SystemBG.Ephemeris.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Core\OrcusSolarSystemWallpaperMachine.Core.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Ephemeris\OrcusSolarSystemWallpaperMachine.Ephemeris.csproj" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
   </ItemGroup>
   <ItemGroup>

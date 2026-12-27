@@ -4,19 +4,19 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Web.WebView2.Core;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Desktop.Guard;
+using OrcusSolarSystemWallpaperMachine.Desktop.Icons;
+using OrcusSolarSystemWallpaperMachine.Desktop.Input;
+using OrcusSolarSystemWallpaperMachine.Desktop.Policy;
+using OrcusSolarSystemWallpaperMachine.Host;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 using Serilog;
-using SystemBG.Core;
-using SystemBG.Desktop;
-using SystemBG.Desktop.Binding;
-using SystemBG.Desktop.Guard;
-using SystemBG.Desktop.Icons;
-using SystemBG.Desktop.Input;
-using SystemBG.Desktop.Policy;
-using SystemBG.Host;
-using SystemBG.Host.Desktop;
-using SystemBG.Ipc;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>
 /// 상주 프로그램 전체를 화면 밖의 가짜 바탕화면(<see cref="SelfTestDesktop"/>)에서 돌려 본다.
@@ -73,7 +73,7 @@ internal sealed class SelfTest
             }
             catch (Exception ex)
             {
-                Add("실행", false, $"{ex.GetType().Name}: {ex.Message} {ex.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("SystemBG"))?.Trim()}");
+                Add("실행", false, $"{ex.GetType().Name}: {ex.Message} {ex.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("OrcusSolarSystemWallpaperMachine"))?.Trim()}");
             }
 
             context.ExitThread();
@@ -271,7 +271,7 @@ internal sealed class SelfTest
         Add("창 순서와 WS_EX_LAYERED", _desktop.Order == "아이콘>레이어>배경", _desktop.Order);
         LayerLock? mark = _files.ReadLock();
         Add("잠금 파일", mark is { Topology: "Raised", Layers.Count: 1 } && mark.Pid == Environment.ProcessId, $"{mark?.Topology}, 레이어 {mark?.Layers.Count}개");
-        string renderer = await EvalAsync(View, "systemBg.status().renderer");
+        string renderer = await EvalAsync(View, "orcussolarsystemwallpapermachine.status().renderer");
         Add("그리는 방식", renderer == (_webGl ? "webgl2" : "canvas2d"), renderer);
         await UntilAsync(() => _desktop.InputRegistered, "입력 등록", 3);
         Add("입력 등록", true, "화면이 뜬 뒤에 등록");
@@ -545,7 +545,7 @@ internal sealed class SelfTest
         string command = _desktop.RunCommand!;
         await ToggleAsync(window, "Windows를 시작할 때 실행");
         await UntilAsync(() => _desktop.RunCommand is null, "자동 시작 해제", 2);
-        Add("자동 시작은 사용자가 바꿀 때만", command.EndsWith("SystemBG.App.exe\" --autostart", StringComparison.OrdinalIgnoreCase), "가짜 레지스트리에 등록하고 지움");
+        Add("자동 시작은 사용자가 바꿀 때만", command.EndsWith("OrcusSolarSystemWallpaperMachine.App.exe\" --autostart", StringComparison.OrdinalIgnoreCase), "가짜 레지스트리에 등록하고 지움");
 
         await EvalAsync(window, "document.getElementById('tab-about').click(), [...document.querySelectorAll('#page-about button')].find(b => b.textContent.includes('Horizons')).click()");
         await UntilAsync(() => _desktop.Opened.Count == 1, "외부 링크", 2);
@@ -603,11 +603,11 @@ internal sealed class SelfTest
     private async Task PowerAsync()
     {
         _desktop.Signals = new PolicySignals(OnBattery: true);
-        await UntilAsync(async () => await EvalAsync(View, "systemBg.status().fpsCap") == "30", "배터리", 3);
+        await UntilAsync(async () => await EvalAsync(View, "orcussolarsystemwallpapermachine.status().fpsCap") == "30", "배터리", 3);
         _desktop.Signals = new PolicySignals(EnergySaver: true, OnBattery: true);
-        await UntilAsync(async () => await EvalAsync(View, "systemBg.status().fpsCap") == "15", "절전 모드", 3);
+        await UntilAsync(async () => await EvalAsync(View, "orcussolarsystemwallpapermachine.status().fpsCap") == "15", "절전 모드", 3);
         _desktop.Signals = new PolicySignals();
-        await UntilAsync(async () => await EvalAsync(View, "systemBg.status().fpsCap === null") == "True", "전원 연결", 3);
+        await UntilAsync(async () => await EvalAsync(View, "orcussolarsystemwallpapermachine.status().fpsCap === null") == "True", "전원 연결", 3);
         Add("배터리와 절전 모드에서 FPS를 낮춤", _app.Layers.IsRendering, "30, 15, 제한 없음");
     }
 
@@ -649,8 +649,8 @@ internal sealed class SelfTest
         var watch = Stopwatch.StartNew();
         await UntilAsync(() => _app.Layers.IsRendering && _desktop.InputRegistered, "재개", 7);
         long waited = watch.ElapsedMilliseconds;
-        await UntilAsync(async () => await EvalAsync(View, "systemBg.status().paused") == "False", "화면 재개", 2);
-        await UntilAsync(async () => await EvalAsync(View, "systemBg.status().renderer") == (_webGl ? "webgl2" : "canvas2d"), "그래픽 복구", 3);
+        await UntilAsync(async () => await EvalAsync(View, "orcussolarsystemwallpapermachine.status().paused") == "False", "화면 재개", 2);
+        await UntilAsync(async () => await EvalAsync(View, "orcussolarsystemwallpapermachine.status().renderer") == (_webGl ? "webgl2" : "canvas2d"), "그래픽 복구", 3);
         Add("전체 화면이 끝나면 재개", waited >= 2500, $"{waited}ms 뒤(3초 지켜봄)");
         await Task.Delay(600);
         await CaptureAsync(View, "resumed");
@@ -806,7 +806,7 @@ internal sealed class SelfTest
         while ((epoch == -1 || View.Session.HitRegions?.Epoch != epoch) && watch.Elapsed < StepLimit);
     }
 
-    private async Task<double> ZoomAsync() => double.Parse(await EvalAsync(View, "systemBg.status().aim.zoom"), CultureInfo.InvariantCulture);
+    private async Task<double> ZoomAsync() => double.Parse(await EvalAsync(View, "orcussolarsystemwallpapermachine.status().aim.zoom"), CultureInfo.InvariantCulture);
 
     private double SavedZoom() => _app.Setting<JsonObject>("view.camera")["zoom"]!.Deserialize<double>();
 

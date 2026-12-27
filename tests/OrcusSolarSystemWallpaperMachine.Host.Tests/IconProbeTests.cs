@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Forms;
 using DesktopProbe;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Host.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Host.Tests;
 
 public class IconProbeTests
 {

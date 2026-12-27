@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Policy;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Policy;
 
 /// <summary>정책 신호의 출처. 자동 점검에서는 가짜로 바꾼다.</summary>
 internal interface IPolicySensor : IDisposable

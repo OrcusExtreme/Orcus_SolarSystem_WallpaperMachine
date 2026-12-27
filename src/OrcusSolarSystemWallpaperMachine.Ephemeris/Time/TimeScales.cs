@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris.Time;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
 /// <summary>UTC ↔ JD ↔ TT ↔ TDB 변환. 내부 시간축은 JD_TDB다.</summary>
 public sealed class TimeScales(LeapSecondTable leapSeconds)

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/missions.schema.json",
-  "title": "System BG 탐사 임무",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/missions.schema.json",
+  "title": "Orcus SolarSystem WallpaperMachine 탐사 임무",
   "type": "object",
   "required": ["schemaVersion", "missions"],
   "additionalProperties": false,

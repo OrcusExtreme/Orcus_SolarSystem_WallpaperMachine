@@ -1,7 +1,7 @@
-using SystemBG.Data.Catalog;
-using SystemBG.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
 
-namespace SystemBG.Data.Repositories;
+namespace OrcusSolarSystemWallpaperMachine.Data.Repositories;
 
 /// <summary>app.db의 천체 목록. 생성 시점의 스냅샷이므로 카탈로그를 다시 임포트하면 <see cref="Reload"/>를 호출한다.</summary>
 public sealed class BodyRepository : IBodyDirectory

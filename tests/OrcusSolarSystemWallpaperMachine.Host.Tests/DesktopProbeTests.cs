@@ -1,6 +1,6 @@
 using DesktopProbe;
 
-namespace SystemBG.Host.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Host.Tests;
 
 public class DesktopProbeTests
 {

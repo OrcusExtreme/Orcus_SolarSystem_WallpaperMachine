@@ -4,9 +4,9 @@ using Serilog.Core;
 using Serilog.Events;
 using Serilog.Parsing;
 
-namespace SystemBG.Core.Logging;
+namespace OrcusSolarSystemWallpaperMachine.Core.Logging;
 
-/// <summary>파일 로거 구성: <c>logs\systembg-YYYYMMDD.log</c>, 파일당 2MB, 최대 5개(§11.4.1, D-12).</summary>
+/// <summary>파일 로거 구성: <c>logs\orcussolarsystemwallpapermachine-YYYYMMDD.log</c>, 파일당 2MB, 최대 5개(§11.4.1, D-12).</summary>
 public static class LogSetup
 {
     public const long MaxFileBytes = 2 * 1024 * 1024;
@@ -17,7 +17,7 @@ public static class LogSetup
             .MinimumLevel.Is(level)
             .WriteTo.File(
                 new ScrubbingClefFormatter(scrubber, sessionId: Guid.NewGuid().ToString("N")[..8]),
-                Path.Combine(logDir, "systembg-.log"),
+                Path.Combine(logDir, "orcussolarsystemwallpapermachine-.log"),
                 rollingInterval: RollingInterval.Day,
                 rollOnFileSizeLimit: true,
                 fileSizeLimitBytes: MaxFileBytes,

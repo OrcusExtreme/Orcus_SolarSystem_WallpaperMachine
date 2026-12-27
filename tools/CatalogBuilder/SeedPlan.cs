@@ -1,10 +1,10 @@
 using System.Text.Json.Nodes;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.CatalogBuilder;
+namespace OrcusSolarSystemWallpaperMachine.CatalogBuilder;
 
 /// <param name="Key">작업 폴더에 저장할 파일 이름(확장자 제외). 같은 요청이면 항상 같다.</param>
 /// <param name="Center">카탈로그의 중심 이름: sun, ssb, earth.</param>

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/settings.schema.json",
-  "title": "System BG 설정",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/settings.schema.json",
+  "title": "Orcus SolarSystem WallpaperMachine 설정",
   "description": "설정 키·형·범위·기본값의 단일 원본. Host는 이 파일을 내장해 검증한다. 사용할 수 있는 키워드: type, enum, minimum, maximum, pattern, properties, required, additionalProperties, default, description.",
   "type": "object",
   "additionalProperties": false,

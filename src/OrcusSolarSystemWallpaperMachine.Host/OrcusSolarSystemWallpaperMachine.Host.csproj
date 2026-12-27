@@ -2,25 +2,25 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <AssemblyName>SystemBG</AssemblyName>
+    <AssemblyName>OrcusSolarSystemWallpaperMachine</AssemblyName>
     <PlatformTarget>x64</PlatformTarget>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\SystemBG.Core\SystemBG.Core.csproj" />
-    <ProjectReference Include="..\SystemBG.Data\SystemBG.Data.csproj" />
-    <ProjectReference Include="..\SystemBG.Ephemeris\SystemBG.Ephemeris.csproj" />
-    <ProjectReference Include="..\SystemBG.Ipc\SystemBG.Ipc.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Core\OrcusSolarSystemWallpaperMachine.Core.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Data\OrcusSolarSystemWallpaperMachine.Data.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Ephemeris\OrcusSolarSystemWallpaperMachine.Ephemeris.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Ipc\OrcusSolarSystemWallpaperMachine.Ipc.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" />
     <InternalsVisibleTo Include="DesktopProbe" />
-    <InternalsVisibleTo Include="SystemBG.Host.Tests" />
-    <InternalsVisibleTo Include="SystemBG.Preview" />
-    <InternalsVisibleTo Include="SystemBG.Desktop" />
-    <InternalsVisibleTo Include="SystemBG.Desktop.Tests" />
-    <InternalsVisibleTo Include="SystemBG.App" />
-    <InternalsVisibleTo Include="SystemBG.Guardian" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.Host.Tests" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.Preview" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.Desktop" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.Desktop.Tests" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.App" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.Guardian" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\catalog\**\*.json" LinkBase="catalog" CopyToOutputDirectory="PreserveNewest" />

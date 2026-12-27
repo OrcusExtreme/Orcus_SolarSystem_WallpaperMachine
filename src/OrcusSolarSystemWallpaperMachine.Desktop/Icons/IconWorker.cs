@@ -1,4 +1,4 @@
-namespace SystemBG.Desktop.Icons;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Icons;
 
 /// <summary>
 /// 아이콘을 읽는 전용 STA 스레드. Explorer가 응답하지 않아도 여기만 멈추고, 그동안 지난 지도를 쓴다.

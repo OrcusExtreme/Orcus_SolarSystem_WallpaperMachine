@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/host.hello.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/host.hello.schema.json",
   "title": "ui.ready에 대한 첫 응답",
   "type": "object",
   "additionalProperties": false,

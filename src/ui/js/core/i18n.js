@@ -38,14 +38,14 @@ const KO = {
   'row.surface': '표면', 'row.procedural': '절차적으로 그린 상상도', 'row.drawnSize': '화면 크기', 'row.marker': '자료가 없어 기본 표식으로 표시',
   'row.pole': '자전축', 'row.noPole': '자료가 없어 황도에 수직으로 그림',
   'sec.live': '실시간 위치', 'sec.about': '개요', 'sec.orbit': '궤도', 'sec.physical': '물리 제원', 'sec.moons': '위성 {0}개', 'sec.missions': '탐사', 'sec.source': '출처와 정확도',
-  'panel.name': '천체 상세 정보', 'panel.title': 'System BG 천체 정보', 'panel.close': '닫기', 'panel.closeTip': '닫기 (Esc)', 'panel.overlap': '겹친 천체',
+  'panel.name': '천체 상세 정보', 'panel.title': 'Orcus SolarSystem WallpaperMachine 천체 정보', 'panel.close': '닫기', 'panel.closeTip': '닫기 (Esc)', 'panel.overlap': '겹친 천체',
   'panel.pin': '패널 고정', 'panel.pinTip': '고정: 바탕화면을 눌러도 닫히지 않음', 'panel.unpinTip': '고정 풀기',
   'link.open': '출처를 브라우저로 열기',
 
   'toast.settings.rejected': '설정을 바꾸지 못했습니다.', 'toast.link.rejected': '허용 목록에 없는 링크라 열지 않았습니다.', 'toast.link.failed': '브라우저를 열지 못했습니다.',
 
   // ── 조작 막대와 설정 창 ──
-  'title.preview': 'System BG 미리보기', 'title.layer': 'System BG 바탕화면', 'title.settings': 'System BG 설정',
+  'title.preview': 'Orcus SolarSystem WallpaperMachine 미리보기', 'title.layer': 'Orcus SolarSystem WallpaperMachine 바탕화면', 'title.settings': 'Orcus SolarSystem WallpaperMachine 설정',
   'preset.inner': '내태양계', 'preset.planets8': '8행성', 'preset.kuiper': '카이퍼대', 'preset.deep': '심우주',
   'mode.topdown': '탑다운', 'mode.tilt': '틸트', 'size.true': '실제 1× (점)',
   'choice.auto': '자동', 'choice.all': '모두', 'choice.none': '끔', 'choice.off': '끔', 'choice.on': '켬', 'choice.selected': '선택한 천체', 'choice.always': '항상',
@@ -124,13 +124,13 @@ const EN = {
   'row.surface': 'Surface', 'row.procedural': 'Procedural artist impression', 'row.drawnSize': 'Drawn size', 'row.marker': 'Default marker, size unknown',
   'row.pole': 'Rotation axis', 'row.noPole': 'Unknown, drawn perpendicular to the ecliptic',
   'sec.live': 'Live position', 'sec.about': 'Overview', 'sec.orbit': 'Orbit', 'sec.physical': 'Physical data', 'sec.moons': 'Moons: {0}', 'sec.missions': 'Missions', 'sec.source': 'Sources and accuracy',
-  'panel.name': 'Body details', 'panel.title': 'System BG body details', 'panel.close': 'Close', 'panel.closeTip': 'Close (Esc)', 'panel.overlap': 'Overlapping bodies',
+  'panel.name': 'Body details', 'panel.title': 'Orcus SolarSystem WallpaperMachine body details', 'panel.close': 'Close', 'panel.closeTip': 'Close (Esc)', 'panel.overlap': 'Overlapping bodies',
   'panel.pin': 'Pin panel', 'panel.pinTip': 'Pin: keep open when the desktop is clicked', 'panel.unpinTip': 'Unpin',
   'link.open': 'Open the source in a browser',
 
   'toast.settings.rejected': 'The setting could not be changed.', 'toast.link.rejected': 'The link is not on the allowed list, so it was not opened.', 'toast.link.failed': 'The browser could not be opened.',
 
-  'title.preview': 'System BG preview', 'title.layer': 'System BG desktop', 'title.settings': 'System BG settings',
+  'title.preview': 'Orcus SolarSystem WallpaperMachine preview', 'title.layer': 'Orcus SolarSystem WallpaperMachine desktop', 'title.settings': 'Orcus SolarSystem WallpaperMachine settings',
   'preset.inner': 'Inner system', 'preset.planets8': 'Eight planets', 'preset.kuiper': 'Kuiper belt', 'preset.deep': 'Deep space',
   'mode.topdown': 'Top-down', 'mode.tilt': 'Tilted', 'size.true': 'True 1× (dots)',
   'choice.auto': 'Automatic', 'choice.all': 'All', 'choice.none': 'Off', 'choice.off': 'Off', 'choice.on': 'On', 'choice.selected': 'Selected body', 'choice.always': 'Always',

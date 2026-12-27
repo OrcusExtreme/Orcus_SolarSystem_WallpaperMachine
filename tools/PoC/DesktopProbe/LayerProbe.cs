@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
 namespace DesktopProbe;
 
@@ -276,7 +276,7 @@ internal sealed class LayerProbe(ProbeOptions options) : NativeWindow
     {
         try
         {
-            string data = Path.Combine(Path.GetTempPath(), "SystemBG.DesktopProbe");
+            string data = Path.Combine(Path.GetTempPath(), "OrcusSolarSystemWallpaperMachine.DesktopProbe");
             var environmentOptions = new CoreWebView2EnvironmentOptions(
                 options.DefaultOcclusion ? null : "--disable-features=CalculateNativeWinOcclusion");
             CoreWebView2Environment environment = await CoreWebView2Environment.CreateAsync(null, data, environmentOptions);

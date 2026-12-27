@@ -3,7 +3,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <!-- 작업 관리자와 시작 프로그램 목록에 나오는 이름 -->
-    <AssemblyTitle>System BG</AssemblyTitle>
+    <AssemblyTitle>Orcus SolarSystem WallpaperMachine</AssemblyTitle>
     <TargetFramework>net10.0-windows</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
     <UseWindowsForms>true</UseWindowsForms>
@@ -11,10 +11,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\SystemBG.Desktop\SystemBG.Desktop.csproj" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Desktop\OrcusSolarSystemWallpaperMachine.Desktop.csproj" />
     <!-- 감시 프로그램은 별도 프로세스로만 실행한다. 같은 폴더에 있어야 하므로 함께 복사한다. -->
-    <ProjectReference Include="..\SystemBG.Guardian\SystemBG.Guardian.csproj" />
-    <InternalsVisibleTo Include="SystemBG.Desktop.Tests" />
+    <ProjectReference Include="..\OrcusSolarSystemWallpaperMachine.Guardian\OrcusSolarSystemWallpaperMachine.Guardian.csproj" />
+    <InternalsVisibleTo Include="OrcusSolarSystemWallpaperMachine.Desktop.Tests" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\ui\**\*" LinkBase="ui" CopyToOutputDirectory="PreserveNewest" />

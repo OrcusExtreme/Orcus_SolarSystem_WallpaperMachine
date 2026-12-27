@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris.Kepler;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
 public enum ElementCenter
 {

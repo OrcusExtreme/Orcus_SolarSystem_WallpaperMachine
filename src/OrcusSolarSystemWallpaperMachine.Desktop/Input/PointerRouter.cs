@@ -1,6 +1,6 @@
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Input;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Input;
 
 /// <summary>
 /// 입력 등록과 처리 스레드(§2.6 T-InputWorker). 커서 밑을 알아내는 일은 여기서 하고, 결과만 UI 스레드에 넘긴다.

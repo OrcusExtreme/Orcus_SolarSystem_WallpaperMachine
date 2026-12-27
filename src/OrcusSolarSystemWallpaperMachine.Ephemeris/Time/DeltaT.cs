@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris.Time;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
 
 /// <summary>1972년 이전의 TT − UT [s]. Espenak–Meeus 다항식.</summary>
 public static class DeltaT

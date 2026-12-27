@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using SystemBG.Desktop.Icons;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Icons;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
 public class IconMapTests
 {
@@ -272,7 +272,7 @@ public class IconTrackerTests
         using var worker = new IconWorker(tracker, () => (3, 1.0), () => changes.Enqueue(1));
 
         worker.Request(TimeSpan.Zero);
-        await SystemBG.Tests.Eventually.Until(() => changes.Count == 1, "첫 지도");
+        await OrcusSolarSystemWallpaperMachine.Tests.Eventually.Until(() => changes.Count == 1, "첫 지도");
 
         worker.Pause(true);
         source.Layout = IconMapTests.Layout(positions: new PixelPoint(300, 300));
@@ -281,6 +281,6 @@ public class IconTrackerTests
         Assert.Single(changes);
 
         worker.Pause(false);
-        await SystemBG.Tests.Eventually.Until(() => changes.Count == 2, "재개한 뒤의 지도");
+        await OrcusSolarSystemWallpaperMachine.Tests.Eventually.Until(() => changes.Count == 2, "재개한 뒤의 지도");
     }
 }

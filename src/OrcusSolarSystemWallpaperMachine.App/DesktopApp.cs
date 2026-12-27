@@ -1,27 +1,27 @@
 using System.ComponentModel;
 using System.Text.Json.Nodes;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Core.Threading;
+using OrcusSolarSystemWallpaperMachine.Data.Maintenance;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Desktop;
+using OrcusSolarSystemWallpaperMachine.Desktop.Binding;
+using OrcusSolarSystemWallpaperMachine.Desktop.Guard;
+using OrcusSolarSystemWallpaperMachine.Desktop.Icons;
+using OrcusSolarSystemWallpaperMachine.Desktop.Input;
+using OrcusSolarSystemWallpaperMachine.Desktop.Layout;
+using OrcusSolarSystemWallpaperMachine.Desktop.Policy;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Host;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 using Serilog;
 using Serilog.Events;
-using SystemBG.Core;
-using SystemBG.Core.Logging;
-using SystemBG.Core.Threading;
-using SystemBG.Data.Maintenance;
-using SystemBG.Data.Settings;
-using SystemBG.Desktop;
-using SystemBG.Desktop.Binding;
-using SystemBG.Desktop.Guard;
-using SystemBG.Desktop.Icons;
-using SystemBG.Desktop.Input;
-using SystemBG.Desktop.Layout;
-using SystemBG.Desktop.Policy;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Host;
-using SystemBG.Host.Desktop;
-using SystemBG.Ipc;
 using Timer = System.Windows.Forms.Timer;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>
 /// 상주 프로그램의 조립과 진행. 레이어, 패널, 설정 창, 시점 조절, 입력, 정책, 상주 서비스를 이어 준다.
@@ -627,7 +627,7 @@ internal sealed class DesktopApp : IDisposable
         if (from is not null)
             from.Toast(result == LinkResult.Rejected ? "link.rejected" : "link.failed");
         else
-            Noticed?.Invoke("System BG", result == LinkResult.Rejected
+            Noticed?.Invoke("Orcus SolarSystem WallpaperMachine", result == LinkResult.Rejected
                 ? Text["허용 목록에 없는 링크라 열지 않았습니다.", "The link is not on the allowed list, so it was not opened."]
                 : Text["브라우저를 열지 못했습니다.", "The browser could not be opened."]);
     }

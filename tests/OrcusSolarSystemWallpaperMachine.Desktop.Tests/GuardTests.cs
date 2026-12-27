@@ -1,8 +1,8 @@
-using SystemBG.Desktop.Guard;
-using SystemBG.Host.Desktop;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Desktop.Guard;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Desktop.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
 internal sealed class TempFolder : IDisposable
 {
@@ -274,7 +274,7 @@ public class AppInstanceTests
     [Fact]
     public async Task Only_one_instance_runs_and_another_process_can_ask_it_to_quit()
     {
-        string name = "SystemBG.Test." + Guid.NewGuid().ToString("N");
+        string name = "OrcusSolarSystemWallpaperMachine.Test." + Guid.NewGuid().ToString("N");
         var asked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var other = new AppInstance(name);
         Assert.False(other.RequestQuit());
@@ -296,7 +296,7 @@ public class AppInstanceTests
     [Fact]
     public async Task Starting_it_again_opens_the_settings_each_time()
     {
-        string name = "SystemBG.Test." + Guid.NewGuid().ToString("N");
+        string name = "OrcusSolarSystemWallpaperMachine.Test." + Guid.NewGuid().ToString("N");
         using var shown = new SemaphoreSlim(0);
         using var again = new AppInstance(name);
         Assert.False(again.RequestShow());
@@ -335,7 +335,7 @@ public class AutostartTests
         public byte[]? ReadApproval(string name) => Approval;
     }
 
-    private const string Exe = @"C:\Apps\System BG\SystemBG.App.exe";
+    private const string Exe = @"C:\Apps\Orcus SolarSystem WallpaperMachine\OrcusSolarSystemWallpaperMachine.App.exe";
 
     private readonly FakeRunKey _key = new();
 
@@ -348,7 +348,7 @@ public class AutostartTests
         Assert.Equal(AutostartState.Off, autostart.Read());
 
         autostart.Set(true);
-        Assert.Equal($"\"{Exe}\" --autostart --portable", _key.Values["SystemBG"]); // 경로에 빈칸이 있어도 갈라지지 않는다
+        Assert.Equal($"\"{Exe}\" --autostart --portable", _key.Values["OrcusSolarSystemWallpaperMachine"]); // 경로에 빈칸이 있어도 갈라지지 않는다
         Assert.Equal(AutostartState.On, autostart.Read());
 
         autostart.Set(false);
@@ -368,7 +368,7 @@ public class AutostartTests
     [Fact]
     public void A_copy_in_another_folder_is_reported_and_replaced_only_on_request()
     {
-        For(@"D:\Old\SystemBG.App.exe").Set(true);
+        For(@"D:\Old\OrcusSolarSystemWallpaperMachine.App.exe").Set(true);
         Assert.Equal(AutostartState.Moved, For().Read());
         Assert.Equal(1, _key.Writes);
 

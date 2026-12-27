@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Reflection;
 using System.Text;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Host.Diagnostics;
 using Serilog.Core;
 using Serilog.Events;
-using SystemBG.Core;
-using SystemBG.Core.Logging;
-using SystemBG.Host.Diagnostics;
 
 const string usage = """
-    사용법: SystemBG --diag <ephem|status|poc-inspect> [옵션]
+    사용법: OrcusSolarSystemWallpaperMachine --diag <ephem|status|poc-inspect> [옵션]
       ephem   전 천체의 위치
         --utc <ISO 8601>          조회 시각(기본: 현재)
         --source <auto|kepler>    kepler는 캐시와 시드를 무시하고 오프라인 폴백만 사용

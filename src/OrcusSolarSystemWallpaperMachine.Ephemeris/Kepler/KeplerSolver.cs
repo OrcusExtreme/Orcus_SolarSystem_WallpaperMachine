@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris.Kepler;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
 /// <summary>케플러 방정식 해법: 타원, 쌍곡선, 보편 변수(준포물선).</summary>
 public static class KeplerSolver

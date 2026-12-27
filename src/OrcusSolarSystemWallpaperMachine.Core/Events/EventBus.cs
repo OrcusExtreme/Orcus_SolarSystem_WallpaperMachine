@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace SystemBG.Core.Events;
+namespace OrcusSolarSystemWallpaperMachine.Core.Events;
 
 /// <summary>프로세스 안의 형식별 게시/구독. 받는 쪽은 게시한 스레드에서 호출되므로 오래 걸리는 일은 직접 넘겨야 한다.</summary>
 public interface IEventBus

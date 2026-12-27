@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
-using SystemBG.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
 
-namespace SystemBG.CatalogBuilder;
+namespace OrcusSolarSystemWallpaperMachine.CatalogBuilder;
 
 /// <param name="Bodies">비어 있으면 전체.</param>
 /// <param name="WorkDir">받은 응답과 보낸 기록을 두는 곳. null이면 <c>artifacts/seed</c>.</param>

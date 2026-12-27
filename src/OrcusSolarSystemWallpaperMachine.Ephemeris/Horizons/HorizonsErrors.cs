@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http;
-using SystemBG.Core;
+using OrcusSolarSystemWallpaperMachine.Core;
 
-namespace SystemBG.Ephemeris.Horizons;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
 
 public enum HorizonsErrorClass
 {

@@ -1,10 +1,10 @@
 using System.Text.Json.Nodes;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Samples;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 public class OrbitAndTelemetryTests
 {

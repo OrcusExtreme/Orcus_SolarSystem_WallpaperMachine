@@ -1,8 +1,8 @@
 using Microsoft.Data.Sqlite;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.Data.Repositories;
+namespace OrcusSolarSystemWallpaperMachine.Data.Repositories;
 
 /// <summary>cache.db의 Horizons 수신 샘플과 커버리지.</summary>
 public sealed class SampleRepository(SystemDatabase db, TimeProvider? time = null) : IEphemerisCache

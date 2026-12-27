@@ -1,8 +1,8 @@
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Repositories;
-using SystemBG.Tests;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Tests;
 
-namespace SystemBG.Data.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Data.Tests;
 
 public sealed class BodyDetailTests : IDisposable
 {

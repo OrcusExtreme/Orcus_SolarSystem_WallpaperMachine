@@ -1,4 +1,4 @@
-namespace SystemBG.Data.Repositories;
+namespace OrcusSolarSystemWallpaperMachine.Data.Repositories;
 
 /// <summary>천체 하나를 찾아간 탐사 임무의 사건.</summary>
 /// <param name="Status">출처로 확인하지 못했으면 null.</param>

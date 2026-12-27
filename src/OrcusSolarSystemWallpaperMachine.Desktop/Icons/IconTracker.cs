@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Windows;
 using System.Windows.Automation;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
-namespace SystemBG.Desktop.Icons;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Icons;
 
 /// <summary>아이콘 배치를 읽는 방법. 시험에서는 가짜로 바꾼다.</summary>
 internal interface IIconSource

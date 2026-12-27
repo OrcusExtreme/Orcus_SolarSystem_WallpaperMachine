@@ -1,14 +1,14 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Text.Json.Nodes;
-using SystemBG.Desktop.Icons;
-using SystemBG.Desktop.Input;
-using SystemBG.Host.Desktop;
-using SystemBG.Ipc;
-using SystemBG.Tests;
-using SystemBG.Ui.Tests;
+using OrcusSolarSystemWallpaperMachine.Desktop.Icons;
+using OrcusSolarSystemWallpaperMachine.Desktop.Input;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Ipc;
+using OrcusSolarSystemWallpaperMachine.Tests;
+using OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
-namespace SystemBG.Desktop.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
 public class PointerMachineTests
 {

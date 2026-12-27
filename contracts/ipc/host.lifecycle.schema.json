@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/ipc/host.lifecycle.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/ipc/host.lifecycle.schema.json",
   "title": "화면의 일시 중단과 재개",
   "type": "object",
   "additionalProperties": false,

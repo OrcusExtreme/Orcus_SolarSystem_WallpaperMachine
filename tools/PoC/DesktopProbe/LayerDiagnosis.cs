@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices;
-using SystemBG.Host.Desktop;
+using OrcusSolarSystemWallpaperMachine.Host.Desktop;
 
 namespace DesktopProbe;
 

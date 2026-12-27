@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
-using SystemBG.Ipc;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 /// <summary>바탕화면 레이어와 상세 패널의 대화: 역할, 배치, 포인터, 일시 중단.</summary>
 public class DesktopSessionTests

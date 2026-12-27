@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace SystemBG.Core;
+namespace OrcusSolarSystemWallpaperMachine.Core;
 
 /// <summary>실패 사유. <paramref name="Code"/>는 로그·감사용 고정 식별자다.</summary>
 public record Error(string Code, string Message);

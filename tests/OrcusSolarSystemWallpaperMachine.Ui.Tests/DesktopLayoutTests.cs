@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace SystemBG.Ui.Tests;
+namespace OrcusSolarSystemWallpaperMachine.Ui.Tests;
 
 /// <summary>바탕화면에서 아이콘을 피해 놓기(계획서 §7.4). 단위는 CSS px.</summary>
 public class DesktopLayoutTests

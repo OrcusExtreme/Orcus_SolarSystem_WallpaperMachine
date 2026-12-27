@@ -3,11 +3,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using SystemBG.Core;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Samples;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Samples;
 
-namespace SystemBG.Ephemeris.Horizons;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
 
 /// <param name="SolutionId">궤도해 식별자. 소천체는 "JPL#61", 행성은 "DE441"처럼 헤더의 출처 표기를 쓴다.</param>
 public sealed record HorizonsTable<TRow>(

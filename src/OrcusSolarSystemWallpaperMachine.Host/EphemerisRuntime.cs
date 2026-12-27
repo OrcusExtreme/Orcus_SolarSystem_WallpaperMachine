@@ -1,20 +1,20 @@
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Events;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Data;
+using OrcusSolarSystemWallpaperMachine.Data.Catalog;
+using OrcusSolarSystemWallpaperMachine.Data.Maintenance;
+using OrcusSolarSystemWallpaperMachine.Data.Repositories;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Ephemeris;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
+using OrcusSolarSystemWallpaperMachine.Ephemeris.Time;
+using OrcusSolarSystemWallpaperMachine.Host.Diagnostics;
 using Serilog;
 using Serilog.Events;
-using SystemBG.Core;
-using SystemBG.Core.Events;
-using SystemBG.Core.Logging;
-using SystemBG.Data;
-using SystemBG.Data.Catalog;
-using SystemBG.Data.Maintenance;
-using SystemBG.Data.Repositories;
-using SystemBG.Data.Settings;
-using SystemBG.Ephemeris;
-using SystemBG.Ephemeris.Horizons;
-using SystemBG.Ephemeris.Kepler;
-using SystemBG.Ephemeris.Time;
-using SystemBG.Host.Diagnostics;
 
-namespace SystemBG.Host;
+namespace OrcusSolarSystemWallpaperMachine.Host;
 
 /// <summary>
 /// DB, 카탈로그, 설정, 천체력 엔진의 조립. <see cref="Scheduler"/>는 만들기만 하고 시작하지 않는다.

@@ -1,4 +1,4 @@
-namespace SystemBG.Ephemeris.Horizons;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Horizons;
 
 public sealed record RequestLimits
 {

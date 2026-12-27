@@ -1,6 +1,6 @@
-using static SystemBG.Ephemeris.AstroConstants;
+using static OrcusSolarSystemWallpaperMachine.Ephemeris.AstroConstants;
 
-namespace SystemBG.Ephemeris.Kepler;
+namespace OrcusSolarSystemWallpaperMachine.Ephemeris.Kepler;
 
 /// <summary>값과 율리우스 세기당 변화율. 각도는 도.</summary>
 public readonly record struct StandishRow(

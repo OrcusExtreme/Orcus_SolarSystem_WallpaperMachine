@@ -1,10 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SystemBG.Core.Threading;
-using SystemBG.Data.Settings;
-using SystemBG.Ipc;
+using OrcusSolarSystemWallpaperMachine.Core.Threading;
+using OrcusSolarSystemWallpaperMachine.Data.Settings;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 
-namespace SystemBG.App;
+namespace OrcusSolarSystemWallpaperMachine.App;
 
 /// <summary>
 /// 바탕화면의 시점을 설정에 저장한다. 끄는 동안 초당 여러 번 바뀌므로 조용해진 뒤에 한 번만 쓴다. UI 스레드에서만 부른다.

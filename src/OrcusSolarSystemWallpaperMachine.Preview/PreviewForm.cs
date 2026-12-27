@@ -1,13 +1,13 @@
 using Microsoft.Web.WebView2.Core;
+using OrcusSolarSystemWallpaperMachine.Core;
+using OrcusSolarSystemWallpaperMachine.Core.Logging;
+using OrcusSolarSystemWallpaperMachine.Host;
+using OrcusSolarSystemWallpaperMachine.Ipc;
 using Serilog;
 using Serilog.Events;
-using SystemBG.Core;
-using SystemBG.Core.Logging;
-using SystemBG.Host;
-using SystemBG.Ipc;
 using Timer = System.Windows.Forms.Timer;
 
-namespace SystemBG.Preview;
+namespace OrcusSolarSystemWallpaperMachine.Preview;
 
 /// <summary>미리보기 창. WebView2를 창 전체에 얹고 메시지를 <see cref="UiSession"/>에 넘긴다.</summary>
 internal sealed class PreviewForm : Form
@@ -24,7 +24,7 @@ internal sealed class PreviewForm : Form
     public PreviewForm(AppPaths paths, UiSources sources, string version, bool webGl, ILogger log)
     {
         (_paths, _webGl, _log) = (paths, webGl, log);
-        Text = "System BG 미리보기";
+        Text = "Orcus SolarSystem WallpaperMachine 미리보기";
         BackColor = Color.FromArgb(5, 6, 10);
         ClientSize = new Size(1280, 860);
         MinimumSize = new Size(720, 540);

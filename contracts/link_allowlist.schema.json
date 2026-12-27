@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://app.systembg.example/contracts/link_allowlist.schema.json",
+  "$id": "https://app.orcussolarsystemwallpapermachine.example/contracts/link_allowlist.schema.json",
   "title": "외부 링크 허용 목록",
   "type": "object",
   "required": ["schemaVersion", "hosts", "links"],
