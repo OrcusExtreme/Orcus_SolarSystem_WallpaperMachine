@@ -6,6 +6,7 @@
  *   load(file, onLoad(image), onError)   지도 읽기
  *   generate(fallback) → 그림            무늬 만들기(느리므로 한 프레임에 하나만)
  *   upload(image) → {handle, bytes}
+ *   release(image)                       올린 뒤(또는 쓸모없어진 뒤) 풀어 둔 픽셀을 버린다
  *   remove(handle)
  *   changed()                            새 그림이 준비됨 → 다시 그리기
  * }
@@ -32,6 +33,7 @@ export function createTextureLibrary(io, budgetBytes) {
 
   function store(entry, image, source) {
     const { handle, bytes: size } = io.upload(image);
+    io.release(image);
     Object.assign(entry, { state: 'ready', handle, bytes: size, source });
     bytes += size;
   }
@@ -67,7 +69,10 @@ export function createTextureLibrary(io, budgetBytes) {
           if (spec.fallback) enqueue(key, entry, spec.fallback);
         } else {
           io.load(spec.file, image => {
-            if (started !== epoch) return; // 그 사이 컨텍스트가 바뀌었다
+            if (started !== epoch) { // 그 사이 컨텍스트가 바뀌었다
+              io.release(image);
+              return;
+            }
             loaded.add(spec.file);
             store(entry, image, 'map');
             io.changed();

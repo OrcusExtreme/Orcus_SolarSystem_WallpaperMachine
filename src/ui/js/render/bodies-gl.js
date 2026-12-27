@@ -30,11 +30,19 @@ function link(gl) {
   return program;
 }
 
-/** 같은 오리진의 파일만 읽는다(CSP img-src 'self'). */
+/**
+ * 같은 오리진의 파일만 읽는다(CSP img-src 'self').
+ * 풀어 둔 픽셀(2K 지도 한 장에 8MB)을 올린 직후 버릴 수 있게 ImageBitmap으로 넘긴다. <img>를 그대로 올리면 버리는 시점을 정할 수 없다.
+ */
 function loadImage(file, onLoad, onError) {
   const image = new Image();
+  image.onload = () => {
+    createImageBitmap(image, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).then(onLoad, onError);
+    image.onload = image.onerror = null;
+    image.removeAttribute('src');
+  };
+  image.onerror = onError;
   image.src = `textures/${file}`;
-  image.decode().then(() => onLoad(image), onError);
 }
 
 /**
@@ -64,7 +72,7 @@ export function createBodyRenderer(changed, report) {
     blank = upload({ width: 1, height: 1, data: new Uint8Array([0, 0, 0, 0]) }).handle;
   }
 
-  /** @param image <img>이거나 {width, height, data: RGBA} */
+  /** @param image ImageBitmap이거나 {width, height, data: RGBA} */
   function upload(image) {
     const handle = gl.createTexture(), { width, height } = image;
     gl.bindTexture(gl.TEXTURE_2D, handle);
@@ -84,6 +92,7 @@ export function createBodyRenderer(changed, report) {
       ? { width: PATTERN_WIDTH * 2, height: 1, data: new Uint8Array(ringStrip(ring, PATTERN_WIDTH * 2).buffer) }
       : { width: PATTERN_WIDTH, height: PATTERN_WIDTH / 2, data: new Uint8Array(proceduralTexture(pattern, color, seed, PATTERN_WIDTH, PATTERN_WIDTH / 2).buffer) }),
     upload,
+    release: image => image.close?.(), // 만든 무늬는 배열이라 참조를 놓으면 그만이다
     remove: handle => gl.deleteTexture(handle),
     changed,
   }, TEXTURE_BUDGET);

@@ -203,12 +203,13 @@ public class SurfaceTests
 
     /// <summary>본문에서 lib = 보관함, log = 일어난 일. finish(file, ok)로 읽기를 끝낸다.</summary>
     private static JsonNode Library(string body, int budget = 1000) => Js.Run("""
-        const waiting = new Map(), log = [];
+        const waiting = new Map(), log = [], images = [];
         let next = 0;
         const lib = textures.createTextureLibrary({
           load: (file, ok, fail) => { log.push(`load ${file}`); waiting.set(file, { ok, fail }); },
           generate: f => { log.push(`make ${f.pattern}`); return { bytes: 100 }; },
           upload: image => ({ handle: `h${++next}`, bytes: image.bytes }),
+          release: image => { image.released = (image.released ?? 0) + 1; images.push(image); },
           remove: h => log.push(`remove ${h}`),
           changed: () => log.push('changed'),
         }, input);
@@ -232,6 +233,30 @@ public class SurfaceTests
         Assert.Equal("h1", r["after"]!.GetValue<string>());
         Assert.Equal(["load a.jpg", "changed"], r["log"]!.AsArray().Select(l => l!.GetValue<string>()));
         Assert.Equal((1, 0, 400), (r["stats"]!["maps"]!.GetValue<int>(), r["stats"]!["procedural"]!.GetValue<int>(), r["stats"]!["bytes"]!.GetValue<int>()));
+    }
+
+    /// <summary>풀어 둔 픽셀은 올린 뒤에도, 늦게 도착해 버릴 때도 한 번만 놓아준다.</summary>
+    [Fact]
+    public void Decoded_pixels_are_released_once_after_upload_or_when_late()
+    {
+        JsonNode r = Library("""
+            lib.beginFrame();
+            lib.get('a', map('a.jpg'));
+            lib.get('b', map('b.jpg'));
+            lib.get('c', map(null, 'ice'));
+            finish('a.jpg', true);
+            const uploaded = images.length;
+            lib.reset();
+            finish('b.jpg', true);
+            lib.beginFrame();
+            lib.get('c', map(null, 'ice'));
+            lib.beginFrame();
+            return { uploaded, released: images.map(i => i.released), bytes: lib.stats().bytes };
+            """);
+
+        Assert.Equal(1, r["uploaded"]!.GetValue<int>());
+        Assert.Equal([1, 1, 1], r["released"]!.AsArray().Select(n => n!.GetValue<int>()));
+        Assert.Equal(100, r["bytes"]!.GetValue<int>());
     }
 
     [Fact]
