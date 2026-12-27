@@ -16,7 +16,7 @@
 | `src/SystemBG.Preview` | 독립 창 렌더링 프리뷰(WebView2) |
 | `src/ui` | 화면: 스케일, 투영, 궤도, 히트테스트, 툴팁, 상세 패널 |
 | `tools/PoC/DesktopProbe` | 바탕화면 결합과 전역 입력을 직접 시험하는 도구([결과와 명령](docs/PHASE0_RESULTS.md)) |
-| `tools/CatalogBuilder` | 출처 자료에서 카탈로그와 테스트 픽스처 생성 |
+| `tools/CatalogBuilder` | 출처 자료에서 카탈로그, 표면 지도, 테스트 픽스처 생성 |
 | `catalog`, `contracts` | 생성된 카탈로그, 플러그인 예제, JSON 스키마 |
 
 ## 빌드와 테스트
@@ -38,9 +38,23 @@
 $env:DOTNET_ROOT = "$PWD\.dotnet"   # .NET 10 런타임을 시스템에 설치하지 않았을 때만
 .\src\SystemBG.Preview\bin\Release\net10.0-windows\SystemBG.Preview.exe --portable
 .\src\SystemBG.Preview\bin\Release\net10.0-windows\SystemBG.Preview.exe --portable --self-test <폴더>   # 숨은 창에서 화면을 점검하고 그림과 결과를 저장
+.\tools\Measure-PreviewGpu.ps1 <폴더>   # 숨은 창으로 약 1분 동안 GPU 사용률, 그래픽 메모리, 프레임 간격 측정
 ```
 
-화면은 `src/ui`의 ES 모듈을 그대로 읽는다. 빌드 단계와 외부 라이브러리가 없으며, 계획서의 WebGL2 대신 Canvas 2D로 그린다. 계산은 `js/core`에 모여 있고 단위 테스트가 .NET 안에서 그대로 실행한다. 화면과 Host가 주고받는 메시지는 `contracts/ipc`에 있다.
+`--no-webgl`을 붙이면 WebGL2가 없을 때의 2D 화면을 확인할 수 있다.
+
+| 조작 | 동작 |
+|---|---|
+| 휠, `+` `−` | 확대, 축소(휠은 커서 기준) |
+| 끌기 | 이동 |
+| `맞춤`, `0` | 처음 크기로 |
+| `실제 선형` / `가독성 압축` | 1 AU의 길이가 어디서나 같은 축척 / 먼 거리를 줄인 축척 |
+| `내태양계 선형` | 화성과 소행성대까지만 실제 선형으로 |
+| 행성 크기 | 행성끼리의 비율은 항상 실제와 같다. `실제 1×`는 거리와 같은 축척이라 거의 점으로 보인다 |
+| 천체에 마우스 올리기 | 지금 태양광 방향으로 비춘 확대 구체와 요약 |
+| 겹친 천체 누르기 | 목록에서 고르기 |
+
+화면은 `src/ui`의 ES 모듈을 그대로 읽는다. 빌드 단계와 외부 라이브러리가 없다. 천체 본체는 WebGL2 셰이더로, 나머지는 Canvas 2D로 그린다. 표면 지도의 출처와 라이선스는 [ASSETS_ATTRIBUTION.md](docs/ASSETS_ATTRIBUTION.md)에 있고, 실측 영상이 없는 천체는 무늬를 만들어 그리고 "상상도"라고 적는다. 계산은 `js/core`에 모여 있고 단위 테스트가 .NET 안에서 그대로 실행한다. 화면과 Host가 주고받는 메시지는 `contracts/ipc`에 있다.
 
 ## 위치 확인
 ```powershell

@@ -3,7 +3,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 1.0.2 |
+| 문서 버전 | 1.0.3 |
 | 기준일 | 2026-12-26 (KST) |
 | 상태 | 구현 착수 승인본 — Phase 0부터 순서대로 실행 |
 | 코드네임 / 제품 가칭 | ORCUS / **System BG** |
@@ -293,7 +293,7 @@
 
 ### ADR-008 — 스케일: 구간별 로그(Piecewise-log, PCHIP) 프리셋 + 방향 보존 방사 리매핑
 
-- **상태**: 확정 (세부 §6.1)
+- **상태**: 확정 (세부 §6.1). **1.0.3에서 기본값을 실제 선형으로 바꿨다**: 아래 압축 법칙은 "가독성 압축" 모드로 남는다.
 - **결정**: 태양 거리 `r`을 화면 반경 `ρ(r)`로 보내는 단조 함수를 프리셋별 매듭표(knot)로 정의하고 로그 영역에서 단조 3차(PCHIP) 보간한다. 3D 방향 벡터는 보존(`p' = ρ(|r|)·r̂`). 순수 로그·거듭제곱은 고급 옵션으로 제공.
 - **근거**: 순수 로그/거듭제곱은 금성–지구 간격(1080p에서 13~20px)이 최소 히트 간격을 만족하지 못하는 프리셋이 생긴다(§6.1 수치). 매듭표는 "인접 궤도 최소 간격"을 설계 제약으로 직접 보장.
 
@@ -1736,6 +1736,12 @@ function GetSegment(body, center, jdFrom, jdTo) -> SampleSegment
 
 **결정(ADR-008)**: 프리셋 기본 법칙은 구간별 로그. `view.scaleLaw`로 `log`/`power`를 고를 수 있게 하되(교육용 비교), C2 위반 시 설정 창에 경고를 띄운다. 보간은 로그 영역 `u`에서의 Fritsch–Carlson 단조 3차(PCHIP)로 C1·C3 충족.
 
+**개정(1.0.3)**: `view.scaleLaw`의 기본값은 `linear`(1 AU의 길이가 어디서나 같음)이고 `piecewise`는 "가독성 압축" 전환으로 둔다. 선형에서는 내행성이 태양 곁에 몰려 C2를 지킬 수 없으므로 다음으로 보완한다.
+
+- 확대(0.5~1000배, 휠은 커서 기준)와 끌어서 이동. 투영이 중심 거리에 반경을 곱하는 꼴이라 어떤 법칙에서도 확대는 닮음 변환이다.
+- `내태양계 선형` 단추 하나로 프리셋과 법칙을 함께 바꾼다.
+- 히트 영역이 겹치면 §4.8의 클러스터 목록에서 고른다.
+
 ### 6.1.3 프리셋 정의
 
 `f` = R_max에 대한 비율. 괄호는 R_max = 468px일 때의 px.
@@ -1845,6 +1851,12 @@ depth    = −Y'·cos α + q.z·sin α                    // 클수록 카메라
 
 ### 6.5.1 렌더 크기(실제 각지름과 무관)
 
+> **개정(1.0.3)**: 아래 압축 공식 대신 천체끼리의 실제 반지름 비율을 지킨다. 표는 처음 설계의 기록이다.
+>
+> - 크기 = `(R_km / R_지구) × 지구 px`. 기본(100%)의 지구 px은 이웃한 두 행성이 나란히 와도 닿지 않는 가장 큰 값이고, 6px × ∛확대를 넘지 않는다. `view.bodySize`로 50~300%와 실제 1배(거리와 같은 축척, 점)를 고른다.
+> - 태양은 지구의 109배라 따로 그린다. 코어는 수성 궤도 반경의 45% 이하이고 코로나를 두른다. `layers.sunTrueSize`를 켜면 행성과 같은 배율의 원을 겹쳐 보여 준다.
+> - 반지름이 NULL인 천체는 배율과 상관없이 1px 점과 분류 고리로 표시하고 툴팁과 패널에 "크기 자료 미확인"을 적는다.
+
 ```text
 r_render(body) = clamp( 3.0 × (R_km / 1000)^0.33 , 3.0 , 14.0 ) × sizeScale × dprAdjusted      [논리 px]
 태양 = 20px 고정(코로나 포함 시각 반경 ~34px)
@@ -1869,6 +1881,8 @@ r_render(body) = clamp( 3.0 × (R_km / 1000)^0.33 , 3.0 , 14.0 ) × sizeScale ×
 r_hit = clamp( r_render + 8 , 16 , 24 ) × scale     // 최소 지름 32px(논리)
 태양 r_hit = 24,  위성 r_hit = 12
 ```
+
+> **개정(1.0.3)**: 천체를 크게 그릴 수 있게 되어 `r_hit = max(16, r_render + 5)`, 태양은 `max(20, r_render + 5)`로 바꿨다. 위성도 최소 16px이다.
 
 - 실제 그려진 크기와 무관하게 **최소 반경 16px**을 보장. 3px짜리 오르쿠스도 지름 32px 표적이 된다.
 - 히트 영역이 겹치는 것은 허용하고 §4.8의 최근접 규칙·클러스터 선택으로 해소한다.
@@ -1895,6 +1909,8 @@ r_hit = clamp( r_render + 8 , 16 , 24 ) × scale     // 최소 지름 32px(논�
 | 쌍곡선 | 원뿔곡선 대신 수신된 샘플 궤적을 그대로 폴리라인으로 |
 
 ## 6.7 천체 본체 셰이딩
+
+> **구현(1.0.3)**: Three.js 없이 WebGL2로 그린다. 타원체, 고리, 대기를 광선으로 구하고 자전축과 본초 자오선은 IAU WGCCRE 2015 값을 쓴다. 고리와 본체는 서로 그림자를 드리운다. 아틀라스 대신 천체별 1K~2K 지도를 화면에 필요할 때 읽고 40MB를 넘으면 오래된 것부터 지운다. 천왕성 고리는 v1.1에서 앞당겼고 하우메아 고리는 아직 없다. 호버할 때 1.18배로 키우지 않는다(크기 비율 유지). WebGL2가 없으면 Canvas 2D로 그린다. 지도의 출처는 [ASSETS_ATTRIBUTION.md](ASSETS_ATTRIBUTION.md)에 있다.
 
 | 요소 | 방법 |
 |---|---|
@@ -1978,6 +1994,8 @@ RenderScheduler
 # 7. UX / UI 상세 사양
 
 ## 7.1 Hover 툴팁
+
+> **추가(1.0.3)**: 본체의 화면 반경이 50px보다 작으면 툴팁 맨 위에 148px 확대 구체를 붙인다. 자전과 태양광 방향은 본 화면과 같고, 실측 지도가 아니면 "상상도"라고 적는다. 그만큼 높이가 약 300px로 늘었다.
 
 | 항목 | 사양 |
 |---|---|
@@ -2077,7 +2095,7 @@ RenderScheduler
 | 탭 | 항목(설정 키) | 기본값 |
 |---|---|---|
 | 일반 | 언어 `general.language`(auto/ko/en), Windows 시작 시 자동 실행 `general.autostart` | auto, 설치 시 선택 |
-| 보기 | 뷰 프리셋 `view.preset`, 시점 `view.mode`, 틸트 고도 `view.tiltElevationDeg`, 스케일 법칙 `view.scaleLaw`, 테마 `render.theme`, 밝기 `render.brightness`(40~100%), **아이콘 가독성 딤** `render.iconDim`(아이콘 띠 뒤 배경을 0~60% 어둡게), 중심 오프셋 `layout.centerOffset`, 배치 크기 `layout.scale`, 대상 모니터 `layout.monitors` | planets8, topdown, 30°, piecewise, deepSpace, 85%, 25%, (0,0), 1.0, primary |
+| 보기 | 뷰 프리셋 `view.preset`, 시점 `view.mode`, 틸트 고도 `view.tiltElevationDeg`, 스케일 법칙 `view.scaleLaw`, 행성 크기 `view.bodySize`, 테마 `render.theme`, 밝기 `render.brightness`(40~100%), **아이콘 가독성 딤** `render.iconDim`(아이콘 띠 뒤 배경을 0~60% 어둡게), 중심 오프셋 `layout.centerOffset`, 배치 크기 `layout.scale`, 대상 모니터 `layout.monitors` | planets8, topdown, 30°, linear, 100, deepSpace, 85%, 25%, (0,0), 1.0, primary |
 | 천체·레이어 | 왜소행성 `layers.dwarfPlanets`, 후보 `layers.candidates`, 소행성대 `layers.asteroidBelt`, 카이퍼 벨트 `layers.kuiperBelt`, 궤도선 `layers.orbits`, 라벨 `layers.labels`, 위성 `layers.moons`(off/selected/always), 격자 `layers.grid`, HUD `layers.hud`, 천체별 표시 체크리스트 | on, on, on, on, on, auto, selected, off, on |
 | 상호작용 | 사용 `interaction.enabled`, 호버 지연 `interaction.hoverDelayMs`, 바탕화면 활성 시에만 호버 `interaction.hoverRequiresDesktopForeground`, 수정자 키 `interaction.modifierKey`(none/alt/ctrl), 아이콘 가드 전략 `interaction.iconGuard`, 패널 형태 `panel.mode` | on, 90, off, none, folderView, card |
 | 시간 | 표시 시간대 `display.timeZone`(auto/KST/UTC/목록), 24시간제 `display.clockFormat`, 초 표시 `display.showSeconds`, **타임 머신**(§7.3.3), 창 닫을 때 현재로 복귀 `time.simAutoReturn` | auto, 24h, on, on |
@@ -4573,6 +4591,7 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | 1.0.0 | 2026-12-26 | 최초 작성. Phase 0 착수 기준본 |
 | 1.0.1 | 2026-12-26 | Phase 1 검증 결과 반영. 근사 요소의 중심(토성·천왕성·해왕성 = SSB)과 사용 구간(표 1은 1800~2050년, 2051~2100년은 Horizons 격자 → 표 2a+2b), 격자 간격 5종 변경과 시드 용량 재산정, 보간 검증 표본 수, 위성 15개, TNO 위성 7개의 위치 없음과 후보 4개의 제원 공란(nullable), `moons` 스키마 |
 | 1.0.2 | 2026-12-26 | Phase 1 잔여 코어 구현 반영. 체크리스트 상태, 시계 추상화는 `TimeProvider`, 요청 간격·브레이커는 단조 시계, 조건에 막힌 갱신은 15분 뒤 재확인, 시계를 뒤로 돌린 경우의 갱신 조건과 일일 상한, 증분 정리의 전제 조건, 탐사 임무·별자리 데이터의 출처 규칙, 로그 이벤트 4종 추가. 계획에 범위가 없던 설정(`interaction.hoverDelayMs`, `layout.scale`, `policy.deepSleepMinutes`, `policy.batteryFpsCap`)은 `settings.schema.json`에 임시 범위를 두었고 해당 화면 단계에서 확정한다 |
+| 1.0.3 | 2026-12-27 | 거리 기본값을 실제 선형으로, 천체 크기를 실제 상호 비율로 변경(ADR-008, §6.1.2, §6.5.1, §6.5.2). 확대·이동, 확대 구체(§7.1), WebGL2 본체 렌더러와 표면 지도(§6.7) 추가. 설정 `view.bodySize`, `layers.sunTrueSize` 추가 |
 
 Phase 0 결과로 `[V-nn]` 가정이 바뀌면 해당 절을 고치고 1.0.x로 올린다. Phase 종료 게이트마다 예산표(§8.1)의 "목표"를 실측값과 나란히 기록한다.
 
