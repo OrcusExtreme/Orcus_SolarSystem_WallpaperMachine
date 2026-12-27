@@ -9,6 +9,7 @@ using SystemBG.Core;
 using SystemBG.Desktop;
 using SystemBG.Desktop.Binding;
 using SystemBG.Desktop.Guard;
+using SystemBG.Desktop.Icons;
 using SystemBG.Desktop.Input;
 using SystemBG.Desktop.Policy;
 using SystemBG.Host;
@@ -87,6 +88,7 @@ internal sealed class SelfTest
         await BindAsync();
         double starting = delay.Take();
         await LayoutAsync();
+        await IconReaderAsync();
         await HoverAsync();
         await PanelAsync();
         await PickerAsync();
@@ -280,6 +282,47 @@ internal sealed class SelfTest
         await CaptureAsync(View, "layer");
     }
 
+    /// <summary>
+    /// 가짜 바탕화면은 아이콘의 경계를 지어내므로, 실제로 쓰는 UI Automation 코드는 여기서 따로 돌려 본다.
+    /// 배포본에 그 코드가 쓰는 어셈블리가 빠지면 개발 PC에서는 드러나지 않고 바탕화면에 붙은 직후에 죽는다.
+    /// </summary>
+    private async Task IconReaderAsync()
+    {
+        using var form = new Form { ShowInTaskbar = false }; // 보이지 않는 창. 창만 만들어도 읽을 수 있다
+        using var list = new ListView { Dock = DockStyle.Fill };
+        list.Items.AddRange([new ListViewItem("a"), new ListViewItem("b")]);
+        form.Controls.Add(list);
+        _ = form.Handle;
+        nint handle = list.Handle;
+        var read = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reader = new Thread(() =>
+        {
+            try
+            {
+                read.SetResult(new ShellIconSource().ReadBounds(handle).Count);
+            }
+            catch (Exception ex)
+            {
+                read.SetException(ex);
+            }
+        })
+        { IsBackground = true, Name = "icons" };
+        reader.SetApartmentState(ApartmentState.STA);
+        reader.Start();
+        int count;
+        string detail;
+        try
+        {
+            count = await read.Task.WaitAsync(StepLimit);
+            detail = $"목록 창의 항목 {count}개";
+        }
+        catch (Exception ex)
+        {
+            (count, detail) = (-1, $"{ex.GetType().Name}: {ex.GetBaseException().Message}"); // 형식 초기화 실패는 안쪽에 원인이 있다
+        }
+
+        Add("실제 아이콘 읽기(UI Automation)", count == 2, detail);
+    }
     private async Task HoverAsync()
     {
         PixelPoint jupiter = Center("jupiter");

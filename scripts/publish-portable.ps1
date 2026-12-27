@@ -11,7 +11,7 @@
 .PARAMETER RequireSeed
   전체 시드 DB가 없으면 실패한다. 없어도 앱은 동작하므로 기본은 경고만 한다.
 .PARAMETER SelfTest
-  만든 배포본으로 화면 밖 자체 점검을 돌린다(약 40초). 실제 바탕화면과 입력은 쓰지 않는다.
+  만든 배포본을 저장소 밖의 임시 폴더에 복사해 화면 밖 자체 점검을 돌린다(약 40초). 실제 바탕화면과 입력은 쓰지 않는다.
 .PARAMETER NoZip
   폴더만 만든다.
 .EXAMPLE
@@ -105,12 +105,16 @@ else { '    서명하지 않음. 처음 실행할 때 SmartScreen 경고가 나�
 '5/6 검사'
 $errors = New-Object Collections.Generic.List[string]
 foreach ($f in 'SystemBG.App.exe', 'SystemBG.Guardian.exe', 'SystemBG.exe', 'coreclr.dll', 'e_sqlite3.dll', 'runtimes\win-x64\native\WebView2Loader.dll', 'portable.flag',
+  'UIAutomationClient.dll', 'UIAutomationTypes.dll', 'UIAutomationProvider.dll', 'UIAutomationClientSideProviders.dll', 'WindowsBase.dll', 'PresentationCore.dll', 'DirectWriteForwarder.dll', 'PresentationNative_cor3.dll',
   'ui\layer.html', 'ui\panel.html', 'ui\settings.html', 'ui\js\layer.js', 'ui\textures\earth.jpg', 'catalog\core.catalog.json', 'catalog\link_allowlist.json',
   'README.txt', 'Restore-Desktop.cmd', 'Restore-Desktop.ps1', 'Remove-SystemBG.cmd', 'Remove-SystemBG.ps1', 'licenses\PACKAGES.txt', 'licenses\ASSETS_ATTRIBUTION.md') {
   if (-not (Test-Path (Join-Path $package $f))) { $errors.Add("빠진 파일: $f") }
 }
+# Windows 10/11 선언이 없으면 Windows가 아이콘 뒤의 레이어를 합성하지 않는다. 자체 점검은 가짜 바탕화면을 쓰므로 이것을 알아채지 못한다.
+$manifest = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $package 'SystemBG.App.exe')))
+foreach ($part in '{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}', 'PerMonitorV2') { if (-not $manifest.Contains($part)) { $errors.Add("SystemBG.App.exe의 매니페스트에 없음: $part") } }
 $all = Get-ChildItem $package -Recurse -File
-$all | Where-Object { $_.Extension -in '.pdb', '.log', '.dmp' -or ($_.Extension -eq '.db' -and $_.Name -ne 'seed.db') -or $_.Name -match 'Tests|xunit|Presentation(Core|Framework)' } |
+$all | Where-Object { $_.Extension -in '.pdb', '.log', '.dmp' -or ($_.Extension -eq '.db' -and $_.Name -ne 'seed.db') -or $_.Name -match 'Tests|xunit|PresentationFramework' } |
   ForEach-Object { $errors.Add("들어가면 안 되는 파일: $($_.Name)") }
 foreach ($f in ($all | Where-Object { $_.Name -match '^SystemBG.*\.(exe|dll)$' })) {
   # 빌드한 PC의 폴더 이름이 배포본에 남지 않아야 한다.
@@ -123,14 +127,24 @@ if ($errors.Count) { throw "배포본 검사 실패`n$($errors -join "`n")" }
 
 if ($SelfTest) {
   $result = Join-Path $build 'self-test'
+  # 받는 사람처럼 다른 폴더에 두고 다른 작업 폴더에서 실행한다. 저장소의 파일에 기대면 여기서 드러난다.
+  $trial = Join-Path ([IO.Path]::GetTempPath()) "systembg-publish-$PID"
+  Copy-Item $package $trial -Recurse
   $root = $env:DOTNET_ROOT; $env:DOTNET_ROOT = $null # 배포본에 든 런타임만으로 떠야 한다
-  $app = Start-Process (Join-Path $package 'SystemBG.App.exe') -ArgumentList '--self-test', "`"$result`"" -PassThru
-  $null = $app.Handle
-  $env:DOTNET_ROOT = $root
-  if (-not $app.WaitForExit(120000)) { $app.Kill(); throw '자체 점검이 2분 안에 끝나지 않았습니다.' }
-  $steps = Get-Content (Join-Path $result 'self-test.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+  try {
+    $app = Start-Process (Join-Path $trial 'SystemBG.App.exe') -ArgumentList '--self-test', "`"$result`"" -WorkingDirectory ([IO.Path]::GetTempPath()) -PassThru
+    $null = $app.Handle
+    if (-not $app.WaitForExit(120000)) { $app.Kill(); $app.WaitForExit(); throw '자체 점검이 2분 안에 끝나지 않았습니다.' }
+  }
+  finally {
+    $env:DOTNET_ROOT = $root
+    try { Remove-Item $trial -Recurse -Force -ErrorAction Stop } catch { Write-Warning "임시 폴더를 지우지 못했습니다: $trial" }
+  }
+  $report = Join-Path $result 'self-test.json'
+  if (-not (Test-Path $report)) { throw "자체 점검이 결과를 남기지 못하고 끝났습니다($($app.ExitCode)). 기록: $(Join-Path $result 'data\logs')" }
+  $steps = Get-Content $report -Raw -Encoding UTF8 | ConvertFrom-Json
   $failed = @($steps | Where-Object { -not $_.Ok })
-  if ($app.ExitCode -ne 0 -or $failed) { throw "자체 점검 실패($($app.ExitCode)): $(($failed | ForEach-Object Name) -join ', ')" }
+  if ($app.ExitCode -ne 0 -or $failed) { throw "자체 점검 실패($($app.ExitCode)): $(($failed | ForEach-Object { "$($_.Name) - $($_.Detail)" }) -join ', ')" }
   "    자체 점검 $(@($steps).Count)개 통과"
 }
 
