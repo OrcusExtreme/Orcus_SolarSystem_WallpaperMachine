@@ -23,6 +23,15 @@ internal static class ProbeNative
         public nint Target;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct WindowPlacement
+    {
+        public int Length;
+        public uint Flags, ShowCommand;
+        public NativeMethods.Point Minimized, Maximized;
+        public NativeMethods.Rect Normal;
+    }
+
     /// <summary>RAWINPUTHEADER(24) + RAWMOUSE(24), x64.</summary>
     [StructLayout(LayoutKind.Explicit, Size = 48)]
     internal struct RawMouseInput
@@ -74,6 +83,22 @@ internal static class ProbeNative
 
     [DllImport("gdi32.dll")]
     internal static extern uint GetPixel(nint dc, int x, int y);
+
+    /// <summary>숨은 창과 WS_DISABLED 창은 건너뛴다. 그래서 시험 창 대신 그 위나 아래의 창이 나온다.</summary>
+    [DllImport("user32.dll")]
+    internal static extern nint WindowFromPoint(NativeMethods.Point point);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GetLayeredWindowAttributes(nint window, out uint key, out byte alpha, out uint flags);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GetWindowPlacement(nint window, ref WindowPlacement placement);
+
+    /// <summary>화면 합성이 한 번 끝날 때까지 기다린다.</summary>
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmFlush();
 
     [DllImport("user32.dll")]
     internal static extern nint GetForegroundWindow();
