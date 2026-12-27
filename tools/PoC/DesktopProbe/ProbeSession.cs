@@ -43,12 +43,14 @@ internal sealed class ProbeSession : IDisposable
     {
         // 메시지 루프 안의 예외도 대화 상자 없이 finally까지 올린다.
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+        // Application.Run 전에 시작한 await도 이 스레드로 돌아와야 한다. WebView2 개체는 만든 스레드에서만 쓸 수 있다.
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         try
         {
             using var timer = new Timer { Interval = 50 };
             timer.Tick += (_, _) =>
             {
-                while (Console.KeyAvailable)
+                while (!Console.IsInputRedirected && Console.KeyAvailable)
                     if (Console.ReadKey(intercept: true).Key == ConsoleKey.Escape)
                         RequestStop("ESC");
                 if (DateTime.UtcNow >= _deadline)

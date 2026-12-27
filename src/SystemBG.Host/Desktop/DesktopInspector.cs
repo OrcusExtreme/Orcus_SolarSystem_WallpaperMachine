@@ -239,7 +239,7 @@ internal static class DesktopInspector
             NativeMethods.GetSystemPowerStatus(out NativeMethods.SystemPowerStatus power) ? power.SystemStatusFlag == 1 : null);
     }
 
-    private static string ClassOf(nint window)
+    internal static string ClassOf(nint window)
     {
         char[] buffer = new char[256];
         return new string(buffer, 0, NativeMethods.GetClassName(window, buffer, buffer.Length));

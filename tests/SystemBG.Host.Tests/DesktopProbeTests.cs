@@ -26,6 +26,7 @@ public class DesktopProbeTests
         Assert.Equal(30, options.Seconds);
         Assert.False(options.SendSplitMessage);
         Assert.False(options.ReapplyWallpaper);
+        Assert.False(options.LayeredFix);
         Assert.Equal(LayerContent.Color, options.Content);
         Assert.Equal(InputBackend.RawInput, ProbeOptions.Parse(["input", "--interactive"]).Backend);
     }
@@ -38,6 +39,7 @@ public class DesktopProbeTests
         Assert.Equal(LayerContent.WebView, options.Content);
         Assert.False(options.Layered);
         Assert.Equal(600, options.Seconds);
+        Assert.True(ProbeOptions.Parse(["layer", "--layered-fix", "--interactive"]) is { LayeredFix: true, Layered: true });
     }
 
     [Theory]
@@ -47,6 +49,8 @@ public class DesktopProbeTests
     [InlineData("layer --interactive --seconds 601")]
     [InlineData("layer --interactive --seconds")]
     [InlineData("layer --interactive --backend llhook")]
+    [InlineData("layer --interactive --no-layered --layered-fix")]
+    [InlineData("icons --interactive --layered-fix")]
     [InlineData("input --interactive --send-052c")]
     [InlineData("input --interactive --backend driver")]
     public void Invalid_arguments_are_rejected(string command) =>

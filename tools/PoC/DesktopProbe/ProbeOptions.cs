@@ -25,7 +25,7 @@ internal enum InputBackend
 
 /// <param name="Seconds">자동 종료까지의 시간. 끝나면 ESC와 같은 경로로 복원한다.</param>
 internal sealed record ProbeOptions(
-    ProbeCommand Command, int Seconds, bool SendSplitMessage, bool Layered, LayerContent Content, bool DefaultOcclusion, InputBackend Backend,
+    ProbeCommand Command, int Seconds, bool SendSplitMessage, bool Layered, bool LayeredFix, LayerContent Content, bool DefaultOcclusion, InputBackend Backend,
     bool ForceGc, bool ReapplyWallpaper)
 {
     public const int MaxSeconds = 600;
@@ -39,6 +39,8 @@ internal sealed record ProbeOptions(
             --content <color|webview>       시험 창 내용(기본 color)
             --send-052c                     배경이 분리되지 않았으면 Progman에 0x052C를 보낸다
             --no-layered                    Raised에서 WS_EX_LAYERED 없이 넣는다(V-02 비교)
+            --layered-fix                   WS_EX_LAYERED를 부모에 넣은 뒤 적용한다. color에서는 기본 순서, 제거,
+                                            고친 순서를 차례로 확인해 비교한다
             --default-occlusion             Chromium의 가림 판정을 끄지 않는다(V-05 비교)
           input     전역 마우스 이벤트를 세고 처리 시간을 잰다. 좌표는 남기지 않는다(V-06, V-07)
             --backend <rawinput|llhook>     기본 rawinput
@@ -68,7 +70,7 @@ internal sealed record ProbeOptions(
         };
 
         bool interactive = false;
-        var options = new ProbeOptions(command, 30, false, true, LayerContent.Color, false, InputBackend.RawInput, false, false);
+        var options = new ProbeOptions(command, 30, false, true, false, LayerContent.Color, false, InputBackend.RawInput, false, false);
         for (int i = 1; i < args.Count; i++)
         {
             string name = args[i];
@@ -79,6 +81,7 @@ internal sealed record ProbeOptions(
                 (_, "--seconds") => options with { Seconds = ParseSeconds(Next()) },
                 (ProbeCommand.Layer, "--send-052c") => options with { SendSplitMessage = true },
                 (ProbeCommand.Layer, "--no-layered") => options with { Layered = false },
+                (ProbeCommand.Layer, "--layered-fix") => options with { LayeredFix = true },
                 (ProbeCommand.Layer, "--default-occlusion") => options with { DefaultOcclusion = true },
                 (ProbeCommand.Layer, "--content") => options with
                 {
@@ -105,6 +108,8 @@ internal sealed record ProbeOptions(
             interactive |= name == "--interactive";
         }
 
+        if (options.LayeredFix && !options.Layered)
+            throw new FormatException("--no-layered와 --layered-fix는 함께 쓸 수 없습니다.");
         return interactive ? options : throw new FormatException("실제 바탕화면이나 입력을 건드리는 명령입니다. 직접 실행하려면 --interactive를 붙이십시오.");
     }
 

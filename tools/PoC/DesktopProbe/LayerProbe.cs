@@ -18,8 +18,12 @@ internal sealed class LayerProbe(ProbeOptions options) : NativeWindow
     private DesktopTopology _topology = new(DesktopTopologyKind.NoShell, 0, 0, 0, 0);
     private MonitorSnapshot? _monitor;
     private CoreWebView2Controller? _controller;
-    private bool _restoring, _verified;
-    private int _ticks;
+    private readonly List<string> _comparison = [];
+    private (int Visible, int Exposed, LayerVerdict Verdict) _last;
+    private bool _restoring, _compare, _samplingOk;
+    private int _ticks, _erased;
+
+    private static uint MarkerColor => (uint)(Marker.R | (Marker.G << 8) | (Marker.B << 16));
 
     public int ExitCode { get; private set; }
 
@@ -36,9 +40,13 @@ internal sealed class LayerProbe(ProbeOptions options) : NativeWindow
         _monitor = monitors.First(m => m.Primary);
         _topology = Detect(virtualScreen);
         if (_topology.Kind == DesktopTopologyKind.Unsplit && options.SendSplitMessage)
+        {
+            DescribeShell("0x052C 전");
             Split(virtualScreen);
+        }
         _before = DesktopInspector.ReadShellWindows();
         Console.WriteLine($"구조: {_topology.Kind}, 부모 0x{_topology.Parent:X}");
+        DescribeShell("시험 창을 넣기 전");
         if (_topology.Parent == 0)
             throw new InvalidOperationException("시험 창을 넣을 부모를 찾지 못했습니다.");
         if (_topology.Kind == DesktopTopologyKind.Unsplit)
@@ -51,6 +59,14 @@ internal sealed class LayerProbe(ProbeOptions options) : NativeWindow
 
     private static DesktopTopology Detect(PixelRect virtualScreen) =>
         DesktopTopology.Classify(DesktopInspector.ReadShellWindows(), virtualScreen);
+
+    /// <summary>Explorer 창의 스타일을 읽기만 한다.</summary>
+    private void DescribeShell(string when)
+    {
+        Console.WriteLine($"[Explorer 창: {when}]");
+        foreach ((string label, nint window) in new[] { ("부모", _topology.Parent), ("SHELLDLL_DefView", _topology.DefView), ("WorkerW(배경)", _topology.Wallpaper) })
+            Console.WriteLine(window != 0 ? WindowReport.Describe(label, window) : $"{label}: 없음");
+    }
 
     private void Split(PixelRect virtualScreen)
     {
@@ -73,6 +89,11 @@ internal sealed class LayerProbe(ProbeOptions options) : NativeWindow
     private void Attach(PixelRect monitor)
     {
         bool behindIcons = _topology.Kind is DesktopTopologyKind.Raised or DesktopTopologyKind.Unsplit;
+        bool layered = behindIcons && options.Layered, afterParent = layered && options.LayeredFix;
+        // 색 화면은 예전 순서로 시작해 Tick에서 바꿔 가며 비교하고, WebView는 처음부터 고친 순서로 넣는다.
+        _compare = afterParent && options.Content == LayerContent.Color;
+        if (options.LayeredFix && !behindIcons)
+            Console.WriteLine($"{_topology.Kind}에서는 WS_EX_LAYERED가 필요 없어 비교하지 않습니다.");
         uint style = ProbeNative.WsDisabled | ProbeNative.WsClipChildren;
         uint exStyle = ProbeNative.WsExNoActivate;
         CreateHandle(new CreateParams
@@ -85,14 +106,14 @@ internal sealed class LayerProbe(ProbeOptions options) : NativeWindow
         });
 
         ProbeNative.SetWindowLongPtr(Handle, NativeMethods.GwlStyle, unchecked((nint)(ProbeNative.WsChild | style)));
-        if (behindIcons && options.Layered)
-            exStyle |= ProbeNative.WsExLayered;
         ProbeNative.SetWindowLongPtr(Handle, NativeMethods.GwlExStyle, unchecked((nint)exStyle));
-        if ((exStyle & ProbeNative.WsExLayered) != 0)
-            Check(ProbeNative.SetLayeredWindowAttributes(Handle, 0, 255, 0x2 /* LWA_ALPHA */), "SetLayeredWindowAttributes");
+        if (layered && (_compare || !afterParent))
+            ApplyLayered();
 
         if (ProbeNative.SetParent(Handle, _topology.Parent) == 0)
             Check(NativeMethods.GetAncestor(Handle, NativeMethods.GaParent) == _topology.Parent, "SetParent");
+        if (afterParent && !_compare)
+            ApplyLayered();
         var rect = new NativeMethods.Rect { Left = monitor.Left, Top = monitor.Top, Right = monitor.Right, Bottom = monitor.Bottom };
         _ = ProbeNative.MapWindowPoints(0, _topology.Parent, ref rect, 2);
         Check(
@@ -110,6 +131,25 @@ internal sealed class LayerProbe(ProbeOptions options) : NativeWindow
             throw new InvalidOperationException("시험 창이 아이콘과 배경 사이에 놓이지 않았습니다.");
         NativeMethods.GetWindowRect(Handle, out NativeMethods.Rect actual);
         Console.WriteLine($"경계: 요청 {monitor}, 실제 {actual.ToPixelRect()}");
+        if (options.Content == LayerContent.WebView)
+            Console.WriteLine(WindowReport.Describe("시험 창", Handle));
+    }
+
+    /// <summary>
+    /// 자식 창에는 매니페스트의 supportedOS가 있어야 적용된다(없으면 오류 87). 부모에 넣기 전에 적용하면 스타일은 남지만 화면에 합성되지 않는다.
+    /// </summary>
+    private void ApplyLayered()
+    {
+        nint exStyle = NativeMethods.GetWindowLongPtr(Handle, NativeMethods.GwlExStyle);
+        ProbeNative.SetWindowLongPtr(Handle, NativeMethods.GwlExStyle, exStyle | (nint)ProbeNative.WsExLayered);
+        Check(ProbeNative.SetLayeredWindowAttributes(Handle, 0, 255, 0x2 /* LWA_ALPHA */), "SetLayeredWindowAttributes");
+    }
+
+    private void RemoveLayered()
+    {
+        nint exStyle = NativeMethods.GetWindowLongPtr(Handle, NativeMethods.GwlExStyle);
+        ProbeNative.SetWindowLongPtr(Handle, NativeMethods.GwlExStyle, exStyle & ~(nint)ProbeNative.WsExLayered);
+        DesktopRestore.Redraw(Handle);
     }
 
     private void Tick(ProbeSession session)
@@ -121,30 +161,115 @@ internal sealed class LayerProbe(ProbeOptions options) : NativeWindow
             return;
         }
         _ticks++;
-        if (options.Content == LayerContent.Color && !_verified && _ticks == 10)
+        if (options.Content != LayerContent.Color)
+            return;
+        // 0.5초 간격으로 확인하고 다음 방식으로 바꾼다. 비교가 끝나면 고친 순서로 남아 눈으로 볼 수 있다.
+        switch (_ticks)
         {
-            _verified = true;
-            VerifyPixels();
+            case 10 when !_compare:
+                Verify(options.Layered ? "WS_EX_LAYERED를 부모에 넣기 전에 적용(기본)" : "WS_EX_LAYERED 없음(--no-layered)");
+                break;
+            case 10:
+                Verify("1/3 WS_EX_LAYERED를 부모에 넣기 전에 적용(기본)");
+                RemoveLayered();
+                break;
+            case 20 when _compare:
+                Verify("2/3 WS_EX_LAYERED 제거");
+                ApplyLayered();
+                break;
+            case 30 when _compare:
+                Verify("3/3 WS_EX_LAYERED를 부모에 넣은 뒤 적용(--layered-fix)");
+                Console.WriteLine($"[비교 결과]{Environment.NewLine}{string.Join(Environment.NewLine, _comparison)}");
+                break;
+            case > 30 when _ticks % 100 == 0:
+                Recheck();
+                break;
         }
     }
 
-    /// <summary>화면에서 표식 색을 다시 읽는다. 다른 창이나 아이콘에 가린 지점은 일치하지 않는 것이 정상이다.</summary>
-    private void VerifyPixels()
+    /// <summary>화면에서 표식 색을 다시 읽고, 보이지 않으면 가림, 합성 누락, 샘플링 오류 가운데 무엇인지 가른다.</summary>
+    private void Verify(string stage)
+    {
+        PixelSample[] samples = ReadSamples();
+        uint control = ReadControlDot();
+        _samplingOk = control == MarkerColor;
+        _last = Summarize(samples);
+
+        Console.WriteLine($"[픽셀 확인: {stage}]");
+        Console.WriteLine(WindowReport.Describe("시험 창", Handle));
+        Console.WriteLine($"  배경을 그린 횟수: {_erased}");
+        foreach (PixelSample s in samples.Take(8))
+            Console.WriteLine(
+                $"  ({s.At.X}, {s.At.Y}) 기대 {LayerDiagnosis.Hex(MarkerColor)}, 화면 {LayerDiagnosis.Hex(s.Screen)}, 창 표면 {LayerDiagnosis.Hex(s.Surface)}, "
+                + $"위의 창 {s.Above}({(s.Exposed ? "바탕화면" : "가림")})");
+        Console.WriteLine($"  대조 점: 기대 {LayerDiagnosis.Hex(MarkerColor)}, 화면 {LayerDiagnosis.Hex(control)}");
+        Console.WriteLine($"  요약: 기대 {LayerDiagnosis.Hex(MarkerColor)}, 화면 {LayerDiagnosis.Colors(samples.Select(s => s.Screen))}");
+        string result = $"{samples.Length}곳 중 {samples.Count(s => s.Screen == MarkerColor)}곳 일치, 가려지지 않은 {_last.Exposed}곳 중 {_last.Visible}곳 일치 → {LayerDiagnosis.Explain(_last.Verdict)}";
+        Console.WriteLine($"  판정: {result}");
+        _comparison.Add($"  {stage}: {result}");
+    }
+
+    /// <summary>창을 최소화하는 등 상황이 바뀌면 한 줄로 알린다. 대조 점은 다시 띄우지 않는다.</summary>
+    private void Recheck()
+    {
+        (int Visible, int Exposed, LayerVerdict Verdict) now = Summarize(ReadSamples());
+        if (now == _last)
+            return;
+        _last = now;
+        Console.WriteLine($"약 {_ticks / 20}초 뒤: 가려지지 않은 {now.Exposed}곳 중 {now.Visible}곳 일치 → {LayerDiagnosis.Explain(now.Verdict)}");
+    }
+
+    private (int Visible, int Exposed, LayerVerdict Verdict) Summarize(PixelSample[] samples) =>
+        (samples.Count(s => s.Exposed && s.Screen == MarkerColor), samples.Count(s => s.Exposed), LayerDiagnosis.Judge(samples, MarkerColor, _samplingOk));
+
+    private PixelSample[] ReadSamples()
     {
         PixelRect r = _monitor!.Bounds;
-        int matched = 0, total = 0;
-        nint dc = ProbeNative.GetDC(0);
-        for (int y = 1; y <= 4; y++)
-        {
-            for (int x = 1; x <= 4; x++, total++)
+        _ = ProbeNative.DwmFlush();
+        return
+        [
+            .. LayerDiagnosis.Grid(r).Select(p =>
             {
-                uint pixel = ProbeNative.GetPixel(dc, r.Left + (r.Width * x / 5), r.Top + (r.Height * y / 5));
-                if (pixel == (uint)(Marker.R | (Marker.G << 8) | (Marker.B << 16)))
-                    matched++;
-            }
+                nint above = ProbeNative.WindowFromPoint(new NativeMethods.Point { X = p.X, Y = p.Y });
+                nint root = NativeMethods.GetAncestor(above, 2 /* GA_ROOT */);
+                bool exposed = root != 0 && (root == _topology.Parent || root == NativeMethods.GetAncestor(_topology.DefView, 2));
+                return new PixelSample(p, ReadPixel(0, p.X, p.Y), ReadPixel(Handle, p.X - r.Left, p.Y - r.Top), DesktopInspector.ClassOf(above), exposed);
+            }),
+        ];
+    }
+
+    /// <summary>맨 위에 16px 점을 잠깐 띄워 화면 읽기가 맞는지 확인한다. 화면 한가운데라 확인 지점과 겹치지 않는다.</summary>
+    private uint ReadControlDot()
+    {
+        const int size = 16;
+        PixelRect r = _monitor!.Bounds;
+        int x = r.Left + ((r.Width - size) / 2), y = r.Top + ((r.Height - size) / 2);
+        var dot = new ControlDot();
+        dot.CreateHandle(new CreateParams
+        {
+            Style = unchecked((int)(ProbeNative.WsPopup | ProbeNative.WsDisabled)),
+            ExStyle = unchecked((int)(ProbeNative.WsExNoActivate | ProbeNative.WsExToolWindow)),
+        });
+        try
+        {
+            ProbeNative.SetWindowPos(dot.Handle, -1 /* HWND_TOPMOST */, x, y, size, size, ProbeNative.SwpNoActivate | ProbeNative.SwpShowWindow);
+            DesktopRestore.Redraw(dot.Handle);
+            _ = ProbeNative.DwmFlush();
+            _ = ProbeNative.DwmFlush();
+            return ReadPixel(0, x + (size / 2), y + (size / 2));
         }
-        _ = ProbeNative.ReleaseDC(0, dc);
-        Console.WriteLine($"픽셀 확인: {total}곳 중 {matched}곳에서 표식 색이 보임(가린 창이 없으면 대부분 보여야 함)");
+        finally
+        {
+            dot.DestroyHandle();
+        }
+    }
+
+    private static uint ReadPixel(nint window, int x, int y)
+    {
+        nint dc = ProbeNative.GetDC(window);
+        uint pixel = ProbeNative.GetPixel(dc, x, y);
+        _ = ProbeNative.ReleaseDC(window, dc);
+        return pixel;
     }
 
     private async Task StartWebViewAsync(ProbeSession session)
@@ -169,8 +294,9 @@ internal sealed class LayerProbe(ProbeOptions options) : NativeWindow
             controller.CoreWebView2.ProcessFailed += (_, e) => Console.WriteLine($"WebView 프로세스 실패: {e.ProcessFailedKind}");
             controller.CoreWebView2.NavigateToString(Scene);
         }
-        catch (Exception ex) when (ex is COMException or WebView2RuntimeNotFoundException or InvalidOperationException)
+        catch (Exception ex)
         {
+            // 기다리는 곳이 없는 작업이라 여기서 알리지 않으면 실패가 묻힌다.
             Console.WriteLine($"WebView2 시작 실패: {ex.GetType().Name} {HResults.Describe(ex.HResult)}");
             ExitCode = 1;
             session.RequestStop("WebView2 실패");
@@ -215,12 +341,29 @@ internal sealed class LayerProbe(ProbeOptions options) : NativeWindow
     {
         if (m.Msg == WmEraseBackground && options.Content == LayerContent.Color)
         {
-            using Graphics g = Graphics.FromHdc(m.WParam);
-            g.Clear(Marker);
-            m.Result = 1;
+            _erased++;
+            PaintMarker(ref m);
             return;
         }
         base.WndProc(ref m);
+    }
+
+    private static void PaintMarker(ref Message m)
+    {
+        using Graphics g = Graphics.FromHdc(m.WParam);
+        g.Clear(Marker);
+        m.Result = 1;
+    }
+
+    private sealed class ControlDot : NativeWindow
+    {
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WmEraseBackground)
+                PaintMarker(ref m);
+            else
+                base.WndProc(ref m);
+        }
     }
 
     private static void Check(bool ok, string call)
