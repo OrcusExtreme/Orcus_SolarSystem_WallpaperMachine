@@ -39,6 +39,21 @@ public sealed class DatabaseTests : IDisposable
         Assert.StartsWith(_temp.Dir, Core.AppPaths.Resolve(_temp.Dir).UserCatalogDir, StringComparison.Ordinal);
     }
 
+    /// <summary>설치본은 프로그램 폴더에 아무것도 쓰지 않는다. 표시 파일이 없으면 옆에 data 폴더가 있어도 포터블이 아니다.</summary>
+    [Fact]
+    public void Installed_mode_writes_nothing_next_to_the_executable()
+    {
+        Directory.CreateDirectory(Path.Combine(_temp.Dir, "data"));
+
+        Core.AppPaths paths = Core.AppPaths.Resolve(_temp.Dir);
+
+        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SystemBG");
+        Assert.Equal(root, paths.Root);
+        Assert.All(
+            [paths.DataDir, paths.AppDb, paths.CacheDb, paths.RunDir, paths.LogDir, paths.UserCatalogDir],
+            path => Assert.StartsWith(root + Path.DirectorySeparatorChar, path, StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Checksum_ignores_line_endings() =>
         Assert.Equal(new MigrationScript(1, "a", "x\ny").Checksum, new MigrationScript(1, "a", "x\r\ny").Checksum);
