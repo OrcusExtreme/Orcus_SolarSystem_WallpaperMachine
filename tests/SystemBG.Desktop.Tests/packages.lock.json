@@ -224,7 +224,15 @@
           "Microsoft.Web.WebView2": "[1.0.4402.50, )",
           "SystemBG.Core": "[0.1.0, )",
           "SystemBG.Data": "[0.1.0, )",
-          "SystemBG.Ephemeris": "[0.1.0, )"
+          "SystemBG.Ephemeris": "[0.1.0, )",
+          "SystemBG.Ipc": "[0.1.0, )"
+        }
+      },
+      "systembg.app": {
+        "type": "Project",
+        "dependencies": {
+          "SystemBG.Desktop": "[0.1.0, )",
+          "SystemBG.Guardian": "[0.1.0, )"
         }
       },
       "systembg.core": {
@@ -254,6 +262,12 @@
         "dependencies": {
           "Polly.Core": "[8.9.1, )",
           "SystemBG.Core": "[0.1.0, )"
+        }
+      },
+      "systembg.guardian": {
+        "type": "Project",
+        "dependencies": {
+          "SystemBG.Desktop": "[0.1.0, )"
         }
       },
       "systembg.ipc": {

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 바탕화면에 상주하는 프로그램. 실행하면 아이콘과 배경 사이에 태양계를 넣는다. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SystemBG.Desktop\SystemBG.Desktop.csproj" />
+    <!-- 감시 프로그램은 별도 프로세스로만 실행한다. 같은 폴더에 있어야 하므로 함께 복사한다. -->
+    <ProjectReference Include="..\SystemBG.Guardian\SystemBG.Guardian.csproj" />
+    <InternalsVisibleTo Include="SystemBG.Desktop.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\ui\**\*" LinkBase="ui" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

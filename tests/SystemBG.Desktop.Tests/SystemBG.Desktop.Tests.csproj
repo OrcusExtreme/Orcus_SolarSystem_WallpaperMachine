@@ -6,6 +6,7 @@
     <ApplicationManifest>..\..\tools\PoC\DesktopProbe\app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\SystemBG.App\SystemBG.App.csproj" />
     <ProjectReference Include="..\..\src\SystemBG.Desktop\SystemBG.Desktop.csproj" />
     <PackageReference Include="Jint" />
   </ItemGroup>
