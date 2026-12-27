@@ -3,7 +3,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 1.0.4 |
+| 문서 버전 | 1.0.5 |
 | 기준일 | 2026-12-26 (KST) |
 | 상태 | 구현 착수 승인본 — Phase 0부터 순서대로 실행 |
 | 코드네임 / 제품 가칭 | ORCUS / **System BG** |
@@ -312,9 +312,10 @@
 ### ADR-011 — 프로세스 모델과 크래시 안전: Guardian(Native AOT) + 잠금 파일 + 복원 CLI
 
 - **상태**: 확정 (세부 §3.7)
-- **결정**: 초소형 감시 프로세스 `SystemBG.Guardian.exe`가 Host를 기동·감시한다. Host 비정상 종료 시 바탕화면을 복원하고 크래시 루프 한도 내에서 재기동한다. 추가로 `layer.lock` 잠금 파일(다음 기동 시 잔재 정리), `SystemBG.exe --restore`, `tools/Restore-Desktop.ps1`을 제공한다.
+- **결정**: 초소형 감시 프로세스 `SystemBG.Guardian.exe`가 Host를 기동·감시한다. Host 비정상 종료 시 바탕화면을 복원하고 크래시 루프 한도 내에서 재기동한다. 추가로 `layer.lock` 잠금 파일(다음 기동 시 잔재 정리), `SystemBG.App.exe --restore`, `tools/Restore-Desktop.ps1`을 제공한다.
 - **근거**: 작업 관리자 강제 종료처럼 프로세스 내부 핸들러가 돌 수 없는 경우까지 "깨끗한 복원"을 보장하려면 외부 프로세스가 필요.
 - **대안**: Native AOT 링크 도구(MSVC)가 없는 빌드 환경에서는 Guardian을 일반 R2R 실행 파일로 빌드(메모리 Est. 15~20MB).
+- **구현(1.0.5)**: 상주 앱이 먼저 뜨고 `SystemBG.Guardian.exe --watch <프로세스 번호>`를 시작한다. 지금은 일반 .NET 실행 파일이며 Native AOT 게시는 Phase 6에서 정한다.
 
 ### ADR-012 — 다중 모니터: Per-Monitor 레이어 창, 기본값 "주 모니터만"
 
@@ -410,7 +411,7 @@
 | **T-Watchdog** | 하트비트 타이머 | T-Layer/T-UI 응답성 감시, 응급 조치 | — |
 
 - T-Layer와 T-UI를 분리하는 이유: T-Layer의 입력 큐는 Explorer 바탕화면 스레드와 결합된다. 패널·트레이·설정을 다른 스레드에 두면 Explorer가 멈춰도 우리 UI가 살아 있고, 우리 UI가 바빠도 바탕화면에 영향이 없다.
-- 두 스레드는 같은 사용자 데이터 폴더·같은 옵션으로 각자 `CoreWebView2Environment`를 만들어 브라우저 프로세스를 공유한다 `[V-20]`. 불가 판정 시 모든 WebView를 T-Layer 하나에 두고 T-Watchdog 임계값을 낮춘다.
+- **구현(1.0.5)**: T-Layer와 T-UI를 한 스레드로 합쳤다. `CoreWebView2Environment` 하나를 레이어와 패널이 함께 쓰려면 같은 스레드에서 만들어야 한다. 그래서 `[V-20]`은 확인할 필요가 없어졌다. 자체 점검에서 잰 이 스레드의 가장 긴 멈춤은 시작할 때 678ms, 그 뒤 108ms였다. 실제 바탕화면에서 아이콘 조작이 끊기면 두 스레드로 다시 나눈다.
 - **Watchdog**: T-Layer에 500ms 주기 핑. 2초 무응답 → 경고 로그, 5초 무응답 → 미니덤프 요청 후 `Environment.FailFast`(프로세스가 죽으면 커널이 창을 파괴해 Explorer 입력 큐가 풀린다) → Guardian이 복원·재기동.
 
 ---
@@ -543,6 +544,8 @@ function Detect(progman) -> DesktopBinding
 - 진입 전 `IDesktopWallpaper`로 모니터별 원래 경로·위치·배경색·슬라이드쇼 여부를 `restore_state.json`에 백업, 종료/복원 시 그대로 되돌린다.
 - 이 모드에서는 Hover/Click 비활성(트레이 메뉴와 설정만 사용 가능).
 - 사용자 배경화면 설정을 바꾸는 유일한 기능이므로 **자동 전환하지 않고** 트레이 알림에서 승인받는다(INV-6).
+
+**구현(1.0.5)**: 위 모드는 Phase 6에서 만든다. 그 전까지의 폴백은 배경 설정을 건드리지 않는다. WebView2를 시작하지 못하거나 화면 프로세스가 5분 안에 세 번 죽으면, 레이어 창이 `run\snapshot.png`에 남긴 마지막 화면을 직접 그리고 5분마다 다시 시도한다. 결합 자체가 실패하면 레이어를 없애 원래 바탕화면을 그대로 두고 1·2·4·8·16초 뒤, 그다음은 5분마다 다시 시도한다.
 
 ## 3.3 레이어 창 및 WebView2 컨트롤러 사양
 
@@ -703,14 +706,14 @@ diff 적용 규칙: `removed` → 해당 레이어 창·컨트롤러 폐기, 그
 | L1 프로세스 내부 | `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`, `SetUnhandledExceptionFilter`에서 3.7.1의 4~5단계를 최선 노력으로 실행 | 관리 예외, 일부 네이티브 예외 |
 | L2 **Guardian** | Host 프로세스 핸들을 대기. 종료 코드가 0이 아니거나 `layer.lock`이 남아 있으면: ① 5a→5b 실행 ② 정적 스냅샷 모드였다면 원복 ③ 크래시 루프 한도(10분 내 3회) 안에서 Host 재기동(`--recovered`) ④ 한도 초과 시 재기동 중단 + 다음 실행을 안전 모드로 표시 | 강제 종료, FailFast, 스택 오버플로, 드라이버발 크래시 |
 | L3 잠금 파일 | `%LOCALAPPDATA%\SystemBG\run\layer.lock` = `{pid, startTime, topology, parentHwnd, layerHwnds, snapshotMode}`. 기동 시 낡은 잠금(해당 PID가 없거나 시작 시각 불일치)이 있으면 **바인딩 전에** 복원 루틴 실행 | Guardian까지 죽은 경우, 정전 |
-| L4 수동 복구 | `SystemBG.exe --restore`(Host 기동 없이 복원만 수행), `tools\Restore-Desktop.ps1`(앱 없이도 동작: 잔재 창 탐색·제거, 배경 재적용, Run 키 제거 옵션), 트레이 메뉴 "바탕화면 복구" | 사용자 개입 |
+| L4 수동 복구 | `SystemBG.App.exe --restore`(실행 중이면 끝내고 복원만 수행), `tools\Restore-Desktop.ps1`(앱 없이도 동작: 잔재 창 탐색·제거, 배경 재적용, Run 키 제거 옵션), 트레이 메뉴 "바탕화면 복구" | 사용자 개입 |
 
 Host 창이 파괴되면 창 계층 자체는 커널이 정리한다(자식 창은 프로세스 종료 시 파괴). 따라서 크래시 후 남는 잔재는 "배경 표면의 마지막 프레임 잔상"뿐이고, 위 복원의 실질 작업은 배경 다시 그리기다.
 
 ### 3.7.3 Guardian 사양
 
 ```text
-SystemBG.Guardian.exe [--launch <hostPath> <hostArgs…>] | [--restore-only]
+SystemBG.Guardian.exe --watch <pid> [--portable]        // 1.0.5: 상주 앱이 자신의 번호를 넘겨 시작한다. 아래의 덤프 수집은 아직 없다
 
 main:
     mutex "Local\SystemBG.Guardian.{guid}" 획득 실패 → 종료
@@ -2252,18 +2255,20 @@ M-POLICY가 상태를 판정해 `host.policy.state { state, fpsCap, allowAmbient
 
 | 상태 | 진입 조건 | 씬 FPS | HUD | 입력 감지 | WebView | 네트워크 갱신 |
 |---|---|---|---|---|---|---|
-| `DesktopVisible_Idle` | 바탕화면 가시 면적 ≥ 2%, 최근 2초 상호작용 없음 | **이벤트 구동**(60초 틱 1프레임). 앰비언트 `low`면 5FPS | 1Hz 텍스트 | 켬 | 가시, 60초 후 메모리 목표 Low | 허용 |
+| `DesktopVisible_Idle` | 바탕화면 가시 면적 ≥ 2%, 최근 2초 상호작용 없음 | **이벤트 구동**(60초 틱 1프레임). 앰비언트 `low`면 5FPS | 1Hz 텍스트 | 켬 | 가시 | 허용 |
 | `DesktopVisible_Hover` | 호버·선택·전환 애니메이션 진행 중 | 애니메이션 동안만 상한 60(설정 30/60/주사율), 종료 300ms 후 Idle | 1Hz | 켬 | Normal | 허용 |
 | `Interactive_TimeScrub` | 타임 머신 재생·드래그, 프리셋/뷰 전환 | **60**(= min(설정 상한, 주사율)) | 프레임마다 | 켬 | Normal | 보류 |
-| `Occluded` | 레이어가 있는 모든 모니터에서 바탕화면 가시 면적 < 2%가 2초 지속 | **0** | 정지 | **등록 해제**(가시 복귀 이벤트로 재등록) | 가시 유지(재노출 시 깜박임 방지), 메모리 목표 Low | 허용 |
+| `Occluded` | 레이어가 있는 모든 모니터에서 바탕화면 가시 면적 < 2%가 2초 지속 | **0** | 정지 | **등록 해제**(가시 복귀 이벤트로 재등록) | 가시 유지(재노출 시 깜박임 방지) | 허용 |
 | `Fullscreen` | §4.10.2의 S1∨S2∨S3 | **0** | 정지 | **즉시 해제** | 10초 후 GPU 해제+일시 중단, 5분 후 딥슬립 | **보류** |
 | `OnBattery` | DC 전원 | 상한 30, 앰비언트 off | 1Hz | 켬 | Normal | 허용 |
 | `BatterySaver` | 절전 모드 켜짐 또는 배터리 < 20%(DC) | 이벤트 구동만, 전환 애니메이션 0ms | 1분 | 켬 | Low | 보류(데이터가 30일 이상 낡았을 때만) |
 | `DisplayOff` | 콘솔 디스플레이 꺼짐 | **0** | 정지 | 해제 | 30초 후 일시 중단 | 허용 |
 | `SessionLocked` | 잠금 화면 | **0** | 정지 | 해제 | 30초 후 일시 중단 | 허용 |
-| `RemoteSession` | RDP 연결 | 이벤트 구동, 상한 10, 전환 0ms | 1분 | 켬(`policy.rdpMode = static`이면 끔) | Low | 허용 |
+| `RemoteSession` | RDP 연결 | **0**(마지막 프레임 유지) | 정지 | 해제 | 일시 중단 | 허용 |
 | `Suspended` | 시스템 절전 진입 | 0 | — | 해제 | — | 취소 |
-| `UserPaused` | 트레이 일시정지 | 0(마지막 프레임 유지) | 정지 | 해제 | Low | 보류 |
+| `UserPaused` | 트레이 일시정지 | 0(마지막 프레임 유지) | 정지 | 해제 | 일시 중단 | 보류 |
+
+**구현(1.0.5)**: `Fullscreen`, `DisplayOff`, `SessionLocked`, `RemoteSession`, `Suspended`, `UserPaused`가 동작하며, 표의 지연 시간 없이 바로 입력을 해제하고 화면을 일시 중단한다. `Occluded`, 배터리 상태, 딥슬립은 Phase 5에서 만든다.
 
 우선순위(동시 성립 시 위가 이김): `Suspended > SessionLocked > DisplayOff > Fullscreen > UserPaused > Occluded > RemoteSession > BatterySaver > OnBattery > TimeScrub > Hover > Idle`.
 
@@ -2291,8 +2296,9 @@ visibleFraction ← area(region) / area(m.rcWork)
 |---|---|
 | 프로세스 공유 | 모든 WebView가 하나의 사용자 데이터 폴더·동일 옵션 → 브라우저/GPU/유틸리티 프로세스 공유 |
 | 지연 생성 | 패널: 기동 10초 후 유휴 시 사전 생성 → 즉시 일시 중단. 설정: 열 때 생성, 닫으면 컨트롤러 `Close()` |
-| `MemoryUsageTargetLevel` | 상호작용 중 Normal, 유휴 60초·가림·RDP·절전 모드에서 Low |
-| `TrySuspendAsync` | 숨겨진 패널(5분 유휴), `DisplayOff`·`SessionLocked`(30초), `Fullscreen`(10초). 메시지를 보내기 전 반드시 `Resume()` |
+| `MemoryUsageTargetLevel` | **사용하지 않음**(1.0.5). `TrySuspendAsync`와 함께 쓰지 않는다. 일시 중단한 화면의 메모리는 브라우저가 스스로 줄인다. 시험이 코드에 이 속성이 없는지 확인한다 |
+| `TrySuspendAsync` | 닫은 패널과 §8.2의 쉬는 상태 전부. 먼저 `IsVisible = false`로 숨겨야 하고, 메시지를 보내기 전 반드시 `Resume()` |
+| 처음 보이는 상태 | 숨은 창 안에서 만든 WebView는 숨은 채로 시작하고 창을 보여도 바뀌지 않는다(실측). 만든 직후 `IsVisible`을 껐다 켠다 |
 | GPU 해제 | `host.lifecycle { phase: "releaseGpu" }` → UI가 RT·텍스처·지오메트리 dispose + `WEBGL_lose_context.loseContext()` → 게임에 VRAM 반환(GTX 1050 2GB 환경에서 중요) |
 | 딥슬립 | 전체화면 5분 지속 → 모든 컨트롤러 폐기(브라우저 프로세스 종료). 레이어 창은 마지막 프레임 스냅샷 비트맵(1080p 약 8MB)을 GDI로 표시. 복귀 시 재생성(Est. 1~2초) |
 | JS 힙 | 레이어 ≤ 48MB. 프레임 루프 내 할당 금지(사전 할당 `Float32Array`/`Float64Array`, 객체 풀). 타임 머신 전 구간 데이터(약 11.5MB)는 실시간 복귀 10분 후 해제 |
@@ -2421,6 +2427,16 @@ FrameNavigationStarting : 항상 Cancel (iframe 금지)
 
 ## 9.1 디렉터리 트리
 
+**구현(1.0.5)**: 바탕화면 통합 부분의 실제 구성은 아래와 같고, 그 아래의 트리는 처음 계획이다.
+
+| 폴더 | 내용 |
+|---|---|
+| `src/SystemBG.Desktop` | 결합(`Binding`), 아이콘 지도(`Icons`), 배치(`Layout`), 입력(`Input`), 정책(`Policy`), 잠금 파일과 복원(`Guard`). 바탕화면과 전역 입력을 건드리는 코드는 모두 여기에 둔다 |
+| `src/SystemBG.App` | 상주 프로그램: 레이어 창과 패널 창, WebView2 수명, 트레이, 명령줄, 자체 점검 |
+| `src/SystemBG.Guardian` | 감시 프로그램 |
+| `src/SystemBG.Host` | 읽기 전용 관찰과 진단, 상주 서비스 조립, 잠근 WebView2 설정(`UiWebView`) |
+
+런타임 데이터 폴더의 화면 자료는 `webview2\desktop`, 마지막 화면은 `run\snapshot.png`다.
 ```
 System_BG/
 ├─ SystemBG.sln                          전체 C# 프로젝트 솔루션
@@ -3622,13 +3638,18 @@ public interface IPowerPolicyMonitor : IDisposable
 
 ### 9.5.8 Host 명령줄 인터페이스
 
+1.0.5부터 상주 프로그램은 `SystemBG.App.exe`이고, `--diag`는 읽기 전용 진단 프로그램 `SystemBG.exe`에 남아 있다. 이미 실행 중일 때 다시 실행하면 안내만 하고 끝낸다.
+
 | 인자 | 동작 |
 |---|---|
 | (없음) | 정상 기동. 이미 실행 중이면 기존 인스턴스에 "설정 열기" 전달 후 종료 |
 | `--autostart` | 로그온 자동 시작. 셸 준비(`Progman` + 3초) 대기 후 기동 |
 | `--recovered` | Guardian이 크래시 후 재기동. 낡은 잠금 정리 우선 |
-| `--restore` | Host 기동 없이 바탕화면 복원만 수행 후 종료 |
-| `--quit` / `--settings` | 실행 중 인스턴스에 제어 파이프로 전달 |
+| `--restore` | 실행 중이면 끝내고 바탕화면 복원만 수행 후 종료. `--reapply-wallpaper`를 붙이면 등록된 배경 그림도 다시 읽는다 |
+| `--quit` | 실행 중 인스턴스에 이름 있는 이벤트로 종료를 요청 |
+| `--settings` | 설정 창과 함께 Phase 5에서 추가 |
+| `--no-guardian`, `--no-webgl` | 감시 프로그램 없이 실행 / 2D로 그림 |
+| `--self-test <폴더>` | 화면 밖의 가짜 바탕화면에서 전체 흐름을 점검하고 결과와 그림을 저장. 실제 바탕화면과 전역 입력은 쓰지 않음 |
 | `--safe-mode` | 레이어·입력 없이 트레이만 |
 | `--no-input` | 상호작용 끄고 기동(진단) |
 | `--diag <layer\|input\|icons\|ephem\|status\|policy\|all>` | 진단 정보를 JSON으로 표준 출력 후 종료 |
@@ -3828,22 +3849,26 @@ dotnet run --project src/SystemBG.Host -- --diag ephem --utc 2026-12-26T00:00:00
 
 **태스크 체크리스트**
 
-- [ ] `Win32Window` 기반 클래스, `BroadcastSinkWindow`, `WinEventHook`, CsWin32 API 목록
-- [ ] `DesktopProbe`(§3.2.2) + `DesktopBinding` 모델, 빌드 번호 로깅
-- [ ] `LayerWindow`: 생성 절차·스타일·삽입·Z-order(F1/F2/F3)
-- [ ] `PixelVerifier` + UI 검증 마커
-- [ ] `BindingStateMachine` + `ShellWatcher`(TaskbarCreated, Explorer 프로세스 대기) + 백오프
-- [ ] `LayerHealthChecker`(H1~H7)와 수리 순서
-- [ ] `MonitorTopology`(EDID 키·diff), DPI 처리, `layout.monitors` 3모드
-- [ ] `TaskbarProbe`, `SafeZoneCalculator`(아이콘 띠는 Phase 4에서 연결, 여기서는 작업 표시줄만)
-- [ ] 스레드 모델: T-Layer / T-UI 분리, `Watchdog`
-- [ ] `WebViewEnvironmentFactory`(사용자 데이터 폴더·브라우저 인자), `WebViewHost`(컨트롤러 수명, Bounds, 설정 표), 기본 보안 가드
-- [ ] `DesktopRestorer`, `LayerLockFile`, `ShutdownCoordinator`, `CrashHandlers`
-- [ ] Guardian: 감시 루프, 복원, 크래시 루프 가드, 안전 모드 플래그, 덤프 환경 변수
-- [ ] 단일 인스턴스 뮤텍스 + 제어 파이프(`--quit`, `--restore`, `--settings`)
+아래 `[x]`는 코드와 자동 시험(단위 시험, 화면 밖 자체 점검)을 마쳤다는 뜻이다. 실제 바탕화면 확인은 완료 기준에서 따로 하며 절차는 [PHASE2_4_RESULTS.md](PHASE2_4_RESULTS.md)에 있다.
+
+- [x] 창 클래스(`LayerWindow`, `PanelWindow`, `NoticeWindow`), 포그라운드 변경 감시. Win32 선언은 CsWin32 대신 `DesktopNative.cs`에 직접 둠
+- [x] `DesktopProbe`(§3.2.2) + `DesktopBinding` 모델, 빌드 번호 로깅
+- [x] `LayerWindow`: 생성 절차·스타일·삽입·Z-order(F1/F2/F3)
+- [ ] `PixelVerifier` + UI 검증 마커(지금은 창 순서와 스타일만 검사한다)
+- [x] `BindingStateMachine` + `ShellWatcher`(TaskbarCreated, Explorer 프로세스 대기) + 백오프
+- [x] `LayerHealthChecker`: 창의 존재, 부모, 순서, 스타일, 자리를 5초마다 검사하고 수리
+- [x] `MonitorTopology`(장치 이름 기준. EDID 키는 없음), DPI 처리, `layout.monitors` 3모드
+- [x] `TaskbarProbe`, `SafeZoneCalculator`
+- [x] 스레드 모델: UI 스레드 하나(§2.6), `Watchdog`
+- [x] `WebViewEnvironmentFactory`(사용자 데이터 폴더·브라우저 인자), `WebViewHost`(컨트롤러 수명, Bounds, 설정 표), 기본 보안 가드
+- [x] `DesktopRestorer`, `LayerLockFile`, 정상 종료 순서
+- [x] Guardian: 감시 루프, 복원, 크래시 루프 가드, 안전 모드 플래그
+- [ ] Guardian: 덤프 환경 변수, Native AOT 게시
+- [x] 단일 인스턴스 뮤텍스 + 종료 요청(`--quit`, `--restore`). `--settings`는 Phase 5
+- [x] Phase 1 상주 서비스 연결: 갱신 스케줄러, 캐시 정리(유휴 시), 시계 변경 감지
 - [ ] 타 라이브 배경화면 앱 충돌 감지(§3.8)
 - [ ] `Restore-Desktop.ps1`: 잔재 창 탐색, 배경 재적용, `-WhatIf`, Run 키 제거 옵션
-- [ ] 테스트: T-LAY-001~007
+- [x] 테스트: 상태 머신, 결합 순서, 복원, 감시, 배치의 단위 시험과 `--self-test`
 
 **완료 기준(DoD)**
 
@@ -3875,7 +3900,7 @@ pwsh tools/Restore-Desktop.ps1 -WhatIf
 | Windows 업데이트로 토폴로지 변경 | 구조 기반 탐지 + Degraded 상태 + 정적 스냅샷 모드(Phase 6에서 완성) |
 | 잔상 | `[V-17]` 결과대로 복원 단계 구성, Guardian·잠금 파일·수동 스크립트 |
 | 크래시 루프 | 10분 3회 한도 → 안전 모드 |
-| 롤백 | 트레이 "종료" 또는 `SystemBG.exe --quit` → 자동 복원. 실패 시 `Restore-Desktop.ps1`. 설치 전이므로 잔여물은 `%LOCALAPPDATA%\SystemBG` 폴더뿐 |
+| 롤백 | 트레이 "끝내기" 또는 `SystemBG.App.exe --quit` → 자동 복원. 실패 시 `Restore-Desktop.ps1`. 설치 전이므로 잔여물은 `%LOCALAPPDATA%\SystemBG` 폴더뿐 |
 
 ## 10.4 Phase 3 — 렌더링 엔진
 
@@ -3956,22 +3981,24 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Report out/idle.json
 
 **태스크 체크리스트**
 
-- [ ] `SpscRingBuffer` + 단위 테스트(유실·순서·포화)
-- [ ] `RawInputSource`(스택 버퍼, 버튼 스왑, 이동 솎기), `LowLevelHookSource`(폴백), `InputSelfTest`
-- [ ] `GateChain` G0~G5, `DesktopSurfaceGate`(핸들 캐시·느린 경로), 작업 표시줄·피크 영역 제외
-- [ ] `FolderViewIconGuard` + `IconOccupancyMap`(격자 해시) + `IconMapInvalidator`(SHChangeNotify 등) + `UiaCalibrator`
-- [ ] `LvmHitTestIconGuard`(옵트인, 설정 UI에 경고 문구), `ModifierOnlyGuard`
-- [ ] 아이콘 띠 → `SafeZoneCalculator` 연결, 아이콘 사각형 → `host.layout.sync`
-- [ ] `HitTester`, `ClusterResolver`
-- [ ] `PointerStateMachine`: 전이표(§4.7.3) 그대로 표 기반 구현 + 표 기반 테스트
-- [ ] 툴팁 배치 계산(Host) + `Tooltip.tsx`, `HighlightRing.tsx`, 호버 확대·글로우
-- [ ] `PanelWindow`(스타일·DWM 속성·DPI), `PanelPlacement`, 사전 워밍·일시 중단, 라이트 디스미스 규칙
-- [ ] 패널 UI: 헤더, 텔레메트리(1Hz), 궤도 미니 다이어그램(SVG)·이심률 막대·경사 게이지, 물리 제원, 위성(위성계 다이어그램), 탐사·관측, 출처
-- [ ] `ClusterPicker`, 선택 동기화 → 궤도 포커스
+아래 `[x]`는 코드와 자동 시험(단위 시험, 화면 밖 자체 점검)을 마쳤다는 뜻이다. 실제 바탕화면 확인은 완료 기준에서 따로 하며 절차는 [PHASE2_4_RESULTS.md](PHASE2_4_RESULTS.md)에 있다.
+
+- [x] 입력 대기열 + 단위 테스트(유실·순서·포화)
+- [x] `RawInputSource`(기본), `LowLevelHookSource`(설정 `interaction.inputBackend = llhook`일 때만), 입력이 끊기면 다시 등록
+- [x] `GateChain`: 커서 아래의 창이 바탕화면일 때만 반응
+- [x] `FolderViewIconGuard` + `IconOccupancyMap`(격자 해시) + `IconMapInvalidator`(SHChangeNotify 등) + `UiaCalibrator`
+- [x] `ModifierOnlyGuard`. `lvmHitTest`는 Explorer의 메모리를 다뤄야 해서 만들지 않고 UIA로 대신한다
+- [x] 아이콘 띠 → `SafeZoneCalculator` 연결, 아이콘 사각형 → `host.layout.sync`
+- [x] `HitTester`, `ClusterResolver`
+- [x] `PointerStateMachine`: 전이표(§4.7.3) 그대로 표 기반 구현 + 표 기반 테스트
+- [x] 툴팁 배치(화면이 아이콘을 피해 계산), 확대 구체, 선택 고리
+- [x] `PanelWindow`(스타일·DWM 속성·DPI), `PanelPlacement`, 사전 워밍·일시 중단, 라이트 디스미스 규칙
+- [ ] 패널 UI(수치와 탐사 기록은 됐고 다이어그램과 막대는 아직 없음): 헤더, 텔레메트리(1Hz), 궤도 미니 다이어그램(SVG)·이심률 막대·경사 게이지, 물리 제원, 위성(위성계 다이어그램), 탐사·관측, 출처
+- [x] `ClusterPicker`, 선택 동기화
 - [ ] `ExternalLinkOpener`(링크 ID·허용 목록), 클립보드 복사
 - [ ] 입력 지연 계측(히스토그램 → `--diag input`), 드롭 카운터, 장애 모드 처리(§4.11)
 - [ ] `DesktopRegression.ps1`: UIA로 아이콘 선택·더블클릭 실행·드래그 이동·러버밴드·컨텍스트 메뉴·이름 바꾸기 자동 검증(앱 on/off 비교)
-- [ ] 테스트: T-INP-001~007, T-UI-001, T-UI-002, T-SEC-003
+- [x] 테스트: 포인터 상태 머신, 히트테스트, 아이콘 지도, 역할별 IPC 권한의 단위 시험과 `--self-test`
 
 **완료 기준(DoD)**
 
@@ -4471,7 +4498,7 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | 증상 | 원인 후보 | 진단 | 복구 절차 |
 |---|---|---|---|
 | 배경이 원래 Windows 배경 그대로(레이어 안 보임) | 바인딩 실패, 토폴로지 미지원, 타 배경화면 앱에 가려짐, 정책 숨김 | `--diag layer`의 `state`·`topology`·`H1~H7`. 로그 `layer.bind.fail`, `layer.conflict`, `policy.state` | ① 트레이 "바탕화면 복구" ② 타 라이브 배경화면 앱 종료 ③ "바탕 화면 배경 이미지 표시" 켜기 ④ Degraded가 지속되면 정적 스냅샷 모드 승인 |
-| 종료 후에도 태양계 화면이 남음(잔상) | 비정상 종료, 복원 단계 실패 | `run\layer.lock` 존재 여부, `layer.restore` 로그 | ① `SystemBG.exe --restore` ② `tools\Restore-Desktop.ps1` ③ 설정 → 개인 설정에서 배경 다시 선택 ④ Explorer 재시작 |
+| 종료 후에도 태양계 화면이 남음(잔상) | 비정상 종료, 복원 단계 실패 | `run\layer.lock` 존재 여부, `layer.restore` 로그 | ① `SystemBG.App.exe --restore` ② `tools\Restore-Desktop.ps1` ③ 설정 → 개인 설정에서 배경 다시 선택 ④ Explorer 재시작 |
 | Explorer 재시작 후 복구 안 됨 | `TaskbarCreated` 미수신, 셸 초기화 지연, 백오프 중 | `layer.rebind`·`shell.*` 로그, 상태 `WaitingShell`/`Backoff` | ① 30초 대기(백오프 상한) ② 트레이 "바탕화면 복구" ③ 앱 재시작 |
 | 바탕화면 아이콘 조작이 이상함 | (설계상 발생 불가) 타 프로그램 영향 가능성 | 앱을 종료한 상태에서 재현되는지 확인. `--no-input`으로 기동해 비교 | ① 앱 종료로 재현 여부 판별 ② 재현 안 되면 `--diag input`·`--diag icons` 결과와 함께 결함 보고(K1 위반 = 최우선 결함) |
 | 호버·클릭이 전혀 반응 없음 | 입력 백엔드 실패, 정책 중단, 히트 영역 미동기화, 수정자 키 설정 | `--diag input`의 `backend`·`state`·`gateRejects`, `--diag policy` | ① 트레이 "상호작용" 체크 확인, "게임 모드" 해제 ② 설정의 수정자 키 확인 ③ 앱 재시작 ④ `interaction.backend`를 반대 백엔드로 |
@@ -4599,6 +4626,7 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | 1.0.2 | 2026-12-26 | Phase 1 잔여 코어 구현 반영. 체크리스트 상태, 시계 추상화는 `TimeProvider`, 요청 간격·브레이커는 단조 시계, 조건에 막힌 갱신은 15분 뒤 재확인, 시계를 뒤로 돌린 경우의 갱신 조건과 일일 상한, 증분 정리의 전제 조건, 탐사 임무·별자리 데이터의 출처 규칙, 로그 이벤트 4종 추가. 계획에 범위가 없던 설정(`interaction.hoverDelayMs`, `layout.scale`, `policy.deepSleepMinutes`, `policy.batteryFpsCap`)은 `settings.schema.json`에 임시 범위를 두었고 해당 화면 단계에서 확정한다 |
 | 1.0.3 | 2026-12-27 | 거리 기본값을 실제 선형으로, 천체 크기를 실제 상호 비율로 변경(ADR-008, §6.1.2, §6.5.1, §6.5.2). 확대·이동, 확대 구체(§7.1), WebGL2 본체 렌더러와 표면 지도(§6.7) 추가. 설정 `view.bodySize`, `layers.sunTrueSize` 추가 |
 | 1.0.4 | 2026-12-27 | Phase 0 실측 반영. 레이어 창 생성 순서를 `SetParent` → `WS_EX_LAYERED`로 바로잡고 다시 그리기와 `supportedOS`를 필수로 명시(§3.1.2, §3.3, §3.5.1). 아이콘 위치의 자동 오프셋 보정과 UIA 핸들 규칙(§4.6.1). VRAM 목표를 WebView2 기본 비용을 포함한 유휴 320MB · 활성 384MB로, V-15 준비 시간을 새 프로필 600ms · 재실행 400ms로 조정(NFR-02, §8.1, V-15, V-16). 4K의 VRAM 목표는 실측 자료가 없어 삭제했고 재면서 정한다. GPU 업로드 뒤 디코딩 버퍼를 버리는 규칙(§8.3) |
+| 1.0.5 | 2026-12-27 | Phase 2와 Phase 4 구현 반영. 상주 프로그램은 `SystemBG.App.exe`(§9.1, §9.5.8). UI 스레드 하나와 공유 환경(§2.6), 배경 설정을 바꾸지 않는 폴백(§3.2.4), 쉬는 상태의 동작과 `MemoryUsageTargetLevel` 제외(§8.2, §8.3), 숨은 창 안의 WebView 표시 상태(§8.3), Guardian 시작 방식(ADR-011, §3.7.3). 원격 데스크톱에서는 그리지 않도록 변경. 체크리스트 상태를 갱신했고 실제 바탕화면 확인은 [PHASE2_4_RESULTS.md](PHASE2_4_RESULTS.md)의 절차로 남아 있다 |
 
 Phase 0 결과로 `[V-nn]` 가정이 바뀌면 해당 절을 고치고 1.0.x로 올린다. Phase 종료 게이트마다 예산표(§8.1)의 "목표"를 실측값과 나란히 기록한다.
 

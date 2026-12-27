@@ -2,7 +2,7 @@
 
 태양계의 실제 위치를 보여 주는 Windows 배경화면. 전체 설계는 [구현 계획서](docs/IMPLEMENTATION_PLAN.md)에 있다.
 
-지금은 1단계의 로컬 코어와 독립 창 프리뷰가 있다. 코어는 천체·탐사 임무·별자리 카탈로그, SQLite 저장소와 설정, JPL Horizons 클라이언트와 갱신 예약, 보간, 케플러 폴백, 시뮬레이션 시계, 로그다. 바탕화면 결합과 상주 모드는 아직 없어서 갱신 예약과 캐시 정리는 자동으로 돌지 않는다.
+바탕화면 아이콘 뒤에 태양계를 띄우는 상주 프로그램, 독립 창 프리뷰, 그 바탕이 되는 로컬 코어(카탈로그, SQLite 저장소, JPL Horizons 클라이언트, 보간, 케플러 폴백, 로그)가 있다. 상주 프로그램은 자동 시험만 마쳤고, 실제 바탕화면에서 확인할 절차는 [바탕화면 통합 결과](docs/PHASE2_4_RESULTS.md)에 있다.
 
 ## 구성
 
@@ -12,7 +12,10 @@
 | `src/SystemBG.Ephemeris` | 시각계, 시뮬레이션 시계, 시계 변경 감지, 케플러 전파, Horizons 클라이언트, 갱신 예약, Hermite 보간, 소스 선택 |
 | `src/SystemBG.Data` | SQLite 마이그레이션, 저장소, 설정, 캐시 보존 정책, 카탈로그 검증·가져오기 |
 | `src/SystemBG.Ipc` | 화면과 주고받는 메시지의 검증과 화면 세션 |
-| `src/SystemBG.Host` | 실행 파일(현재는 진단 명령만) |
+| `src/SystemBG.App` | 상주 프로그램: 레이어, 상세 패널, 트레이, 명령줄, 자체 점검 |
+| `src/SystemBG.Desktop` | 바탕화면 결합과 복원, 아이콘 지도, 전역 입력, 쉬는 정책 |
+| `src/SystemBG.Guardian` | 비정상 종료 때 바탕화면을 되돌리고 다시 시작하는 감시 프로그램 |
+| `src/SystemBG.Host` | 읽기 전용 진단 명령, 상주 서비스 조립, 공통 WebView2 설정 |
 | `src/SystemBG.Preview` | 독립 창 렌더링 프리뷰(WebView2) |
 | `src/ui` | 화면: 스케일, 투영, 궤도, 히트테스트, 툴팁, 상세 패널 |
 | `tools/PoC/DesktopProbe` | 바탕화면 결합과 전역 입력을 직접 시험하는 도구([결과와 명령](docs/PHASE0_RESULTS.md)) |
@@ -30,8 +33,19 @@
 
 테스트는 네트워크를 쓰지 않는다. Horizons 응답은 `tests/fixtures/horizons`에 저장된 실제 응답이다.
 
-## 렌더링 프리뷰
+## 바탕화면에서 실행
 
+```powershell
+$env:DOTNET_ROOT = "$PWD\.dotnet"   # .NET 10 런타임을 시스템에 설치하지 않았을 때만
+$app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
+& $app                        # 시작. 조작은 트레이 메뉴에서
+& $app --quit | Out-Host      # 끝내기
+& $app --restore | Out-Host   # 이상할 때: 끝내고 바탕화면을 원래대로
+```
+
+배경 그림 설정은 바꾸지 않는다. 전체 화면 앱, 잠금 화면, 원격 데스크톱, 화면 꺼짐에서는 전역 입력을 해제하고 그리기를 멈춘다. `--no-input`은 화면만 띄우고, `--self-test <폴더>`는 실제 바탕화면을 건드리지 않고 화면 밖에서 전체 흐름을 점검한다.
+
+## 렌더링 프리뷰
 바탕화면에 붙이지 않는 일반 창이다. 입력은 창 안의 마우스와 키보드만 쓰고, 네트워크 요청은 보내지 않는다. 캐시에 Horizons 자료가 있으면 그것을, 없으면 케플러 근사를 보여 준다.
 
 ```powershell
