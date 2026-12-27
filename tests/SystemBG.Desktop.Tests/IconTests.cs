@@ -170,6 +170,32 @@ public class IconTrackerTests
         Assert.NotNull(tracker.Calibration);
     }
 
+    /// <summary>첫 배포본에서 실제로 난 오류: UI Automation 어셈블리가 빠져 아이콘 스레드의 예외가 앱을 끝냈다.</summary>
+    [Fact]
+    public void A_missing_assembly_is_reported_once_and_never_escapes()
+    {
+        var missing = new FileNotFoundException("Could not load file or assembly 'UIAutomationClient'");
+        var source = new Source { BoundsFail = missing };
+        var reported = new List<Exception>();
+        var tracker = new IconTracker(source, reported.Add);
+
+        Assert.True(tracker.Refresh(3, 1));
+        tracker.Refresh(3, 1);
+        Assert.Equal(2, source.BoundsReads);
+        Assert.Null(tracker.Calibration);
+        Assert.True(tracker.Blocks(OnIcon));
+        Assert.False(tracker.Blocks(Open)); // 위치는 읽었으므로 태양계는 계속 조작된다
+
+        source.Fails = missing;
+        Assert.False(tracker.Refresh(3, 1));
+        Assert.True(tracker.Blocks(Open, ask: true));
+        Assert.Same(missing, Assert.Single(reported));
+
+        source.Fails = new COMException("RPC", unchecked((int)0x800706BA));
+        tracker.Refresh(3, 1);
+        Assert.Equal(2, reported.Count); // 원인이 다르면 따로 남긴다
+    }
+
     [Fact]
     public void A_failed_read_keeps_the_old_map_and_then_asks_point_by_point()
     {

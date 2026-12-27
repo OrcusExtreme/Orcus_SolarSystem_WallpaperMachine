@@ -90,7 +90,7 @@ internal sealed class DesktopApp : IDisposable
         _links = new ExternalLinks(runtime.Links, runtime.Missions.LinkOf, environment.OpenExternal, _time);
         _autostart = new Autostart(environment.RunKey, Autostart.CommandFor(Environment.ProcessPath ?? "", options.Portable));
         _sim = sources.Clock;
-        _icons = new IconTracker(environment.Icons);
+        _icons = new IconTracker(environment.Icons, ex => log.Event(LogEventLevel.Warning, "icons.fail", ex));
         _iconWorker = new IconWorker(_icons, () => _iconTarget is var t ? (t.ListView, t.Scale) : default, () => Post(OnIconsChanged));
         _world = new DesktopPointerWorld(environment.Cursor, _icons);
         _router = new PointerRouter(
@@ -172,6 +172,8 @@ internal sealed class DesktopApp : IDisposable
 
     public void Start()
     {
+        if (_safeMode)
+            _log.Event(LogEventLevel.Warning, "app.safeMode", ("crashes", _files.ReadCrashes().Count)); // 바탕화면에 아무것도 나오지 않는 이유
         bool crashed = _files.HasLock || _options.Recovered;
         if (_files.HasLock)
         {

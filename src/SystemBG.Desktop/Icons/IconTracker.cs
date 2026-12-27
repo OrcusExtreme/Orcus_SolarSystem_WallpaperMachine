@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Windows;
 using System.Windows.Automation;
 using SystemBG.Host.Desktop;
@@ -50,8 +51,10 @@ internal sealed class ShellIconSource : IIconSource
 
 /// <summary>
 /// 아이콘 위치 지도를 최신으로 유지한다. 읽기에 실패하면 지난 지도를 그대로 쓴다. 한 스레드에서만 <see cref="Refresh"/>를 부르고, 읽기는 어디서나 한다.
+/// 아이콘을 읽지 못해도 앱은 돌아야 하므로 어떤 예외도 밖으로 내보내지 않고 <paramref name="failed"/>로 알린다.
 /// </summary>
-internal sealed class IconTracker(IIconSource source)
+/// <param name="failed">읽기에 실패했을 때. 되풀이되는 실패로 기록이 넘치지 않게 예외 종류마다 한 번만 부른다. 읽은 스레드에서 부른다.</param>
+internal sealed class IconTracker(IIconSource source, Action<Exception>? failed = null)
 {
     /// <summary>이만큼 연속으로 실패하면 지도를 믿지 않고 한 점씩 묻는다.</summary>
     public const int MaxFailures = 3;
@@ -61,6 +64,7 @@ internal sealed class IconTracker(IIconSource source)
     private volatile IconMap? _map;
     private volatile int _failures;
     private CalibrationKey? _key;
+    private readonly ConcurrentDictionary<Type, bool> _reported = new();
 
     /// <summary>한 번도 읽지 못했으면 null.</summary>
     public IconMap? Map => _map;
@@ -81,9 +85,9 @@ internal sealed class IconTracker(IIconSource source)
                 Calibrate(layout, listView, scale);
             next = IconMap.Build(layout, Calibration, scale);
         }
-        catch (Exception ex) when (IsShellFailure(ex))
+        catch (Exception ex)
         {
-            // 아래에서 실패로 센다.
+            Report(ex); // 아래에서 실패로 센다.
         }
 
         if (next is null)
@@ -109,8 +113,9 @@ internal sealed class IconTracker(IIconSource source)
         {
             return source.IsIconAt(at);
         }
-        catch (Exception ex) when (IsShellFailure(ex))
+        catch (Exception ex)
         {
+            Report(ex);
             return true;
         }
     }
@@ -128,14 +133,16 @@ internal sealed class IconTracker(IIconSource source)
         {
             Calibration = IconCalibration.Fit(layout.Positions, origin, source.ReadBounds(listView), reach);
         }
-        catch (Exception ex) when (IsShellFailure(ex))
+        catch (Exception ex)
         {
-            // 위치는 읽었으므로 넉넉한 기본값으로 계속한다. 다음 갱신 때 다시 잰다.
+            Report(ex); // 위치는 읽었으므로 넉넉한 기본값으로 계속한다. 다음 갱신 때 다시 잰다.
         }
     }
 
-    /// <summary>Explorer가 끝나는 중이거나 접근성 정보가 사라졌을 때 나는 예외.</summary>
-    private static bool IsShellFailure(Exception ex) =>
-        ex is ElementNotAvailableException or System.Runtime.InteropServices.COMException or ArgumentException or InvalidOperationException
-            or TimeoutException or UnauthorizedAccessException or InvalidCastException;
+    // 여기서 UI Automation의 예외 형식으로 가르지 않는다. 그 어셈블리를 불러오지 못한 것이 원인이면 가르는 코드가 다시 실패한다.
+    private void Report(Exception ex)
+    {
+        if (_reported.TryAdd(ex.GetType(), true))
+            failed?.Invoke(ex);
+    }
 }
