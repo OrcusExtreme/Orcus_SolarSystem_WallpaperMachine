@@ -39,6 +39,7 @@ internal static class Js
         import * as caches from './render/caches.js';
         import * as controls from './view/controls.js';
         import * as timeControls from './view/time-controls.js';
+        import * as dom from './view/dom.js';
 
         const digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
         const values = new Map([...digits].map((c, i) => [c, i]));

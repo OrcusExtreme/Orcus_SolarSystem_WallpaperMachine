@@ -88,6 +88,7 @@ internal sealed class SelfTest
         await BindAsync();
         (double starting, _) = delay.Take();
         await LayoutAsync();
+        await IdleClockAsync();
         await IconReaderAsync();
         await HoverAsync();
         await PanelAsync();
@@ -293,6 +294,19 @@ internal sealed class SelfTest
         Add("태양계가 안전 영역 가운데", Math.Abs(center - ((band + 12 + 1280 - 24) / 2.0)) < 3, $"태양 x {center}");
         Add("해왕성이 작업 표시줄 위", neptune.Bottom < _desktop.Screen.Bottom - 48, $"해왕성 {neptune}");
         await CaptureAsync(View, "layer");
+    }
+
+    /// <summary>
+    /// 시계는 분까지만 보이므로 가만히 있으면 바뀌는 것이 없어야 한다. 같은 글자를 매초 다시 쓰면 눈에는 똑같지만 그때마다 화면을 새로 그린다.
+    /// </summary>
+    private async Task IdleClockAsync()
+    {
+        const string Clock = "document.getElementById('hud-date').textContent";
+        await EvalAsync(View, "(() => { window.clockWrites = 0; new MutationObserver(list => { window.clockWrites += list.length; }).observe(document.getElementById('hud-time'), { subtree: true, childList: true, characterData: true, attributes: true }); })()");
+        string before = await EvalAsync(View, Clock);
+        await Task.Delay(3000);
+        string writes = await EvalAsync(View, "window.clockWrites"), after = await EvalAsync(View, Clock);
+        Add("가만히 있으면 시계를 다시 쓰지 않음", writes == (before == after ? "0" : "1"), $"3초 동안 {writes}번, {before} → {after}"); // 분이 바뀔 때만 한 번
     }
 
     /// <summary>

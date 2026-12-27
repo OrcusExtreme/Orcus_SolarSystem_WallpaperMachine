@@ -14,6 +14,15 @@ export function element(tag, props = {}, ...children) {
   return node;
 }
 
+/** 바뀐 것만 쓴다. 같은 글자라도 다시 쓰면 브라우저가 화면을 새로 그리므로, 매초 부르는 곳에서는 가만히 있어도 CPU를 쓴다. */
+export function setText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+
+export function setClass(node, name) {
+  if (node.className !== name) node.className = name;
+}
+
 export function colorDot(color) {
   const dot = element('span', { className: 'dot' });
   dot.style.backgroundColor = color;

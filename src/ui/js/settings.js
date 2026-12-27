@@ -6,7 +6,7 @@ import { jdOfUtc } from './core/model.js';
 import { TABS } from './core/settings-model.js';
 import { clockText } from './core/timezone.js';
 import { applyAppearance, useLocale } from './view/appearance.js';
-import { byId, element } from './view/dom.js';
+import { byId, element, setClass, setText } from './view/dom.js';
 import { openPage } from './view/page.js';
 import { createState } from './view/state.js';
 import { createScrubber, createTimeControls } from './view/time-controls.js';
@@ -216,10 +216,10 @@ function paint() {
 function showTime() {
   if (!time || !state.settings) return;
   const now = state.now(), { settings } = state;
-  byId('time-text').textContent = clockText(now.utcMs, { zone: settings['display.timeZone'], format: settings['display.clockFormat'], seconds: settings['display.showSeconds'] });
+  setText(byId('time-text'), clockText(now.utcMs, { zone: settings['display.timeZone'], format: settings['display.clockFormat'], seconds: settings['display.showSeconds'] }));
   const badge = byId('time-mode');
-  badge.textContent = t(now.live ? 'hud.live' : 'hud.sim');
-  badge.className = now.live ? 'badge' : 'badge sim';
+  setText(badge, t(now.live ? 'hud.live' : 'hud.sim'));
+  setClass(badge, now.live ? 'badge' : 'badge sim');
   time.setTime(now, scrubber.active);
 }
 setInterval(showTime, 250);

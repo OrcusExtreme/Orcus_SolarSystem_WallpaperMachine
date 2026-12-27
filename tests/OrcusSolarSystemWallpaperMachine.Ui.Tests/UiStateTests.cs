@@ -201,6 +201,27 @@ public partial class UiStateTests
         Assert.InRange(r["max"]!.GetValue<double>(), 45, 50.001);
     }
 
+    [Fact]
+    public void Unchanged_text_and_class_are_not_written_again()
+    {
+        JsonNode r = Js.Run("""
+            let writes = 0, text = '–', name = 'badge';
+            const node = {
+              get textContent() { return text; }, set textContent(v) { text = v; writes++; },
+              get className() { return name; }, set className(v) { name = v; writes++; },
+            };
+            const after = act => { writes = 0; act(); return writes; };
+            return {
+              same: after(() => { dom.setText(node, '–'); dom.setClass(node, 'badge'); }),
+              changed: after(() => { dom.setText(node, '21:12'); dom.setClass(node, 'badge sim'); }),
+              text, name,
+            };
+            """);
+
+        Assert.Equal((0, 2), (r["same"]!.GetValue<int>(), r["changed"]!.GetValue<int>()));
+        Assert.Equal(("21:12", "badge sim"), (r["text"]!.GetValue<string>(), r["name"]!.GetValue<string>()));
+    }
+
     // ── 화면 파일의 문법과 안전 규칙 ──────────────────────────────
 
     public static TheoryData<string> Scripts => [.. Directory.GetFiles(Js.Root, "*.js", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(Js.Root, f).Replace('\\', '/'))];

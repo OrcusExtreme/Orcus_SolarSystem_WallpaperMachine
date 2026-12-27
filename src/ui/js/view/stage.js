@@ -10,7 +10,7 @@ import { blendScales, createScale } from '../core/scale.js';
 import { clockText } from '../core/timezone.js';
 import { createScene } from '../render/scene.js';
 import { applyAppearance, useLocale } from './appearance.js';
-import { byId } from './dom.js';
+import { byId, setClass, setText } from './dom.js';
 import { createLabels, createTooltip, updateRing } from './overlays.js';
 import { createState } from './state.js';
 
@@ -224,18 +224,18 @@ export function createStage({ page, monitorId, area = wholeView, on = {} }) {
 
   function updateTime() {
     const time = state.now(), { settings } = state;
-    byId('hud-date').textContent = clockText(time.utcMs, {
+    setText(byId('hud-date'), clockText(time.utcMs, {
       zone: settings['display.timeZone'], format: settings['display.clockFormat'], seconds: settings['display.showSeconds'],
-    });
+    }));
     const badge = byId('hud-mode');
-    badge.textContent = t(time.live ? 'hud.live' : 'hud.sim');
-    badge.className = time.live ? 'badge' : 'badge sim';
+    setText(badge, t(time.live ? 'hud.live' : 'hud.sim'));
+    setClass(badge, time.live ? 'badge' : 'badge sim');
     on.time?.(time);
   }
 
   function updateScaleText(distance, size) {
-    const lines = [[byId('hud-distance'), distance], [byId('hud-size'), size]];
-    for (const [node, text] of lines) if (node.textContent !== text) node.textContent = text;
+    setText(byId('hud-distance'), distance);
+    setText(byId('hud-size'), size);
   }
 
   function updateSource() {
