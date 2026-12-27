@@ -194,6 +194,92 @@ public sealed class ScriptTests : IDisposable
         }
     }
 
+    private static readonly string SetupName = $"SystemBG-{typeof(Core.AppPaths).Assembly.GetName().Version!.ToString(3)}-win-x64-Setup";
+
+    private string OutDir => Path.Combine(_dir, AwkwardFolder);
+
+    /// <summary>쓰던 포터블 배포본. 포터블에만 쓰는 파일과 사용자 자료가 들어 있다.</summary>
+    private string FakePackage()
+    {
+        string package = Path.Combine(_dir, "pack [2]");
+        foreach (string file in new[]
+        {
+            "SystemBG.Guardian.exe", "Restore-Desktop.cmd", @"ui\data\kept.json", @"seed\seed.db", // 넣을 파일. 안쪽의 data는 앱의 것이다
+            "portable.flag", "README.txt", "Remove-SystemBG.cmd", "Remove-SystemBG.ps1", @"data\data\app.db", @"data\logs\a.log",
+        })
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(package, file))!);
+            File.WriteAllText(Path.Combine(package, file), "x");
+        }
+
+        Directory.CreateDirectory(Path.Combine(package, "empty"));
+        File.Copy(typeof(Core.AppPaths).Assembly.Location, Path.Combine(package, "SystemBG.App.exe")); // 버전이 적힌 아무 실행 파일
+        return package;
+    }
+
+    private Task<(int Exit, string Output)> BuildInstaller(params string[] arguments) =>
+        PowerShell(["-File", Repo.PathOf("scripts", "build-installer.ps1"), "-OutDir", OutDir, .. arguments]);
+
+    /// <summary>표시 파일이 섞이면 설치본이 포터블로 바뀌어 프로그램 폴더에 자료를 쓴다.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_installer_gets_no_portable_files(bool seed)
+    {
+        var (exit, output) = await BuildInstaller(["-PackageDir", FakePackage(), "-StageOnly", .. seed ? ["-IncludeSeed"] : Array.Empty<string>()]);
+
+        Assert.True(exit == 0, output);
+        string stage = Path.Combine(OutDir, SetupName + ".stage");
+        string[] expected = ["Restore-Desktop.cmd", .. seed ? [@"seed\seed.db"] : Array.Empty<string>(), "SystemBG.App.exe", "SystemBG.Guardian.exe", @"ui\data\kept.json"];
+        Assert.Equal(expected, Directory.EnumerateFiles(stage, "*", SearchOption.AllDirectories).Select(p => Path.GetRelativePath(stage, p)).Order(StringComparer.OrdinalIgnoreCase));
+        Assert.False(Directory.Exists(Path.Combine(stage, "data")));
+        Assert.False(Directory.Exists(Path.Combine(stage, "empty")));
+    }
+
+    /// <summary>Inno Setup 대신 넣은 파일의 수만큼 적고 결과 파일을 만드는 가짜 컴파일러.</summary>
+    private string FakeCompiler(string extra = "")
+    {
+        string compiler = Path.Combine(_dir, "iscc.cmd");
+        string lines = string.Concat(Enumerable.Repeat("@echo    Compressing: x\r\n", 4));
+        File.WriteAllText(compiler, $"@if \"%~1\"==\"--version\" (echo 7.0.0& exit /b 0)\r\n{lines}{extra}@echo x>\"%~dp0{AwkwardFolder}\\{SetupName}.exe\"\r\n@exit /b 0\r\n");
+        return compiler;
+    }
+
+    [Fact]
+    public async Task The_installer_hash_replaces_the_old_one()
+    {
+        string sums = Path.Combine(OutDir, "SHA256SUMS.txt");
+        Directory.CreateDirectory(OutDir);
+        File.WriteAllLines(sums, ["00  other.zip", $"11  {SetupName}.exe"]);
+
+        var (exit, output) = await BuildInstaller("-PackageDir", FakePackage(), "-Iscc", FakeCompiler());
+
+        Assert.True(exit == 0, output);
+        string hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(OutDir, SetupName + ".exe"))));
+        Assert.Equal(["00  other.zip", $"{hash}  {SetupName}.exe"], File.ReadAllLines(sums));
+        Assert.False(Directory.Exists(Path.Combine(OutDir, SetupName + ".stage")));
+    }
+
+    /// <summary>ISCC는 경고를 표준 오류로만 보내고 종료 코드 0으로 끝난다.</summary>
+    [Fact]
+    public async Task A_compiler_warning_fails_the_installer()
+    {
+        var (exit, output) = await BuildInstaller("-PackageDir", FakePackage(), "-Iscc", FakeCompiler("@echo Warning: deprecated 1>&2\r\n"));
+
+        Assert.True(exit == 1, output);
+        Assert.Contains("Warning: deprecated", output, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(OutDir, "SHA256SUMS.txt")));
+    }
+
+    [Fact]
+    public async Task The_installer_needs_a_package_first()
+    {
+        var (exit, output) = await BuildInstaller();
+
+        Assert.True(exit == 1, output);
+        Assert.Contains("publish-portable.ps1", output, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Restore_passes_the_wallpaper_option()
     {

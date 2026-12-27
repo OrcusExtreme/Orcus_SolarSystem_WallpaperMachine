@@ -41,6 +41,8 @@ if (Test-Path $dotnet) { $env:DOTNET_ROOT = Split-Path $dotnet } else { $dotnet 
 
 "1/6 게시: $name"
 if (Test-Path $package) { Remove-Item $package -Recurse -Force }
+$setup = Join-Path $OutDir "$name-Setup.exe" # 앞선 배포본으로 만든 설치 프로그램이 새 배포본과 섞이지 않게 한다
+if (Test-Path $setup) { Remove-Item $setup }
 $build = Join-Path $repo 'artifacts\build' # 개발용 bin, obj와 섞이지 않게 따로 짓는다
 if (Test-Path $build) { Remove-Item $build -Recurse -Force }
 & $dotnet publish (Join-Path $repo 'src\SystemBG.App') -c Release -r win-x64 --self-contained true --artifacts-path $build -o $package `
