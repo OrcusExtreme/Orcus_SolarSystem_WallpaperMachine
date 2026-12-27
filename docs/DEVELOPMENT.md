@@ -16,7 +16,8 @@
 | `src/SystemBG.Host` | 읽기 전용 진단 명령, 상주 서비스 조립, 공통 WebView2 설정 |
 | `src/SystemBG.Preview` | 독립 창 렌더링 프리뷰(WebView2) |
 | `src/ui` | 화면: 스케일, 투영, 궤도, 히트테스트, 툴팁, 상세 패널, 설정 |
-| `scripts` | 배포본 만들기, 성능과 클릭 측정, 배포본에 넣는 복구·제거 스크립트 |
+| `scripts` | 배포본과 설치 프로그램 만들기, 성능과 클릭 측정, 배포본에 넣는 복구·제거 스크립트 |
+| `installer` | 설치 프로그램의 Inno Setup 7 스크립트 |
 | `tools/PoC/DesktopProbe` | 바탕화면 결합과 전역 입력을 직접 시험하는 도구([결과와 명령](PHASE0_RESULTS.md)) |
 | `tools/CatalogBuilder` | 출처 자료에서 카탈로그, 표면 지도, 시드 DB(선택), 테스트 픽스처 생성 |
 | `catalog`, `contracts` | 생성된 카탈로그, 플러그인 예제, JSON 스키마 |
@@ -58,7 +59,20 @@ $app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
 | `--self-test <폴더> --clicks <횟수>` | 화면 밖에서 클릭을 되풀이하며 놓친 클릭과 늘어나는 자원을 잼 |
 | `--self-test <폴더> --idle <초>` | 화면 밖에서 화면만 띄우고 기다림 |
 
-배포본 만들기, 성능 측정, 병합 전 점검은 [배포 점검표](RELEASE_CHECKLIST.md)에 있다.
+성능 측정과 병합 전 점검은 [배포 점검표](RELEASE_CHECKLIST.md)에 있다.
+
+## 배포본과 설치 프로그램
+
+```powershell
+.\scripts\publish-portable.ps1 -SelfTest   # 포터블 폴더와 ZIP
+.\scripts\build-installer.ps1              # 그 폴더로 Setup.exe. Inno Setup 7이 필요함
+```
+
+- 설치본과 포터블은 같은 실행 파일이다. 옆에 `portable.flag`가 있으면 포터블로 동작하고, 없으면 설정과 자료를 `%LOCALAPPDATA%\SystemBG`에 둔다(`AppPaths`). 그래서 `build-installer.ps1`은 이 파일과 `data` 폴더를 빼고, `SystemBG.iss`는 둘 중 하나라도 섞여 있으면 컴파일을 멈춘다.
+- `SystemBG.iss`는 자동 시작 명령, 뮤텍스 이름, WebView2 확인 방법을 앱과 따로 적어 둔다. 앱에서 바꾸면 함께 고친다. 앞의 둘은 `InstallerTests`가 대조한다.
+- 업그레이드는 새 파일을 덮어쓰기만 한다. 파일을 없애거나 이름을 바꾼 판에서는 `[InstallDelete]`로 옛 파일을 지운다.
+
+옵션, 서명, 시험 절차는 [배포 점검표](RELEASE_CHECKLIST.md#설치-프로그램)에 있다.
 
 ## 렌더링 프리뷰
 

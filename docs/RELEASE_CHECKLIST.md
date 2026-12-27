@@ -1,6 +1,6 @@
 # 배포 점검표
 
-포터블 배포본을 만들고 확인하는 절차와, `main`에 합치거나 배포하기 전에 볼 목록이다. 마지막으로 확인한 날은 2026-12-27, 브랜치는 `feat/phase6-release`다.
+포터블 배포본과 설치 프로그램을 만들고 확인하는 절차와, `main`에 합치거나 배포하기 전에 볼 목록이다. 마지막으로 확인한 날은 2026-12-27, 브랜치는 `feat/phase6-release`다.
 
 ## 상태 요약
 
@@ -10,6 +10,7 @@
 | 2·4단계의 실제 바탕화면 확인 | 사용자가 확인함([결과](PHASE2_4_RESULTS.md)). V-18 등 일부는 PENDING_MANUAL |
 | 5단계의 실제 바탕화면 확인 | PENDING_MANUAL([절차](PHASE5_RESULTS.md#직접-확인하는-절차)) |
 | 배포본의 실제 바탕화면 실행 | 사용자가 확인함. [고친 배포본](#배포본에서만-난-문제)이 바탕화면에 붙어 계속 실행되고 `--restore`로 정상 복원됨. 자동 시작, 제거, .NET이 없는 PC는 PENDING_MANUAL |
+| 설치 프로그램 | 컴파일과 정적 점검 통과. 실제 설치, 업그레이드, 제거는 PENDING_MANUAL([절차](#설치-프로그램-시험)) |
 | 실제 바탕화면의 성능 측정 | PENDING_MANUAL |
 | 코드 서명 | 하지 않음 |
 | 1900~2100년 전체 시드 DB | v0.1.0에는 넣지 않기로 함([이유와 영향](#시드-db)) |
@@ -55,6 +56,58 @@ Expand-Archive artifacts\publish\SystemBG-0.1.0-win-x64.zip $try
 reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v SystemBG   # 켰으면 경로와 --autostart, 껐으면 찾을 수 없다고 나옴
 ```
 
+### 설치 프로그램
+
+[Inno Setup 7](https://jrsoftware.org/isdl.php)이 필요하다. 위에서 만든 폴더를 그대로 쓰므로 `publish-portable.ps1`을 먼저 실행한다. 배포본을 다시 만들면 앞서 만든 Setup.exe는 지워진다.
+
+```powershell
+.\scripts\build-installer.ps1
+```
+
+`artifacts\publish`에 `SystemBG-0.1.0-win-x64-Setup.exe`가 생기고 `SHA256SUMS.txt`에 한 줄이 더해진다.
+
+| 옵션 | 뜻 |
+|---|---|
+| `-IncludeSeed` | 전체 시드 DB도 넣음. `publish-portable.ps1 -IncludeSeed`로 만든 배포본이 필요함. v0.1.0에는 쓰지 않는다 |
+| `-StageOnly` | 컴파일하지 않고 넣을 파일만 모음. Inno Setup이 없어도 됨 |
+| `-SignCommand <명령>` | 서명([아래](#서명)) |
+| `-PackageDir <폴더>`, `-OutDir <폴더>`, `-Iscc <경로>` | 배포본의 위치 / 결과 위치 / 컴파일러의 위치 |
+
+포터블에만 쓰는 `portable.flag`, `data`, `README.txt`, `Remove-SystemBG`는 넣지 않는다. 컴파일러가 경고를 하나라도 내거나, 든 파일의 수가 넣으려던 수와 다르면 실패한다. 폴더 이름의 빈칸, 괄호, `[ ]`는 문제없다.
+
+설치 프로그램은 다음과 같이 동작한다.
+
+- 관리자 권한 없이 현재 사용자에게만 설치한다. x64 Windows 11이 아니거나 WebView2 런타임이 없으면 멈춘다.
+- 포터블 폴더와 `%LOCALAPPDATA%\SystemBG`에는 설치하지 않는다. 앞의 것은 설치본이 포터블로 동작하게 되고, 뒤의 것은 제거할 때 자료와 섞인다.
+- 다시 설치할 때 자동 시작 체크는 지난번에 고른 값이 아니라 지금 상태를 따른다.
+- 제거할 때는 `--restore`를 먼저 실행한다. 앱이 끝나지 않으면 아무것도 지우지 않고 멈춘다. 자동 시작 항목은 이 설치본을 가리킬 때만 지운다.
+
+### 설치 프로그램 시험
+
+실제로 설치하지는 않았으므로 모두 PENDING_MANUAL이다. 이미 `%LOCALAPPDATA%\SystemBG`에 자료가 있으면 설치본이 이어서 쓴다. 포터블이 실행 중이면 먼저 끝낸다.
+
+| 순서 | 할 일 | 합격 기준 |
+|---|---|---|
+| 1 | 설치. 자동 시작을 켠 채로 둠 | 관리자 권한을 묻지 않음. 시작 메뉴에 System BG와 "System BG 바탕화면 복원"이 생김. 아래 확인에서 `portable.flag`는 False, `Run` 값은 설치한 경로와 `--autostart` |
+| 2 | 시작 메뉴에서 실행 | 아이콘 뒤에 태양계가 보이고, 설정 → 일반의 자동 시작이 켜져 있음. 프로그램 폴더에 `data`가 생기지 않음 |
+| 3 | 시작 메뉴의 "System BG 바탕화면 복원" | 앱이 끝나고 원래 바탕화면으로 돌아옴 |
+| 4 | 로그아웃했다가 로그인 | 저절로 실행됨 |
+| 5 | 설정에서 자동 시작을 끄고, 앱을 켜 둔 채 Setup.exe를 다시 실행(업그레이드) | 앱을 끝내고 설치함. 자동 시작 체크가 꺼져 있고 설정이 그대로 남음 |
+| 6 | 앱을 켜 둔 채 설정 → 앱에서 제거. 자료 삭제는 "아니요" | 바탕화면이 돌아온 뒤 지워짐. 프로그램 폴더, 시작 메뉴, `Run` 값이 없고 `%LOCALAPPDATA%\SystemBG`는 남음 |
+| 7 | 다시 설치하고 제거. 자료 삭제는 "예" | `%LOCALAPPDATA%\SystemBG`도 없음. **지금까지의 설정과 받아 둔 자료가 지워진다** |
+| 8 | 영어로 한 번 설치(`/LANG=en`) | 글이 잘리거나 섞이지 않음 |
+| 9 | WebView2가 없는 PC(가상 머신)에서 실행 | 안내가 나오고, "예"를 누르면 내려받는 페이지가 열리며, 설치하지 않고 끝남 |
+
+```powershell
+$setup = '.\artifacts\publish\SystemBG-0.1.0-win-x64-Setup.exe'
+$app = "$env:LOCALAPPDATA\Programs\SystemBG"
+& $setup "/LOG=$env:TEMP\sbg-setup.log"                         # 설치와 업그레이드. 기록을 남긴다
+Test-Path "$app\portable.flag"                                  # False
+reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v SystemBG
+& "$app\unins000.exe" "/LOG=$env:TEMP\sbg-uninstall.log"        # 제거. 설정 → 앱에서 해도 같다
+Test-Path $app, "$env:LOCALAPPDATA\SystemBG"                    # 제거가 끝난 뒤. 6에서는 False, True
+```
+
 ### 서명
 
 기본은 미서명이다. 인증서가 생기면 파일 목록을 `-Files`로 받아 서명하는 스크립트를 만들어 넘긴다. 인증서와 비밀번호는 저장소에 두지 않는다.
@@ -71,7 +124,15 @@ if ($LASTEXITCODE -ne 0) { throw '서명 실패' }
 .\scripts\publish-portable.ps1 -SignScript .\sign.ps1 -SelfTest
 ```
 
-`SystemBG*.exe`, `SystemBG*.dll`, `*.ps1`이 대상이며, 하나라도 서명이 유효하지 않으면 배포본을 만들지 않는다. 압축과 해시 계산은 서명 뒤에 한다. 인증서가 없어 실제 서명으로는 시험하지 않았다.
+`SystemBG*.exe`, `SystemBG*.dll`, `*.ps1`이 대상이며, 하나라도 서명이 유효하지 않으면 배포본을 만들지 않는다. 압축과 해시 계산은 서명 뒤에 한다.
+
+설치 프로그램은 그 배포본으로 만들면서 서명 명령을 따로 준다. Inno Setup이 `$f`를 서명할 파일로, `$q`를 큰따옴표로 바꾸고, Setup.exe와 제거 프로그램에 한 번씩 부른다. 작은따옴표로 감싸야 PowerShell이 `$`를 건드리지 않는다.
+
+```powershell
+.\scripts\build-installer.ps1 -SignCommand '$qC:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe$q sign /sha1 <지문> /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $f'
+```
+
+인증서가 없어 두 방법 모두 실제 서명으로는 시험하지 않았다. 설치 프로그램 쪽은 명령이 불리는 것과, 서명이 붙지 않으면 컴파일이 실패하는 것까지 확인했다.
 
 ### 시드 DB
 
@@ -114,11 +175,14 @@ $app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
 | 확인 | 결과 |
 |---|---|
 | Release 빌드 | 경고 0, 오류 0 |
-| 단위 시험 | 1,262개 통과, 실패 0, 건너뜀 0 |
+| 단위 시험 | 1,278개 통과, 실패 0, 건너뜀 0 |
 | 상주 앱 자체 점검 | WebGL2 71/71, Canvas 2D 71/71. 아래 배포본으로 돌린 결과 |
 | 프리뷰 자체 점검 | WebGL2 37/37, Canvas 2D 35/35 |
 | 배포본 자체 점검(.NET을 찾지 못하게 하고 저장소 밖에서 실행) | 71/71. ZIP을 따로 풀어 2D로 돌려도 71/71 |
 | 배포본 크기 | 파일 342개, 141MB, ZIP 60MB. v0.1.0의 목표는 150MB 이하([이유](#크기-목표)) |
+| 설치 프로그램 | Inno Setup 7.1.1로 컴파일, 경고 0, 오류 0. 파일 338개, 47MB([해시](RELEASE_NOTES_v0.1.0.md#설치와-실행)) |
+| 설치할 파일만으로 자체 점검 | 71/71. 프로그램 폴더의 파일은 늘거나 바뀌지 않음 |
+| 설치 스크립트의 판단 부분 | 설치하기 전에 반드시 멈추는 시험용 컴파일본으로 확인: WebView2 확인, 포터블 폴더와 자료 폴더 거부, 앱에 보내는 명령이 대화 상자로 막히지 않음, 자동 시작의 기본값 |
 | 취약한 패키지 | 0건 |
 
 자체 점검은 화면이 멈춘 시간도 재므로 다른 무거운 일과 함께 돌리지 않는다. 시험과 동시에 돌렸을 때 시작할 때의 멈춤이 기준 1,000ms를 3ms 넘었고, 배포본을 막 빌드한 직후에 시작 뒤의 멈춤이 기준 500ms를 넘어 695ms로 실패한 적이 한 번 있다. 곧바로 다시 돌리면 89~93ms였다. 실패하면 배포본 스크립트를 한 번 더 실행한다. 같은 항목이 거듭 실패하면 결과에 적힌 자리("… 다음")부터 살핀다.
@@ -278,6 +342,7 @@ $env:DOTNET_DbgMiniDumpName = "$env:TEMP\sbg-dumps\systembg-%p.dmp"
 | V-19 안티치트 게임과 함께 실행 | 경고나 차단이 없는지 확인 |
 | 5단계 기능 15가지 | [5단계 절차](PHASE5_RESULTS.md#직접-확인하는-절차) |
 | 성능 6가지와 실제 클릭 1,000회 | 위의 두 절차 |
+| 설치 프로그램으로 설치, 업그레이드, 제거 | 위의 [설치 프로그램 시험](#설치-프로그램-시험) |
 | .NET이 없는 깨끗한 Windows 11에서 배포본 실행과 제거 | 위의 "배포본 시험". 끝난 뒤 폴더, 자동 시작 항목, 배경 잔상이 남지 않아야 함 |
 | Windows 11 23H2(Legacy 바탕화면 구조) | 가상 머신에서 2·4단계 절차 |
 
@@ -293,6 +358,7 @@ v0.1.0을 기준으로 끝낸 것에 표시했다.
 - [ ] `measure-app.ps1 -Minutes 10` 합격
 - [ ] 실제 클릭 1,000회에서 놓친 클릭 0
 - [ ] 배포본에서 자동 시작 켜고 끄기, `Restore-Desktop.cmd`, `Remove-SystemBG.cmd` 확인
+- [ ] 설치 프로그램 시험 1~8을 실제 PC에서 확인(9는 WebView2가 없는 PC가 있을 때)
 - [x] `git log --oneline`에 의도하지 않은 커밋이 없음
 - [x] 비밀 값, 개인 경로, 데이터 파일이 커밋에 없음(`git ls-files`)
 
@@ -323,7 +389,8 @@ git tag -a v0.1.0 -m "System BG v0.1.0"
 | 다른 라이브 배경화면 앱 감지 | 없다. 함께 쓰지 않는다 |
 | 서랍형 패널, 텍스트로 복사, 궤도 다이어그램 | 카드형 패널과 수치만 있다 |
 | 품질 등급, 앰비언트 모션, 타임 머신 북마크, 데이터 "지금 갱신", 카탈로그 탭 | 없다 |
-| 설치 프로그램, 자동 업데이트, ARM64 | 없다. 포터블 ZIP뿐이다 |
+| 자동 업데이트, ARM64 | 없다. 새 판은 Setup.exe를 다시 실행하거나 ZIP을 풀어 바꾼다 |
+| 포터블에서 설치본으로 옮기기 | 설정과 자료를 저절로 옮기지 않는다 |
 | 시드 DB | 없다. 받아 둔 구간 밖의 시각은 연결되어 있어도 근사로 보인다([오차](#시드-db)) |
 | 시작 시간 | 1.45~1.89초로 목표 1.2초를 넘는다([내역](#시작-시간)) |
 | 배포본 크기 | 141MB. 처음 목표 120MB를 150MB로 바꿨고 v0.2에서 줄인다([이유](#크기-목표)) |
