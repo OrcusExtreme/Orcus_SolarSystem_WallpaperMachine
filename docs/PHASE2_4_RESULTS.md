@@ -1,8 +1,39 @@
 # 바탕화면 통합 결과(2단계, 4단계)
 
-[구현 계획서](IMPLEMENTATION_PLAN.md) §10.3과 §10.5의 구현 상태와, 실제 바탕화면에서 직접 확인할 절차다. 측정일은 2026-12-27, 브랜치는 `feat/phase2-4-desktop`이다.
+[구현 계획서](IMPLEMENTATION_PLAN.md) §10.3과 §10.5의 구현 상태와, 실제 바탕화면에서 확인한 결과다. 측정일은 2026-12-27, 브랜치는 `feat/phase2-4-desktop`이다.
 
-**실제 바탕화면에서는 아직 실행하지 않았다.** 자동으로 확인한 것은 단위 시험과, 화면 밖에 만든 가짜 바탕화면에서 돌린 자체 점검뿐이다. 바탕화면 결합, 전역 입력, Explorer 재시작, 강제 종료, `--restore`는 아래 절차로 확인하기 전까지 합격으로 적지 않는다.
+## 실제 바탕화면에서 확인한 결과
+
+사용자가 2026-12-27에 이 PC(Windows 11 25H2, 1920×1080 모니터 1대)에서 직접 실행해 확인했다.
+
+| 항목 | 확인한 것 | 상태 |
+|---|---|---|
+| V-02 | 아이콘 뒤에 태양계가 보이고, 아이콘 클릭·끌기·우클릭이 평소와 같음 | PASS_MANUAL |
+| V-03 | 레이어가 바탕화면의 입력을 막지 않음 | PASS_MANUAL |
+| V-05 | 가렸다가 다시 보여도 멈추거나 검게 되지 않음 | PASS_MANUAL |
+| V-10 | 상세 패널이 키보드를 받음 | PASS_MANUAL |
+| V-13 | 전체 화면 앱에서 쉬고, 끝나면 다시 움직임 | PASS_MANUAL |
+| V-14 | Explorer 재시작 뒤 다시 붙음 | PASS_MANUAL |
+| V-17 | 종료, 강제 종료, `--restore` 뒤에 잔상이 없음 | PASS_MANUAL |
+| 그 밖에 | 아이콘 회피, 호버 툴팁, 클릭 패널, 복구 | PASS_MANUAL |
+| V-04 | 배율이 다른 모니터 여러 대. 이 PC는 모니터가 1대다 | PENDING_MANUAL |
+| V-08 | 아이콘 30개 이상, 크기 3종, 격자 맞춤 끔. 이 PC의 배치(16개)에서는 보정값과 회피가 맞았다 | PENDING_MANUAL(일부 확인) |
+| V-18 | 절전 모드, 모니터 끄기, 원격 데스크톱. 잠금 화면만 기록에서 확인했다 | PENDING_MANUAL |
+| V-19 | 안티치트 게임과 함께 실행 | PENDING_MANUAL |
+
+그날 앱이 남긴 기록에서 따로 확인되는 것은 다음과 같다. 기록에는 두 번의 실행만 남아 있고 Explorer 재시작과 강제 종료는 들어 있지 않다. V-14와 V-17은 사용자의 확인만 근거로 한다.
+
+| 기록 | 값 |
+|---|---|
+| 결합(`layer.bind`) | 두 번 모두 `Raised`, 문제 없음 |
+| 시작부터 첫 화면까지 | 1.89초, 1.45초 |
+| 아이콘 보정(`icons.map`) | 16개, `dx=-14`, `dy=3`. 0단계에서 잰 값과 같음 |
+| 잠금 화면(`SessionLocked`) | 쉬었다가 약 2.6초 만에 재개 |
+| Horizons 갱신 | 천체 19종 모두 성공 |
+| 입력 끊김(`input.lost`) | 두 번. 곧바로 다시 등록함 |
+| 종료 | 두 번 모두 `layer.detach`, `app.restored`까지 정상 |
+
+확대와 이동이 듣지 않던 문제는 이 시험에서 나왔다. 원인과 해결은 [5단계 결과](PHASE5_RESULTS.md)에 있다.
 
 ## 자동으로 확인한 것
 
@@ -40,7 +71,7 @@
 
 ## 직접 확인하는 절차
 
-준비:
+위의 확인을 다시 하거나 다른 PC에서 할 때 쓴다. 준비:
 
 ```powershell
 .\.dotnet\dotnet.exe build SystemBG.sln -c Release
@@ -77,7 +108,7 @@ $app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
 | 기록 | 뜻 |
 |---|---|
 | `layer.bind` | 결합 결과. `topology`가 `Raised`, `problem`이 null이면 정상. 아니면 실패한 단계의 이름 |
-| `input.on`, `input.off` | 전역 입력의 등록과 해제 |
+| `input.on`, `input.off` | 전역 입력의 등록과 해제. 해제할 때 받은 누름(`presses`), 뗌(`releases`), 처리(`handled`) 수를 남긴다. 셋이 같으면 놓친 클릭이 없다 |
 | `icons.map` | 읽은 아이콘 수와 보정값. 이 PC에서 예상되는 값은 `dx=-14`, `dy=3` |
 | `policy.state` | 쉬는 이유 |
 | `shell.restart`, `layer.destroyed` | Explorer 재시작을 알아챔 |
@@ -85,11 +116,4 @@ $app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
 
 ## 구현하지 않은 것
 
-| 항목 | 지금 동작 |
-|---|---|
-| 배경 그림을 바꾸는 정적 스냅샷 모드(§3.2.4) | 사용자의 배경 설정을 바꾸는 기능이라 승인 절차와 함께 6단계에서 만든다. 지금은 화면이 거듭 죽으면 레이어 창이 마지막 화면을 그리고, 결합 자체가 안 되면 원래 바탕화면을 그대로 두고 다시 시도한다 |
-| 딥슬립(`policy.deepSleepMinutes`), 가림 판정, 배터리 FPS | 설정 값만 있다. 전체 화면에서는 WebView를 일시 중단하고 그래픽 자원을 돌려준다 |
-| 서랍형 패널, 패널 고정, 외부 링크, 복사 | 카드형 패널만 있다 |
-| 설정 창, `--settings`, 자동 시작 | 트레이 메뉴에서 범위, 거리, 시점, 모니터, 상호작용을 바꾼다 |
-| Guardian의 Native AOT, 덤프 수집 | 일반 .NET 프로그램이다 |
-| 다른 라이브 배경화면 앱 감지(§3.8), `Restore-Desktop.ps1` | 없다 |
+이 단계에서 미룬 설정 창, 딥슬립, 패널 고정, 외부 링크, 자동 시작, 배터리 FPS는 [5단계](PHASE5_RESULTS.md)에서, `Restore-Desktop.ps1`은 [6단계](RELEASE_CHECKLIST.md)에서 만들었다. 남은 것은 [배포 점검표의 알려진 제한](RELEASE_CHECKLIST.md#알려진-제한)에 모았다.

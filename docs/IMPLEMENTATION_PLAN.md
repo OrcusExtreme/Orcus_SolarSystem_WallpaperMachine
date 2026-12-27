@@ -3,7 +3,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 1.0.5 |
+| 문서 버전 | 1.0.6 |
 | 기준일 | 2026-12-26 (KST) |
 | 상태 | 구현 착수 승인본 — Phase 0부터 순서대로 실행 |
 | 코드네임 / 제품 가칭 | ORCUS / **System BG** |
@@ -87,7 +87,7 @@
 | 제외 항목 | 사유 / 처리 |
 |---|---|
 | 실제 크기 비율 렌더링(천체 반지름:거리 실척) | 화면상 불가시. 비선형 스케일로 대체(§6) |
-| 자유 3D 카메라(궤도 회전·줌 휠) | 바탕화면은 휠/드래그 입력을 가로챌 수 없음(INV-1). 프리셋·틸트 전환으로 한정 |
+| 자유 3D 카메라(궤도 회전) | 프리셋·틸트 전환으로 한정. 평면에서의 확대와 이동은 1.0.6부터 바탕화면에서도 된다(§4.7.5). 바탕화면의 입력은 여전히 가로채지 않는다(INV-1) |
 | 별자리·실제 밤하늘 오버레이, 일식/정렬 알림, 혜성·실시간 소행성 | v1.1/v2.0(§12) |
 | 터치/펜 제스처 | 마우스 전용. 터치는 바탕화면 기본 동작만 유지 |
 | 자동 업데이트, 원격 측정, 클라우드 동기화 | v1.1 검토. v1.0은 수동 업데이트 |
@@ -312,10 +312,10 @@
 ### ADR-011 — 프로세스 모델과 크래시 안전: Guardian(Native AOT) + 잠금 파일 + 복원 CLI
 
 - **상태**: 확정 (세부 §3.7)
-- **결정**: 초소형 감시 프로세스 `SystemBG.Guardian.exe`가 Host를 기동·감시한다. Host 비정상 종료 시 바탕화면을 복원하고 크래시 루프 한도 내에서 재기동한다. 추가로 `layer.lock` 잠금 파일(다음 기동 시 잔재 정리), `SystemBG.App.exe --restore`, `tools/Restore-Desktop.ps1`을 제공한다.
+- **결정**: 초소형 감시 프로세스 `SystemBG.Guardian.exe`가 Host를 기동·감시한다. Host 비정상 종료 시 바탕화면을 복원하고 크래시 루프 한도 내에서 재기동한다. 추가로 `layer.lock` 잠금 파일(다음 기동 시 잔재 정리), `SystemBG.App.exe --restore`, `scripts/portable/Restore-Desktop.ps1`을 제공한다.
 - **근거**: 작업 관리자 강제 종료처럼 프로세스 내부 핸들러가 돌 수 없는 경우까지 "깨끗한 복원"을 보장하려면 외부 프로세스가 필요.
 - **대안**: Native AOT 링크 도구(MSVC)가 없는 빌드 환경에서는 Guardian을 일반 R2R 실행 파일로 빌드(메모리 Est. 15~20MB).
-- **구현(1.0.5)**: 상주 앱이 먼저 뜨고 `SystemBG.Guardian.exe --watch <프로세스 번호>`를 시작한다. 지금은 일반 .NET 실행 파일이며 Native AOT 게시는 Phase 6에서 정한다.
+- **구현(1.0.5)**: 상주 앱이 먼저 뜨고 `SystemBG.Guardian.exe --watch <프로세스 번호>`를 시작한다. 일반 .NET 실행 파일이며, 1.0.6의 배포본도 Native AOT가 아니라 상주 앱과 같은 자체 포함 런타임을 함께 쓴다. MSVC 링크 도구가 없는 환경에서도 만들 수 있게 하려는 것이다.
 
 ### ADR-012 — 다중 모니터: Per-Monitor 레이어 창, 기본값 "주 모니터만"
 
@@ -412,7 +412,7 @@
 
 - T-Layer와 T-UI를 분리하는 이유: T-Layer의 입력 큐는 Explorer 바탕화면 스레드와 결합된다. 패널·트레이·설정을 다른 스레드에 두면 Explorer가 멈춰도 우리 UI가 살아 있고, 우리 UI가 바빠도 바탕화면에 영향이 없다.
 - **구현(1.0.5)**: T-Layer와 T-UI를 한 스레드로 합쳤다. `CoreWebView2Environment` 하나를 레이어와 패널이 함께 쓰려면 같은 스레드에서 만들어야 한다. 그래서 `[V-20]`은 확인할 필요가 없어졌다. 자체 점검에서 잰 이 스레드의 가장 긴 멈춤은 시작할 때 678ms, 그 뒤 108ms였다. 실제 바탕화면에서 아이콘 조작이 끊기면 두 스레드로 다시 나눈다.
-- **Watchdog**: T-Layer에 500ms 주기 핑. 2초 무응답 → 경고 로그, 5초 무응답 → 미니덤프 요청 후 `Environment.FailFast`(프로세스가 죽으면 커널이 창을 파괴해 Explorer 입력 큐가 풀린다) → Guardian이 복원·재기동.
+- **Watchdog**: T-Layer에 500ms 주기 핑. 2초 무응답 → 경고 로그, 5초 무응답 → `Environment.FailFast`(1.0.6: 덤프는 요청하지 않는다. §8.5.6)(프로세스가 죽으면 커널이 창을 파괴해 Explorer 입력 큐가 풀린다) → Guardian이 복원·재기동.
 
 ---
 
@@ -545,7 +545,7 @@ function Detect(progman) -> DesktopBinding
 - 이 모드에서는 Hover/Click 비활성(트레이 메뉴와 설정만 사용 가능).
 - 사용자 배경화면 설정을 바꾸는 유일한 기능이므로 **자동 전환하지 않고** 트레이 알림에서 승인받는다(INV-6).
 
-**구현(1.0.5)**: 위 모드는 Phase 6에서 만든다. 그 전까지의 폴백은 배경 설정을 건드리지 않는다. WebView2를 시작하지 못하거나 화면 프로세스가 5분 안에 세 번 죽으면, 레이어 창이 `run\snapshot.png`에 남긴 마지막 화면을 직접 그리고 5분마다 다시 시도한다. 결합 자체가 실패하면 레이어를 없애 원래 바탕화면을 그대로 두고 1·2·4·8·16초 뒤, 그다음은 5분마다 다시 시도한다.
+**구현(1.0.6)**: 위 모드는 만들지 않았다. 사용자의 배경 설정을 바꾸는 유일한 기능인데, 아래 폴백으로도 빈 화면이 남지 않아 v1.1로 미뤘다. 지금의 폴백은 배경 설정을 건드리지 않는다. WebView2를 시작하지 못하거나 화면 프로세스가 5분 안에 세 번 죽으면, 레이어 창이 `run\snapshot.png`에 남긴 마지막 화면을 직접 그리고 5분마다 다시 시도한다. 결합 자체가 실패하면 레이어를 없애 원래 바탕화면을 그대로 두고 1·2·4·8·16초 뒤, 그다음은 5분마다 다시 시도한다.
 
 ## 3.3 레이어 창 및 WebView2 컨트롤러 사양
 
@@ -706,14 +706,14 @@ diff 적용 규칙: `removed` → 해당 레이어 창·컨트롤러 폐기, 그
 | L1 프로세스 내부 | `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`, `SetUnhandledExceptionFilter`에서 3.7.1의 4~5단계를 최선 노력으로 실행 | 관리 예외, 일부 네이티브 예외 |
 | L2 **Guardian** | Host 프로세스 핸들을 대기. 종료 코드가 0이 아니거나 `layer.lock`이 남아 있으면: ① 5a→5b 실행 ② 정적 스냅샷 모드였다면 원복 ③ 크래시 루프 한도(10분 내 3회) 안에서 Host 재기동(`--recovered`) ④ 한도 초과 시 재기동 중단 + 다음 실행을 안전 모드로 표시 | 강제 종료, FailFast, 스택 오버플로, 드라이버발 크래시 |
 | L3 잠금 파일 | `%LOCALAPPDATA%\SystemBG\run\layer.lock` = `{pid, startTime, topology, parentHwnd, layerHwnds, snapshotMode}`. 기동 시 낡은 잠금(해당 PID가 없거나 시작 시각 불일치)이 있으면 **바인딩 전에** 복원 루틴 실행 | Guardian까지 죽은 경우, 정전 |
-| L4 수동 복구 | `SystemBG.App.exe --restore`(실행 중이면 끝내고 복원만 수행), `tools\Restore-Desktop.ps1`(앱 없이도 동작: 잔재 창 탐색·제거, 배경 재적용, Run 키 제거 옵션), 트레이 메뉴 "바탕화면 복구" | 사용자 개입 |
+| L4 수동 복구 | `SystemBG.App.exe --restore`(실행 중이면 끝내고 복원만 수행), `Restore-Desktop.ps1`(앱이 없거나 실패하면 Windows에 배경을 다시 읽도록 요청), `Remove-SystemBG.ps1`(자동 시작 항목과 자료 제거), 트레이 메뉴 "바탕화면에 다시 붙이기" | 사용자 개입 |
 
 Host 창이 파괴되면 창 계층 자체는 커널이 정리한다(자식 창은 프로세스 종료 시 파괴). 따라서 크래시 후 남는 잔재는 "배경 표면의 마지막 프레임 잔상"뿐이고, 위 복원의 실질 작업은 배경 다시 그리기다.
 
 ### 3.7.3 Guardian 사양
 
 ```text
-SystemBG.Guardian.exe --watch <pid> [--portable]        // 1.0.5: 상주 앱이 자신의 번호를 넘겨 시작한다. 아래의 덤프 수집은 아직 없다
+SystemBG.Guardian.exe --watch <pid> [--portable]        // 1.0.5: 상주 앱이 자신의 번호를 넘겨 시작한다. 1.0.6: 아래의 덤프 변수는 설정하지 않는다(§8.5.6)
 
 main:
     mutex "Local\SystemBG.Guardian.{guid}" 획득 실패 → 종료
@@ -733,7 +733,7 @@ main:
 
 - 의존성: Win32 P/Invoke만(COM·WebView2·SQLite 없음) → Native AOT 적합. 목표 Private WS < 5MB, CPU 0%(커널 대기).
 - 안전 모드(`safe_mode.flag` 존재 시 Host 동작): 레이어 바인딩·입력 감지 없이 트레이만 띄우고 "이전 실행이 반복 종료됨" 알림 + 로그 폴더 열기 + "다시 시도" 제공.
-- 덤프 보존: 최근 5개, 합계 200MB 상한.
+- 덤프 보존: 최근 5개, 합계 200MB 상한. 1.0.6에서는 WebView2가 스스로 남기는 화면 프로세스 덤프에 적용한다.
 
 ## 3.8 타 라이브 배경화면 앱과의 충돌
 
@@ -1044,6 +1044,20 @@ function BuildIconOccupancyMap() -> IconMap
 | 타 앱 → 바탕화면 드롭 | 규칙 15 | 없음 | 드롭 처리 |
 
 클릭은 **버튼을 뗄 때 즉시** 확정한다. 더블클릭 대기 시간(`GetDoubleClickTime`)만큼 지연시키지 않는다 — 아이콘 더블클릭은 가드에서 이미 분리되고, 빈 영역 더블클릭에는 지켜야 할 기본 동작이 없기 때문이다.
+
+### 4.7.5 확대와 이동(1.0.6)
+
+바탕화면은 왼쪽 끌기(범위 선택, 아이콘 이동)와 Ctrl+휠(아이콘 크기)을 쓴다. 입력을 가로채지 않으면서 시점을 바꾸는 방법을 둘로 나눴다.
+
+| | 고정한 채로(`interaction.desktopZoom`, 기본 켬) | 시점 조절 모드(`interaction.viewAdjust`) |
+|---|---|---|
+| 확대 | Shift+휠 | 휠, 막대의 슬라이더 |
+| 이동 | 가운데 단추로 끌기 | 왼쪽 단추로 끌기 |
+| 반응하지 않는 곳 | Ctrl·Alt를 누른 동안, 아이콘·작업 표시줄·다른 창 위 | 없음. 아이콘을 덮으므로 그동안 아이콘을 누를 수 없다 |
+| 입력 | Raw Input으로 보기만 함 | 바탕화면 바로 위의 투명한 창이 직접 받음. 전역 입력은 해제 |
+| 시작과 끝 | — | 트레이, 설정 창, `Ctrl+Alt+Z`(`interaction.adjustHotkey`). Esc, "완료", 다른 창이나 작업 표시줄 누르기로 끝남 |
+
+상태 머신에는 가운데 단추로 끄는 `Panning`을 더했다. 휠은 상태를 바꾸지 않고 가리키기만 거둔다. 빈 바탕화면의 Shift+휠과 가운데 단추는 Explorer가 쓰지 않으므로 기본으로 켠다. 시점은 `view.camera`에 저장한다. 비정상 종료 뒤와 자동 시작에서는 시점 조절 모드를 이어서 켜지 않는다. 원인 진단은 [PHASE5_RESULTS.md](PHASE5_RESULTS.md)에 있다.
 
 ## 4.8 겹침 처리 — 클러스터 선택(Disambiguation)
 
@@ -1531,7 +1545,7 @@ v(s) = [ (6s² − 6s)·p₀ + (3s² − 4s + 1)·h·v₀ + (−6s² + 6s)·p₁
 
 - 측정 범위: 천체당 격자 사이 24개 시각(`golden_*` 픽스처)이며 근일점 부근 같은 최악 시각을 모두 훑은 것은 아니다. 천체당 1,000점 검증은 릴리스 전에 따로 한다(T-EPH-006R).
 
-**시드 용량 메모(1900-01-01~2100-12-31, 행당 6 × float64 = 48B)** — 실제 시드는 아직 만들지 않았다. 행 수는 격자 간격으로 계산했고 DB 크기는 같은 크기의 임의 데이터를 `seed.db` 스키마에 넣어 쟀다.
+**시드 용량 메모(1900-01-01~2100-12-31, 행당 6 × float64 = 48B)** — 1.0.6에서 만드는 명령(`CatalogBuilder build-seed`)을 추가했고, 실제 시드는 아직 만들지 않았다. 행 수는 격자 간격으로 계산했고 DB 크기는 같은 크기의 임의 데이터를 `seed.db` 스키마에 넣어 쟀다.
 
 | 대상 | 행 수 | 크기 |
 |---|---|---|
@@ -1543,6 +1557,8 @@ v(s) = [ (6s² − 6s)·p₀ + (3s² − 4s + 1)·h·v₀ + (−6s² + 6s)·p₁
 | **합계** | **253,240** | **원시 12.2MB, `seed.db` 약 13.2MB** |
 
 이전 간격으로는 달을 빼고 92,588행(4.4MB)이었다. 달을 뺀 새 간격은 238,631행(11.5MB)이다. 요청당 2,000행이면 벡터 139건이 필요하고, 여기에 에포크 사다리 조회가 더해진다.
+
+**구현(1.0.6)**: 조회할 때 표시 구간의 양 끝보다 한 격자씩 더 읽으므로, 천체마다 앞뒤로 두 격자를 더 받는다. `build-seed --dry-run`이 계산한 값은 **253,316행, 요청 150건, 원시 12.2MB, `seed.db` 약 13.1MB, 내려받기 약 50.5MB, 8분 이상**이다. 요청 간격은 2초 이상, 분당 20건, 하루 200건으로 제한하고, 멈췄다가 다시 실행하면 받은 곳부터 잇는다. 절차는 [seed/README.md](../seed/README.md)에 있다.
 
 ### 5.5.3 창·TTL (궤도 주기별 차등)
 
@@ -2060,6 +2076,8 @@ RenderScheduler
 
 ### 7.2.3 동작
 
+**구현(1.0.6)**: 카드형 패널의 고정, 닫기, 외부 링크까지 만들었다. 서랍형 패널과 텍스트 복사는 없다.
+
 | 동작 | 사양 |
 |---|---|
 | 열기 | 클릭 확정 즉시. 웜 상태 목표 ≤ 150ms. 페이드+8px 슬라이드 120ms |
@@ -2075,6 +2093,8 @@ RenderScheduler
 ## 7.3 보조 인터랙션: 트레이와 설정
 
 ### 7.3.1 시스템 트레이 메뉴
+
+**구현(1.0.6)**: 설정, 시점 조절 모드, 시점 초기화, 현재 시각으로 돌아가기(시뮬레이션 중일 때만), 쉬기, 바탕화면에 다시 붙이기, 범위·거리·각도·모니터, 마우스로 천체 고르기, 기록 폴더 열기, 끝내기가 있다. 아래의 게임 모드, 데이터 지금 갱신, 진단 정보 복사는 만들지 않았다.
 
 ```
  System BG  ─ 실시간 · JPL Horizons 캐시(2026-12-26 갱신)     ← 상태 줄(비활성 항목)
@@ -2101,6 +2121,8 @@ RenderScheduler
 
 ### 7.3.2 설정 창 (독립 창 + WebView, 닫으면 폐기)
 
+**구현(1.0.6)**: 탭은 보기, 표시, 시간, 조작, 성능·전력, 일반, 정보의 7개로 줄였고 데이터와 접근성 항목은 일반 탭에 넣었다. 조작 탭에는 시점 조절 모드, 고정한 채로 확대·이동, 단축키를 더했다(§4.7.5). 아래 표에서 `render.theme`, `render.quality`, `render.ambient`, `layout.centerOffset`, `interaction.iconGuard`, `panel.mode`, 천체별 표시 목록, 갱신 현황과 "지금 갱신"·"캐시 비우기", 카탈로그 탭, 진단 정보 복사는 설정 창에 없다.
+
 | 탭 | 항목(설정 키) | 기본값 |
 |---|---|---|
 | 일반 | 언어 `general.language`(auto/ko/en), Windows 시작 시 자동 실행 `general.autostart` | auto, 설치 시 선택 |
@@ -2117,6 +2139,8 @@ RenderScheduler
 설정 변경은 `ui.settings.patch` → Host 검증·저장 → `host.settings.sync`로 전 WebView에 전파. 300ms 내 화면 반영.
 
 ### 7.3.3 타임 머신(시간 시뮬레이터)
+
+**구현(1.0.6)**: ±1시간 스텝, J2000.0 바로가기, 사용자 북마크를 뺀 나머지를 만들었다.
 
 | 요소 | 사양 |
 |---|---|
@@ -2247,7 +2271,7 @@ function ComputeLayout(monitor, taskbar, iconMap, s /*settings*/) -> Layout
 | Explorer 재시작 → 복구 | ≤ 5s |
 | 전체화면 진입 → 렌더 정지 / 입력 해제 | ≤ 1s / ≤ 250ms |
 
-배포·저장 예산: 설치 크기 ≤ 120MB(self-contained 런타임 포함), 사용자 데이터 ≤ 150MB(`cache.db` ≤ 50MB, WebView2 사용자 데이터 폴더 ≤ 60MB, 로그 ≤ 10MB), 덤프는 별도 상한 200MB.
+배포·저장 예산: 설치 크기 ≤ 120MB(self-contained 런타임 포함. 1.0.6 배포본은 시드 없이 119MB이고, 전체 시드를 넣으면 약 132MB로 넘는다), 사용자 데이터 ≤ 150MB(`cache.db` ≤ 50MB, WebView2 사용자 데이터 폴더 ≤ 60MB, 로그 ≤ 10MB), 덤프는 별도 상한 200MB.
 
 ## 8.2 상태별 동적 FPS 정책
 
@@ -2268,7 +2292,7 @@ M-POLICY가 상태를 판정해 `host.policy.state { state, fpsCap, allowAmbient
 | `Suspended` | 시스템 절전 진입 | 0 | — | 해제 | — | 취소 |
 | `UserPaused` | 트레이 일시정지 | 0(마지막 프레임 유지) | 정지 | 해제 | 일시 중단 | 보류 |
 
-**구현(1.0.5)**: `Fullscreen`, `DisplayOff`, `SessionLocked`, `RemoteSession`, `Suspended`, `UserPaused`가 동작하며, 표의 지연 시간 없이 바로 입력을 해제하고 화면을 일시 중단한다. `Occluded`, 배터리 상태, 딥슬립은 Phase 5에서 만든다.
+**구현(1.0.5)**: `Fullscreen`, `DisplayOff`, `SessionLocked`, `RemoteSession`, `Suspended`, `UserPaused`가 동작하며, 표의 지연 시간 없이 바로 입력을 해제하고 화면을 일시 중단한다. 1.0.6에서 배터리(`policy.batteryFpsCap`, 기본 30), 절전 모드(15FPS), 딥슬립을 더했다. `Occluded`는 만들지 않아, 다른 창이 바탕화면을 모두 가려도 1분에 한 번씩 그린다.
 
 우선순위(동시 성립 시 위가 이김): `Suspended > SessionLocked > DisplayOff > Fullscreen > UserPaused > Occluded > RemoteSession > BatterySaver > OnBattery > TimeScrub > Hover > Idle`.
 
@@ -2300,7 +2324,7 @@ visibleFraction ← area(region) / area(m.rcWork)
 | `TrySuspendAsync` | 닫은 패널과 §8.2의 쉬는 상태 전부. 먼저 `IsVisible = false`로 숨겨야 하고, 메시지를 보내기 전 반드시 `Resume()` |
 | 처음 보이는 상태 | 숨은 창 안에서 만든 WebView는 숨은 채로 시작하고 창을 보여도 바뀌지 않는다(실측). 만든 직후 `IsVisible`을 껐다 켠다 |
 | GPU 해제 | `host.lifecycle { phase: "releaseGpu" }` → UI가 RT·텍스처·지오메트리 dispose + `WEBGL_lose_context.loseContext()` → 게임에 VRAM 반환(GTX 1050 2GB 환경에서 중요) |
-| 딥슬립 | 전체화면 5분 지속 → 모든 컨트롤러 폐기(브라우저 프로세스 종료). 레이어 창은 마지막 프레임 스냅샷 비트맵(1080p 약 8MB)을 GDI로 표시. 복귀 시 재생성(Est. 1~2초) |
+| 딥슬립 | 전체화면 5분 지속(1.0.6: 쉬는 이유와 관계없이 `policy.deepSleepMinutes`가 지나면. 설정 창이 열려 있으면 하지 않음) → 모든 컨트롤러 폐기(브라우저 프로세스 종료). 레이어 창은 마지막 프레임 스냅샷 비트맵(1080p 약 8MB)을 GDI로 표시. 복귀 시 재생성(Est. 1~2초) |
 | JS 힙 | 레이어 ≤ 48MB. 프레임 루프 내 할당 금지(사전 할당 `Float32Array`/`Float64Array`, 객체 풀). 타임 머신 전 구간 데이터(약 11.5MB)는 실시간 복귀 10분 후 해제 |
 | 웹 저장소 | **사용하지 않음**(localStorage·IndexedDB·쿠키·서비스 워커 없음, INV-3). 따라서 사용자 데이터 폴더에는 HTTP/코드/GPU 셰이더 캐시만 생긴다 |
 | 디스크 캐시 | 브라우저 인자 `--disk-cache-size=10485760` `[V-15]`. 앱 버전이 바뀌면 `Profile.ClearBrowsingDataAsync(DiskCache)`. 기동 시 사용자 데이터 폴더가 60MB를 넘으면 캐시 정리 |
@@ -2390,7 +2414,7 @@ FrameNavigationStarting : 항상 Cancel (iframe 금지)
 
 ### 8.5.4 외부 링크
 
-`ui.command { name: "openExternal", linkId }` — UI는 **URL이 아니라 카탈로그의 링크 ID**를 보낸다. Host가 카탈로그에서 URL을 조회해 검증 후 연다.
+`ui.command { name: "openExternal", linkId }` — UI는 **URL이 아니라 카탈로그의 링크 ID**를 보낸다. Host가 카탈로그에서 URL을 조회해 검증 후 연다. 1.0.6에서 구현했고, 사용자가 도메인을 더하는 설정은 없다.
 
 | 검증 | 규칙 |
 |---|---|
@@ -2418,7 +2442,7 @@ FrameNavigationStarting : 항상 Cancel (iframe 금지)
 | 바탕화면 | 아이콘 이름·파일명 기록 금지. 개수와 띠 형태만 |
 | 네트워크 | 요청 파라미터(천체 지정자·기간)는 기록, IP·프록시 자격 증명 등은 기록하지 않음 |
 | 하드웨어 | GPU는 벤더 분류만, 모니터는 해상도·배율·개수만(EDID 시리얼은 메모리 내 해시로만 사용) |
-| 덤프 | 로컬에만 저장, 자동 전송 없음. 사용자가 직접 첨부할 때 안내문으로 민감성 고지 |
+| 덤프 | 1.0.6: 상주 프로그램의 메모리 덤프는 기본으로 만들지 않는다. 메모리에는 가릴 수 없는 경로와 이름이 들어 있기 때문이다. 처리하지 못한 예외는 가린 채로 로그에 남긴다(`app.crash`). 덤프가 꼭 필요하면 사용자가 환경 변수로 켠다([RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md#기록과-덤프)). 자동 전송은 없다 |
 | 검사 | `PiiScrubber`가 모든 로그 문자열에 적용, T-SEC-004가 로그 파일에서 사용자명·프로필 경로 패턴을 탐지하면 실패 |
 
 ---
@@ -2427,13 +2451,15 @@ FrameNavigationStarting : 항상 Cancel (iframe 금지)
 
 ## 9.1 디렉터리 트리
 
-**구현(1.0.5)**: 바탕화면 통합 부분의 실제 구성은 아래와 같고, 그 아래의 트리는 처음 계획이다.
+**구현(1.0.6)**: 바탕화면 통합과 배포 부분의 실제 구성은 아래와 같고, 그 아래의 트리는 처음 계획이다.
 
 | 폴더 | 내용 |
 |---|---|
 | `src/SystemBG.Desktop` | 결합(`Binding`), 아이콘 지도(`Icons`), 배치(`Layout`), 입력(`Input`), 정책(`Policy`), 잠금 파일과 복원(`Guard`). 바탕화면과 전역 입력을 건드리는 코드는 모두 여기에 둔다 |
 | `src/SystemBG.App` | 상주 프로그램: 레이어 창과 패널 창, WebView2 수명, 트레이, 명령줄, 자체 점검 |
 | `src/SystemBG.Guardian` | 감시 프로그램 |
+| `scripts` | `publish-portable.ps1`(배포본), `measure-app.ps1`(CPU·메모리·GPU·핸들), `measure-clicks.ps1`(실제 클릭 1,000회) |
+| `scripts/portable` | 배포본에 넣는 사용 안내, 복구 스크립트, 제거 스크립트 |
 | `src/SystemBG.Host` | 읽기 전용 관찰과 진단, 상주 서비스 조립, 잠근 WebView2 설정(`UiWebView`) |
 
 런타임 데이터 폴더의 화면 자료는 `webview2\desktop`, 마지막 화면은 `run\snapshot.png`다.
@@ -3638,18 +3664,20 @@ public interface IPowerPolicyMonitor : IDisposable
 
 ### 9.5.8 Host 명령줄 인터페이스
 
-1.0.5부터 상주 프로그램은 `SystemBG.App.exe`이고, `--diag`는 읽기 전용 진단 프로그램 `SystemBG.exe`에 남아 있다. 이미 실행 중일 때 다시 실행하면 안내만 하고 끝낸다.
+1.0.5부터 상주 프로그램은 `SystemBG.App.exe`이고, `--diag`는 읽기 전용 진단 프로그램 `SystemBG.exe`에 남아 있다. 이미 실행 중일 때 다시 실행하면 그쪽에서 설정 창을 열고 끝낸다(`--autostart`로 실행한 것이면 아무것도 하지 않는다).
 
 | 인자 | 동작 |
 |---|---|
 | (없음) | 정상 기동. 이미 실행 중이면 기존 인스턴스에 "설정 열기" 전달 후 종료 |
-| `--autostart` | 로그온 자동 시작. 셸 준비(`Progman` + 3초) 대기 후 기동 |
+| `--autostart` | 로그온 자동 시작. 이미 실행 중이면 조용히 끝낸다. 바탕화면이 아직 준비되지 않았으면 결합을 다시 시도한다 |
 | `--recovered` | Guardian이 크래시 후 재기동. 낡은 잠금 정리 우선 |
 | `--restore` | 실행 중이면 끝내고 바탕화면 복원만 수행 후 종료. `--reapply-wallpaper`를 붙이면 등록된 배경 그림도 다시 읽는다 |
 | `--quit` | 실행 중 인스턴스에 이름 있는 이벤트로 종료를 요청 |
-| `--settings` | 설정 창과 함께 Phase 5에서 추가 |
+| `--settings` | 설정 창도 함께 연다. 이미 실행 중이면 그쪽에서 연다 |
 | `--no-guardian`, `--no-webgl` | 감시 프로그램 없이 실행 / 2D로 그림 |
 | `--self-test <폴더>` | 화면 밖의 가짜 바탕화면에서 전체 흐름을 점검하고 결과와 그림을 저장. 실제 바탕화면과 전역 입력은 쓰지 않음 |
+| `--self-test <폴더> --clicks <횟수>` | 가짜 바탕화면에서 클릭을 되풀이하며 놓친 클릭, 패널이 열리는 시간, 늘어나는 메모리와 핸들을 잼 |
+| `--self-test <폴더> --idle <초>` | 가짜 바탕화면에서 화면만 띄우고 기다림. `scripts\measure-app.ps1`로 유휴 자원을 잴 때 씀 |
 | `--safe-mode` | 레이어·입력 없이 트레이만 |
 | `--no-input` | 상호작용 끄고 기동(진단) |
 | `--diag <layer\|input\|icons\|ephem\|status\|policy\|all>` | 진단 정보를 JSON으로 표준 출력 후 종료 |
@@ -3785,7 +3813,7 @@ dotnet run --project tools/PoC/PolicyProbe  -- --log docs/poc/V-13.log
 
 - [x] 솔루션·중앙 패키지 관리·lockfile·분석기(경고=오류)·`build.ps1`
 - [x] Core: `Result`, `AppPaths`(포터블 포함), 로깅 + `PiiScrubber`, `EventBus`. 시계 추상화는 `ISystemClock` 대신 .NET의 `TimeProvider`
-- [ ] Core: `Debouncer`(처음 쓰는 단계에서 구현), `link_allowlist.json`(링크를 여는 단계에서 추가)
+- [x] Core: `Debouncer`, `link_allowlist.json`(둘 다 처음 쓰는 Phase 5에서 구현)
 - [x] Data: 연결 팩토리(ATTACH·PRAGMA), `MigrationRunner`, `0001_init.sql` 2종, 리포지토리, `SeedReader`, `SettingsService`
 - [x] 카탈로그: JSON Schema, `CatalogLoader/Validator/Importer`, 플러그인 폴더 스캔, 거부 사유 보고
 - [x] `core.catalog.json`: 주 천체 18 + 위성 15(값은 CatalogBuilder 소스 CSV에서 생성, 출처 열 필수)
@@ -3797,7 +3825,7 @@ dotnet run --project tools/PoC/PolicyProbe  -- --log docs/poc/V-13.log
 - [x] `EphemerisService`(소스 선택·단일 소스 세그먼트), `RefreshScheduler`(TTL·창·우선순위), `NetworkStatus`. 스케줄러를 실제로 시작하고 정책 상태와 창 메시지를 넘기는 일은 상주 모드가 생기는 Phase 2에서 한다
 - [x] 보존 정책 잡(유휴 시 호출은 상주 모드에서), `cache.db` 손상 복구
 - [x] CatalogBuilder: `verify-standish`(공표 표 대조), `capture-fixtures`(골든 에포크), `build-catalog`
-- [ ] CatalogBuilder: `seed`(1900~2100 벡터 → 세그먼트 BLOB, 재개 가능·원문 캐시), `ladder`(ELEMENTS). 대량 조회가 필요하므로 별도 승인 후 실행
+- [x] CatalogBuilder: `build-seed`(1900~2100 벡터 → 세그먼트 BLOB, 재개 가능·원문 캐시, `--dry-run`). 대량 조회는 사용자가 직접 실행하며 아직 하지 않았다
 - [x] 진단 CLI: `--diag ephem [--utc …] [--source auto|kepler]`, `--diag status`(설정·네트워크·갱신 대기열, 요청을 보내지 않음)
 - [x] 테스트: T-EPH-001~007, 009, 010 / T-DATA-001~004 / 공유 픽스처 생성
 
@@ -3863,11 +3891,11 @@ dotnet run --project src/SystemBG.Host -- --diag ephem --utc 2026-12-26T00:00:00
 - [x] `WebViewEnvironmentFactory`(사용자 데이터 폴더·브라우저 인자), `WebViewHost`(컨트롤러 수명, Bounds, 설정 표), 기본 보안 가드
 - [x] `DesktopRestorer`, `LayerLockFile`, 정상 종료 순서
 - [x] Guardian: 감시 루프, 복원, 크래시 루프 가드, 안전 모드 플래그
-- [ ] Guardian: 덤프 환경 변수, Native AOT 게시
+- [ ] Guardian: Native AOT 게시(1.0.6: 하지 않기로 함. 덤프 환경 변수도 설정하지 않는다)
 - [x] 단일 인스턴스 뮤텍스 + 종료 요청(`--quit`, `--restore`). `--settings`는 Phase 5
 - [x] Phase 1 상주 서비스 연결: 갱신 스케줄러, 캐시 정리(유휴 시), 시계 변경 감지
 - [ ] 타 라이브 배경화면 앱 충돌 감지(§3.8)
-- [ ] `Restore-Desktop.ps1`: 잔재 창 탐색, 배경 재적용, `-WhatIf`, Run 키 제거 옵션
+- [x] `Restore-Desktop.ps1`: 앱의 `--restore` 호출, 실패하면 배경 재적용, `-WhatIf`. Run 키 제거는 `Remove-SystemBG.ps1`로 나눴다(1.0.6)
 - [x] 테스트: 상태 머신, 결합 순서, 복원, 감시, 배치의 단위 시험과 `--self-test`
 
 **완료 기준(DoD)**
@@ -3995,7 +4023,8 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Report out/idle.json
 - [x] `PanelWindow`(스타일·DWM 속성·DPI), `PanelPlacement`, 사전 워밍·일시 중단, 라이트 디스미스 규칙
 - [ ] 패널 UI(수치와 탐사 기록은 됐고 다이어그램과 막대는 아직 없음): 헤더, 텔레메트리(1Hz), 궤도 미니 다이어그램(SVG)·이심률 막대·경사 게이지, 물리 제원, 위성(위성계 다이어그램), 탐사·관측, 출처
 - [x] `ClusterPicker`, 선택 동기화
-- [ ] `ExternalLinkOpener`(링크 ID·허용 목록), 클립보드 복사
+- [x] 외부 링크(링크 ID·허용 목록)는 Phase 5에서 구현
+- [ ] 클립보드 복사
 - [ ] 입력 지연 계측(히스토그램 → `--diag input`), 드롭 카운터, 장애 모드 처리(§4.11)
 - [ ] `DesktopRegression.ps1`: UIA로 아이콘 선택·더블클릭 실행·드래그 이동·러버밴드·컨텍스트 메뉴·이름 바꾸기 자동 검증(앱 on/off 비교)
 - [x] 테스트: 포인터 상태 머신, 히트테스트, 아이콘 지도, 역할별 IPC 권한의 단위 시험과 `--self-test`
@@ -4049,20 +4078,25 @@ npx --prefix src/ui playwright test tests/ui/panel
 
 **태스크 체크리스트**
 
-- [ ] 트레이 메뉴 전체(§7.3.1), 상태 줄, 아이콘 상태 3종, Explorer 재시작 시 재등록
-- [ ] 설정 창(탭 10개, §7.3.2), 패치 → 검증 → 저장 → 전파, 스키마 범위 검사
-- [ ] 타임 머신: `SimClock` 연동, 슬라이더·스텝·재생, 범위 요청·전 구간 적재, SIM 배지, 자동 복귀
-- [ ] 시간대: 자동 감지·KST 폴백·UTC 전환, 시계 불연속 처리 UI
-- [ ] `FullscreenDetector`(S1/S2/S3), `OcclusionCalculator`, `PowerEvents`, `SessionEvents`
-- [ ] `PolicyStateMachine`(우선순위·히스테리시스) → `host.policy.state`, 입력 Suspend/Resume 연동
-- [ ] GPU 해제·일시 중단·딥슬립(`DeepSleepController`, 스냅샷 비트맵)
-- [ ] 배터리·절전 모드·RDP 정책, 앰비언트 모션(low)
-- [ ] 갱신 스케줄러의 정책 연동(전체화면·절전 시 보류), 데이터 탭(현황·지금 갱신·캐시 비우기)
-- [ ] i18n: ko/en 전 문자열, Host 문자열 리소스, 언어 자동 결정, 누락 키 검사
-- [ ] 접근성: 텍스트 배율, 고대비 테마, 색맹 팔레트, 모션 줄이기, 패널·설정 키보드 조작
-- [ ] 자동 시작: Run 키 등록·해제, `StartupApproved` 상태 존중, `--autostart` 지연 기동
-- [ ] 카탈로그 탭: 폴더 열기, 검증 결과, 다시 읽기
-- [ ] 테스트: T-POL-001/002, T-INP-008, T-UI-003~007, T-EPH-009(UI 연동)
+체크한 항목은 구현과 자동 시험을 마쳤다는 뜻이다. 실제 바탕화면에서의 확인은 [PHASE5_RESULTS.md](PHASE5_RESULTS.md)의 절차로 남아 있다.
+
+- [x] 트레이 메뉴(§7.3.1의 구현 범위), 상태 줄, Explorer 재시작 시 재등록. 아이콘 상태 3종은 만들지 않음
+- [x] 설정 창(탭 7개, §7.3.2의 구현 범위), 패치 → 검증 → 저장 → 전파, 스키마 범위 검사
+- [x] 시점 조절 모드와 고정한 채로 확대·이동(§4.7.5)
+- [x] 타임 머신: `SimClock` 연동, 슬라이더·스텝·재생, SIM 배지, 자동 복귀
+- [x] 시간대: 자동 감지·KST 폴백·UTC 전환, 시계 불연속 처리
+- [x] 전체 화면, 화면 꺼짐, 잠금, 원격 데스크톱, 전원 신호
+- [ ] `OcclusionCalculator`(`Occluded` 상태)
+- [x] 정책 상태(우선순위·히스테리시스), 입력 해제와 재등록 연동
+- [x] GPU 해제·일시 중단·딥슬립(마지막 그림 유지)
+- [x] 배터리·절전 모드·RDP 정책
+- [ ] 앰비언트 모션(`render.ambient`), 품질 등급(`render.quality`)
+- [x] 갱신 스케줄러의 정책 연동(전체화면·절전 시 보류)
+- [ ] 데이터 탭(현황·지금 갱신·캐시 비우기), 카탈로그 탭
+- [x] i18n: ko/en 전 문자열, Host 문자열, 언어 자동 결정, 누락 키 검사
+- [x] 접근성: 텍스트 배율, 고대비, 색맹 팔레트, 모션 줄이기, 패널·설정 키보드 조작
+- [x] 자동 시작: Run 키 등록·해제, `StartupApproved` 상태 존중. 실제 레지스트리에는 사용자가 설정을 바꿀 때만 쓰며, 시험은 가짜 저장소로 했다
+- [x] 외부 링크의 허용 목록 검사와 실행, 패널 고정
 
 **완료 기준(DoD)**
 
@@ -4109,20 +4143,23 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 
 **태스크 체크리스트**
 
-- [ ] 게시: self-contained win-x64, ReadyToRun, Guardian Native AOT, UI 프로덕션 빌드, 시드 동봉, 버전 스탬프
-- [ ] Inno Setup: per-user 설치, 시작 메뉴 바로가기, 자동 시작 선택, 실행 중 인스턴스 종료(`--quit`) 후 업그레이드, WebView2 런타임 확인
-- [ ] 제거: 프로세스 종료 → 바탕화면 복원 → Run 키 제거 → 프로그램 폴더 삭제 → 사용자 데이터 삭제 여부 질문
-- [ ] 포터블 ZIP: `portable.flag`, 상대 경로 데이터, 레지스트리 미사용 확인
-- [ ] 정적 스냅샷 모드 완성(원 배경 백업·복원 포함), Degraded 알림 흐름
-- [ ] 구조화 로깅 이벤트 사전(§11.4)대로 정리, 수준별 볼륨 점검(≤ 1MB/일)
-- [ ] 크래시 덤프(Host 관리 덤프, Watchdog 요청 덤프), 보존 정책, "진단 정보 복사"
-- [ ] WebView2 런타임 부재·업데이트·프로세스 실패 처리 마무리
-- [ ] 성능 튜닝: 콜드 스타트(초기화 병렬화·지연 로드), 유휴 깨어남 제거, 할당률, 프레임 시간, 메모리
-- [ ] 24시간 소크, 핸들·메모리 누수 조사
+1.0.6에서 설치 프로그램 대신 포터블 ZIP만 만든다. 레지스트리와 시작 메뉴를 건드리지 않아 제거가 폴더 삭제로 끝나고, 서명 없이도 내용을 확인하기 쉽다. 결과와 남은 확인은 [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)에 있다.
+
+- [x] 게시(`scripts/publish-portable.ps1`): 자체 포함 win-x64, ReadyToRun, 버전, 빌드 경로 제거, 라이선스 수집, 해시. 전체 시드가 있으면 넣는다. Guardian은 Native AOT가 아니다(ADR-011)
+- [ ] Inno Setup 설치 프로그램(v1.1)
+- [x] 제거(`Remove-SystemBG.ps1`): 종료 → 바탕화면 복원 → 자동 시작 항목 제거 → 사용자 자료 삭제. 뒤의 둘은 요청할 때만 한다. 프로그램 폴더는 사용자가 지운다
+- [x] 포터블 ZIP: `portable.flag`, 상대 경로 데이터
+- [ ] 정적 스냅샷 모드(§3.2.4). 결합하지 못했을 때의 알림은 있다
+- [x] 로그 이벤트 사전(§11.4) 정리, 민감 정보 가림(사용자 폴더, 설치 폴더, 공유 폴더, SID, IP, 이메일)
+- [x] 처리하지 못한 예외의 기록, 화면 프로세스 덤프의 보존 상한. 상주 프로그램의 덤프는 기본으로 만들지 않는다(§8.5.6)
+- [ ] "진단 정보 복사"
+- [x] WebView2 런타임이 없을 때의 안내, 프로세스 실패 처리
+- [x] 계측 도구: `scripts/measure-app.ps1`, `scripts/measure-clicks.ps1`, `--self-test`의 `--clicks`와 `--idle`
+- [ ] 유휴 10분, 콜드 스타트 10회, 24시간 소크의 실기기 측정
 - [ ] §11.2 OS 통합 체크리스트 전수(T-OS-01~46)
-- [ ] 보안 점검: T-SEC-001~005, 의존성 취약점 감사, 서명(가능 시)·SHA-256
-- [ ] 문서: 사용자 안내, 트러블슈팅, 플러그인 카탈로그 작성법, 개인정보·네트워크 고지
-- [ ] 릴리스 체크리스트·태그 `v1.0.0`
+- [x] 의존성 취약점 감사(2026-12-27, 0건), SHA-256. 서명은 하지 않았고 연결 지점만 있다
+- [x] 문서: 사용자 안내(README.md), 문제 해결, 개인정보·네트워크 고지, 배포 점검표
+- [ ] 태그 `v1.0.0`
 
 **완료 기준(DoD)**
 
@@ -4135,13 +4172,11 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 **검증 명령·시나리오**
 
 ```powershell
-pwsh build/publish.ps1 -Configuration Release -Runtime win-x64
-pwsh build/package.ps1                          # Inno Setup 컴파일 + 포터블 ZIP + 체크섬
-pwsh build/verify-release.ps1                   # 파일 목록·버전·서명·시드 해시·CSP 메타 검사
-pwsh tools/perf/Measure-Startup.ps1 -Runs 10 -Cold
-pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert
-pwsh tools/perf/Soak.ps1 -Hours 24 -Report out/soak.json
-dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audit --omit=dev
+.\scripts\publish-portable.ps1 -SelfTest                      # 게시, 검사, 자체 점검, ZIP, 해시
+.\scripts\measure-app.ps1 -Minutes 10                         # 실행 중인 앱의 유휴 자원
+.\scripts\measure-app.ps1 -Minutes 1440 -Csv artifacts\soak.csv
+.\scripts\measure-clicks.ps1 -Interactive                     # 실제 클릭 1,000회(직접 실행)
+.\.dotnet\dotnet.exe list SystemBG.sln package --vulnerable --include-transitive
 # 깨끗한 VM: 설치 → 재부팅(자동 시작) → 사용 → 재설치(업그레이드) → 제거 → 잔여물 검사 스크립트
 ```
 
@@ -4458,6 +4493,18 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 
 형식: CLEF(JSON 한 줄), 공통 필드 `@t`, `@l`, `evt`, `sid`(세션 ID, 무작위). 파일 `logs\systembg-YYYYMMDD.log`.
 
+**구현(1.0.6)**: 실제로 기록하는 이벤트는 다음과 같다. 그 아래 표는 처음 계획이다.
+
+| 묶음 | `evt` |
+|---|---|
+| 시작과 끝 | `app.start`, `app.stop`, `app.restored`, `app.start.fail`, `app.crash`, `app.fail`, `task.unobserved`, `bus.handler.fail` |
+| 레이어 | `layer.bind`, `layer.bind.fail`, `layer.degraded`, `layer.destroyed`, `layer.detach`, `layer.fault`, `layer.repair`, `layer.resize`, `layer.sleep`, `layer.stale`, `layer.static`, `shell.restart`, `icons.map`, `snapshot.save.fail` |
+| 입력과 시점 | `input.on`, `input.off`(누름·뗌·처리 수), `input.lost`, `input.register.fail`, `hotkey`, `view.adjust` |
+| 화면 | `ui.firstFrame`, `ui.error`, `ui.hang`, `ipc.reject`, `webview.fail`(이유, 종료 코드), `webview.start.fail`, `webview.suspend.fail`, `webview.call.fail`, `webview.capture.fail`, `webview.dumps.pruned`, `panel.open.fail`, `panel.prewarm.fail`, `settings.open.fail` |
+| 정책과 설정 | `policy.state`, `settings.corrected`, `settings.rejected`, `autostart.set`, `autostart.fail`, `link.open`, `link.failed`, `link.rejected`, `time.discontinuity` |
+| 자료 | `eph.fetch`, `eph.breaker`, `eph.validation.fail`, `eph.refresh.fail`, `catalog.import`, `cache.retention`, `cache.retention.fail`, `db.recovery` |
+| 감시 프로그램 | `guardian.crash`, `guardian.fail`, `guardian.start.fail` |
+
 | `evt` | 수준 | 주요 필드 |
 |---|---|---|
 | `app.start` / `app.stop` | Info | `version`, `osBuild`, `args`(스크러빙), `safeMode`, `recovered`, `exitCode` |
@@ -4498,7 +4545,7 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | 증상 | 원인 후보 | 진단 | 복구 절차 |
 |---|---|---|---|
 | 배경이 원래 Windows 배경 그대로(레이어 안 보임) | 바인딩 실패, 토폴로지 미지원, 타 배경화면 앱에 가려짐, 정책 숨김 | `--diag layer`의 `state`·`topology`·`H1~H7`. 로그 `layer.bind.fail`, `layer.conflict`, `policy.state` | ① 트레이 "바탕화면 복구" ② 타 라이브 배경화면 앱 종료 ③ "바탕 화면 배경 이미지 표시" 켜기 ④ Degraded가 지속되면 정적 스냅샷 모드 승인 |
-| 종료 후에도 태양계 화면이 남음(잔상) | 비정상 종료, 복원 단계 실패 | `run\layer.lock` 존재 여부, `layer.restore` 로그 | ① `SystemBG.App.exe --restore` ② `tools\Restore-Desktop.ps1` ③ 설정 → 개인 설정에서 배경 다시 선택 ④ Explorer 재시작 |
+| 종료 후에도 태양계 화면이 남음(잔상) | 비정상 종료, 복원 단계 실패 | `run\layer.lock` 존재 여부, `layer.restore` 로그 | ① `SystemBG.App.exe --restore` ② 배포본의 `Restore-Desktop.cmd -ReapplyWallpaper` ③ 설정 → 개인 설정에서 배경 다시 선택 ④ Explorer 재시작 |
 | Explorer 재시작 후 복구 안 됨 | `TaskbarCreated` 미수신, 셸 초기화 지연, 백오프 중 | `layer.rebind`·`shell.*` 로그, 상태 `WaitingShell`/`Backoff` | ① 30초 대기(백오프 상한) ② 트레이 "바탕화면 복구" ③ 앱 재시작 |
 | 바탕화면 아이콘 조작이 이상함 | (설계상 발생 불가) 타 프로그램 영향 가능성 | 앱을 종료한 상태에서 재현되는지 확인. `--no-input`으로 기동해 비교 | ① 앱 종료로 재현 여부 판별 ② 재현 안 되면 `--diag input`·`--diag icons` 결과와 함께 결함 보고(K1 위반 = 최우선 결함) |
 | 호버·클릭이 전혀 반응 없음 | 입력 백엔드 실패, 정책 중단, 히트 영역 미동기화, 수정자 키 설정 | `--diag input`의 `backend`·`state`·`gateRejects`, `--diag policy` | ① 트레이 "상호작용" 체크 확인, "게임 모드" 해제 ② 설정의 수정자 키 확인 ③ 앱 재시작 ④ `interaction.backend`를 반대 백엔드로 |
@@ -4512,7 +4559,7 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | 기동 직후 반복 종료 → 안전 모드 | 크래시 루프(드라이버·런타임·DB 손상) | `run\crashes.json`, `dumps\`, `guardian.restart`, `db.recovery` | ① 안전 모드 알림의 "다시 시도" ② `data\cache.db` 삭제 ③ `WebView2\` 폴더 삭제 ④ 재설치 |
 | 사용자 플러그인 천체가 안 보임 | 검증 실패, 데이터 대기, 프리셋 범위 밖 | 설정 → 카탈로그의 파일별 결과, `catalog.import` | ① 거부 사유대로 JSON 수정 ② "다시 읽기" ③ 프리셋을 심우주로 ④ 네트워크 연결 후 "지금 갱신" |
 | 설정이 초기화됨 | `app.db` 손상 후 재생성 | `db.recovery` | `data\app.db.bak-*`가 있으면 앱 종료 후 교체 |
-| 제거 후 잔여물 | 제거 중 프로세스 생존, 사용자 데이터 보존 선택 | 잔여물 검사 스크립트 | `Restore-Desktop.ps1 -RemoveAutostart`, `%LOCALAPPDATA%\SystemBG` 수동 삭제 |
+| 제거 후 잔여물 | 제거 중 프로세스 생존, 사용자 데이터 보존 선택 | 잔여물 검사 스크립트 | 배포본의 `Remove-SystemBG.cmd -RemoveAutostart -RemoveData` |
 
 진단 정보 수집: 트레이 "진단 정보 복사"는 `--diag all` 결과(개인정보 없음)를 클립보드에 넣는다. 결함 보고에는 이 JSON + 해당 일자 로그 파일을 첨부한다.
 
@@ -4627,6 +4674,7 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | 1.0.3 | 2026-12-27 | 거리 기본값을 실제 선형으로, 천체 크기를 실제 상호 비율로 변경(ADR-008, §6.1.2, §6.5.1, §6.5.2). 확대·이동, 확대 구체(§7.1), WebGL2 본체 렌더러와 표면 지도(§6.7) 추가. 설정 `view.bodySize`, `layers.sunTrueSize` 추가 |
 | 1.0.4 | 2026-12-27 | Phase 0 실측 반영. 레이어 창 생성 순서를 `SetParent` → `WS_EX_LAYERED`로 바로잡고 다시 그리기와 `supportedOS`를 필수로 명시(§3.1.2, §3.3, §3.5.1). 아이콘 위치의 자동 오프셋 보정과 UIA 핸들 규칙(§4.6.1). VRAM 목표를 WebView2 기본 비용을 포함한 유휴 320MB · 활성 384MB로, V-15 준비 시간을 새 프로필 600ms · 재실행 400ms로 조정(NFR-02, §8.1, V-15, V-16). 4K의 VRAM 목표는 실측 자료가 없어 삭제했고 재면서 정한다. GPU 업로드 뒤 디코딩 버퍼를 버리는 규칙(§8.3) |
 | 1.0.5 | 2026-12-27 | Phase 2와 Phase 4 구현 반영. 상주 프로그램은 `SystemBG.App.exe`(§9.1, §9.5.8). UI 스레드 하나와 공유 환경(§2.6), 배경 설정을 바꾸지 않는 폴백(§3.2.4), 쉬는 상태의 동작과 `MemoryUsageTargetLevel` 제외(§8.2, §8.3), 숨은 창 안의 WebView 표시 상태(§8.3), Guardian 시작 방식(ADR-011, §3.7.3). 원격 데스크톱에서는 그리지 않도록 변경. 체크리스트 상태를 갱신했고 실제 바탕화면 확인은 [PHASE2_4_RESULTS.md](PHASE2_4_RESULTS.md)의 절차로 남아 있다 |
+| 1.0.6 | 2026-12-27 | Phase 5와 Phase 6 구현 반영. 시점 조절 모드와 고정한 채로 확대·이동(§1.5, §4.7.5), 설정 창·트레이·타임 머신·링크의 구현 범위(§7.2.3, §7.3, §8.5.4), 배터리와 딥슬립(§8.2, §8.3), 메모리 덤프를 기본으로 만들지 않는 정책(§2.6, §3.7.3, §8.5.6), 실제 로그 이벤트(§11.4.1), 시드 생성 명령과 용량(§5.5.2). 설치 프로그램 대신 포터블 ZIP(§10.7), 정적 스냅샷 모드·`Occluded`·Native AOT는 만들지 않음. 사용자가 V-02, V-03, V-05, V-10, V-13, V-14, V-17을 실제 바탕화면에서 확인했고 V-18은 남아 있다 |
 
 Phase 0 결과로 `[V-nn]` 가정이 바뀌면 해당 절을 고치고 1.0.x로 올린다. Phase 종료 게이트마다 예산표(§8.1)의 "목표"를 실측값과 나란히 기록한다.
 

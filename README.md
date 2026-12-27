@@ -1,96 +1,97 @@
 # System BG
 
-태양계의 실제 위치를 보여 주는 Windows 배경화면. 전체 설계는 [구현 계획서](docs/IMPLEMENTATION_PLAN.md)에 있다.
+태양계의 실제 위치를 바탕화면 아이콘 뒤에 띄우는 Windows 11용 배경화면이다. 위치는 NASA JPL Horizons 자료로 계산하고, 천체에 마우스를 올리거나 누르면 정보를 보여 준다.
 
-바탕화면 아이콘 뒤에 태양계를 띄우는 상주 프로그램, 독립 창 프리뷰, 그 바탕이 되는 로컬 코어(카탈로그, SQLite 저장소, JPL Horizons 클라이언트, 보간, 케플러 폴백, 로그)가 있다. 상주 프로그램은 자동 시험만 마쳤고, 실제 바탕화면에서 확인할 절차는 [바탕화면 통합 결과](docs/PHASE2_4_RESULTS.md)에 있다.
+아직 공개 배포 전이다. 실행 파일은 서명되지 않았고, 확인이 남은 항목은 [배포 점검표](docs/RELEASE_CHECKLIST.md)에 있다.
 
-## 구성
+## 필요한 것
 
-| 폴더 | 내용 |
+- Windows 11(x64)
+- WebView2 런타임. Windows 11에는 기본으로 들어 있다.
+
+## 시작하기
+
+1. `SystemBG-<버전>-win-x64.zip`을 쓰기 권한이 있는 폴더에 푼다. `Program Files`는 피한다. ZIP은 [직접 만든다](docs/RELEASE_CHECKLIST.md#배포본-만들기).
+2. `SystemBG.App.exe`를 실행한다. 설치는 없으며 설정과 자료는 같은 폴더의 `data`에 저장된다.
+3. 알림 영역에 System BG 아이콘이 생기고 아이콘 뒤에 태양계가 나타난다.
+
+서명되지 않은 프로그램이라 Windows가 보호 화면을 띄울 수 있다. ZIP의 SHA-256이 `SHA256SUMS.txt`와 같은지 확인한 뒤 "추가 정보 → 실행"을 누른다.
+
+다른 라이브 배경화면 프로그램은 먼저 끈다.
+
+## 쓰는 법
+
+| 하고 싶은 일 | 방법 |
 |---|---|
-| `src/SystemBG.Core` | 결과 형식, 데이터 경로, 이벤트 버스, 개인정보를 지우는 로그 |
-| `src/SystemBG.Ephemeris` | 시각계, 시뮬레이션 시계, 시계 변경 감지, 케플러 전파, Horizons 클라이언트, 갱신 예약, Hermite 보간, 소스 선택 |
-| `src/SystemBG.Data` | SQLite 마이그레이션, 저장소, 설정, 캐시 보존 정책, 카탈로그 검증·가져오기 |
-| `src/SystemBG.Ipc` | 화면과 주고받는 메시지의 검증과 화면 세션 |
-| `src/SystemBG.App` | 상주 프로그램: 레이어, 상세 패널, 트레이, 명령줄, 자체 점검 |
-| `src/SystemBG.Desktop` | 바탕화면 결합과 복원, 아이콘 지도, 전역 입력, 쉬는 정책 |
-| `src/SystemBG.Guardian` | 비정상 종료 때 바탕화면을 되돌리고 다시 시작하는 감시 프로그램 |
-| `src/SystemBG.Host` | 읽기 전용 진단 명령, 상주 서비스 조립, 공통 WebView2 설정 |
-| `src/SystemBG.Preview` | 독립 창 렌더링 프리뷰(WebView2) |
-| `src/ui` | 화면: 스케일, 투영, 궤도, 히트테스트, 툴팁, 상세 패널 |
-| `tools/PoC/DesktopProbe` | 바탕화면 결합과 전역 입력을 직접 시험하는 도구([결과와 명령](docs/PHASE0_RESULTS.md)) |
-| `tools/CatalogBuilder` | 출처 자료에서 카탈로그, 표면 지도, 테스트 픽스처 생성 |
-| `catalog`, `contracts` | 생성된 카탈로그, 플러그인 예제, JSON 스키마 |
+| 요약 보기 | 천체에 마우스를 올림 |
+| 자세히 보기 | 천체를 누름. 겹쳐 있으면 목록에서 고름 |
+| 패널 닫기 | Esc 또는 바탕화면 누르기. 패널의 고정 단추를 누르면 닫히지 않음 |
+| 확대와 축소 | 빈 바탕화면에서 Shift+휠 |
+| 이동 | 빈 바탕화면에서 가운데 단추로 끌기 |
+| 자유롭게 움직이기 | 시점 조절 모드(`Ctrl+Alt+Z` 또는 트레이 메뉴) |
+| 처음 위치로 | 트레이 메뉴 → 시점 초기화 |
+| 설정 | 트레이 아이콘을 두 번 누르거나 `SystemBG.App.exe`를 다시 실행 |
+| 끝내기 | 트레이 메뉴 → 끝내기 |
 
-## 빌드와 테스트
+아이콘 선택과 이동, 범위 선택, Ctrl+휠(아이콘 크기), 우클릭 메뉴는 평소와 똑같이 동작한다. 바탕화면의 입력을 가로채지 않기 때문이다.
 
-.NET SDK 10.0.4xx가 필요하다. 저장소의 `.dotnet` 폴더에 SDK가 있으면 그것을 먼저 쓴다.
+**시점 조절 모드**에서는 휠로 확대하고 왼쪽 단추로 끌어 움직인다. 그동안에는 아이콘을 누를 수 없고 화면 위쪽에 조작 막대가 나온다. Esc, "완료" 단추, 다른 창이나 작업 표시줄을 누르면 끝난다.
 
-```powershell
-.\build\build.ps1             # 복원, 빌드(경고는 오류), 테스트
-.\build\build.ps1 -Coverage   # 커버리지 포함
-```
+## 설정
 
-테스트는 네트워크를 쓰지 않는다. Horizons 응답은 `tests/fixtures/horizons`에 저장된 실제 응답이다.
-
-## 바탕화면에서 실행
-
-```powershell
-$env:DOTNET_ROOT = "$PWD\.dotnet"   # .NET 10 런타임을 시스템에 설치하지 않았을 때만
-$app = '.\src\SystemBG.App\bin\Release\net10.0-windows\SystemBG.App.exe'
-& $app                        # 시작. 조작은 트레이 메뉴에서
-& $app --quit | Out-Host      # 끝내기
-& $app --restore | Out-Host   # 이상할 때: 끝내고 바탕화면을 원래대로
-```
-
-배경 그림 설정은 바꾸지 않는다. 전체 화면 앱, 잠금 화면, 원격 데스크톱, 화면 꺼짐에서는 전역 입력을 해제하고 그리기를 멈춘다. `--no-input`은 화면만 띄우고, `--self-test <폴더>`는 실제 바탕화면을 건드리지 않고 화면 밖에서 전체 흐름을 점검한다.
-
-## 렌더링 프리뷰
-바탕화면에 붙이지 않는 일반 창이다. 입력은 창 안의 마우스와 키보드만 쓰고, 네트워크 요청은 보내지 않는다. 캐시에 Horizons 자료가 있으면 그것을, 없으면 케플러 근사를 보여 준다.
-
-```powershell
-$env:DOTNET_ROOT = "$PWD\.dotnet"   # .NET 10 런타임을 시스템에 설치하지 않았을 때만
-.\src\SystemBG.Preview\bin\Release\net10.0-windows\SystemBG.Preview.exe --portable
-.\src\SystemBG.Preview\bin\Release\net10.0-windows\SystemBG.Preview.exe --portable --self-test <폴더>   # 숨은 창에서 화면을 점검하고 그림과 결과를 저장
-.\tools\Measure-PreviewGpu.ps1 <폴더>   # 숨은 창으로 약 1분 동안 GPU 사용률, 그래픽 메모리, 프레임 간격 측정
-```
-
-`--no-webgl`을 붙이면 WebGL2가 없을 때의 2D 화면을 확인할 수 있다.
-
-| 조작 | 동작 |
+| 탭 | 내용 |
 |---|---|
-| 휠, `+` `−` | 확대, 축소(휠은 커서 기준) |
-| 끌기 | 이동 |
-| `맞춤`, `0` | 처음 크기로 |
-| `실제 선형` / `가독성 압축` | 1 AU의 길이가 어디서나 같은 축척 / 먼 거리를 줄인 축척 |
-| `내태양계 선형` | 화성과 소행성대까지만 실제 선형으로 |
-| 행성 크기 | 행성끼리의 비율은 항상 실제와 같다. `실제 1×`는 거리와 같은 축척이라 거의 점으로 보인다 |
-| 천체에 마우스 올리기 | 지금 태양광 방향으로 비춘 확대 구체와 요약 |
-| 겹친 천체 누르기 | 목록에서 고르기 |
+| 보기 | 범위(내태양계, 8행성, 카이퍼대, 심우주), 거리 축척, 행성 크기, 태양 실제 비율, 시점, 모니터 |
+| 표시 | 궤도선, 위성, 소행성대, 이름표, 색각 배려 팔레트, 배경 밝기, 아이콘 뒤 어둡게 |
+| 시간 | 1900~2100년의 다른 시각으로 이동, 재생과 배속, 현재로 돌아가기, 시간대(한국, UTC) |
+| 조작 | 시점 조절 모드와 단축키, 마우스 반응 |
+| 성능·전력 | FPS 상한, 배터리 FPS, 전체 화면에서 쉬기, 딥슬립 |
+| 일반 | 언어(한국어, 영어), 자동 시작, 자료 받기, 글자 크기, 고대비 |
 
-화면은 `src/ui`의 ES 모듈을 그대로 읽는다. 빌드 단계와 외부 라이브러리가 없다. 천체 본체는 WebGL2 셰이더로, 나머지는 Canvas 2D로 그린다. 표면 지도의 출처와 라이선스는 [ASSETS_ATTRIBUTION.md](docs/ASSETS_ATTRIBUTION.md)에 있고, 실측 영상이 없는 천체는 무늬를 만들어 그리고 "상상도"라고 적는다. 계산은 `js/core`에 모여 있고 단위 테스트가 .NET 안에서 그대로 실행한다. 화면과 Host가 주고받는 메시지는 `contracts/ipc`에 있다.
+거리 축척은 두 가지다. **실제 선형**은 거리의 비율이 실제와 같아 안쪽 행성이 태양 가까이에 모이고, **가독성 압축**은 먼 거리를 줄여 모두 잘 보이게 한다. 행성끼리의 크기 비율은 항상 실제와 같다. 행성 크기를 `실제 1×`로 두면 거리와 같은 축척이 되어 거의 점으로 보인다.
 
-## 위치 확인
-```powershell
-$env:DOTNET_ROOT = "$PWD\.dotnet"   # .NET 10 런타임을 시스템에 설치하지 않았을 때만
-$host_ = 'src\SystemBG.Host\bin\Release\net10.0-windows\SystemBG.exe'
-& $host_ --diag ephem --portable                       # 현재 시각, 캐시 → 시드 → 케플러 순
-& $host_ --diag ephem --portable --source kepler       # 오프라인 계산만
-& $host_ --diag ephem --portable --refresh orcus       # Horizons 요청 1건으로 캐시 갱신
-& $host_ --diag status --portable                      # 설정, 네트워크, 갱신 대기열(요청을 보내지 않음)
-& $host_ --diag poc-inspect --portable                 # 바탕화면 창 계층, 모니터, 아이콘 배치, WebView2(읽기 전용)
-```
+실시간이 아닌 시각을 볼 때는 화면에 SIM이라고 표시한다. 정밀 자료가 없는 시각은 근사 위치로 계산하고 "근사"라고 표시한다.
 
-`--portable`은 데이터와 로그를 실행 파일 옆 `data` 폴더에 저장한다. 없으면 `%LOCALAPPDATA%\SystemBG`를 쓴다.
+## 자원 사용
 
-## 카탈로그 다시 만들기
+전체 화면 앱, 잠금 화면, 화면 꺼짐, 원격 데스크톱에서는 그리기를 멈추고 마우스 입력도 받지 않는다. 그 상태가 5분 넘게 이어지면 화면 프로세스까지 끝낸다. 다른 창이 바탕화면을 가린 것만으로는 멈추지 않고 1분에 한 번 그린다.
 
-수치는 손으로 고치지 않는다. JPL·NAIF·IANA·NSSDCA 원문을 내려받아 추출하며, 필요한 파일은 스크립트 머리말에 적혀 있다. 탐사 임무의 사건(`mission_events.csv`)은 원문 문구와 주소를 함께 적는다.
+## 문제가 생기면
 
-```powershell
-.\tools\CatalogBuilder\Extract-Sources.ps1 <원문 폴더>
-tools\CatalogBuilder\bin\Release\net10.0\CatalogBuilder.exe verify-standish
-tools\CatalogBuilder\bin\Release\net10.0\CatalogBuilder.exe build-catalog
-```
+| 증상 | 해결 |
+|---|---|
+| 바탕화면이 이상하거나 태양계가 남아 있음 | `Restore-Desktop.cmd`. 그래도 남으면 `Restore-Desktop.cmd -ReapplyWallpaper` |
+| 태양계가 보이지 않음 | 트레이 메뉴 → 바탕화면에 다시 붙이기 |
+| 마우스에 반응하지 않음 | 트레이 메뉴의 "마우스로 천체 고르기"가 켜져 있는지 확인. 전체 화면 앱이 있으면 끔 |
+| `Ctrl+Alt+Z`가 듣지 않음 | 다른 프로그램이 쓰는 단축키다. 설정 → 조작에서 바꿈 |
+| 트레이만 뜨고 "안전 모드"라고 나옴 | 10분 안에 세 번 비정상 종료한 경우다. 트레이 메뉴 → 안전 모드를 끝내고 다시 시도 |
+| 폴더를 옮긴 뒤 자동 시작이 안 됨 | 설정 → 일반에서 자동 시작을 껐다가 켬 |
 
-출처를 확보하지 못한 값은 비워 둔다. 예를 들어 오르쿠스, 콰오아, 공공, 세드나의 반지름과 질량은 JPL 자료에 없어 비어 있고, 별자리 35개는 국문 이름의 출처를 찾지 못해 라틴명만 있다.
+기록은 트레이 메뉴의 "기록 폴더 열기"로 볼 수 있다. 다른 사람에게 보낼 때는 `logs` 폴더만 보낸다. `webview2` 폴더에는 가리지 않은 경로가 들어 있다.
+
+## 지우기
+
+1. `Remove-SystemBG.cmd -RemoveAutostart -RemoveData`를 실행한다. 프로그램을 끝내고, 바탕화면을 되돌리고, 자동 시작 항목과 자료를 지운다. `-WhatIf`를 붙이면 무엇을 할지만 보여 준다.
+2. 프로그램 폴더를 지운다.
+
+Windows의 배경 그림 설정은 처음부터 바꾸지 않는다.
+
+## 네트워크와 개인정보
+
+- 위치 자료를 받으려고 `ssd.jpl.nasa.gov`에만 접속한다. 하루에 많아야 200건이며 설정 → 일반에서 끌 수 있다.
+- 사용 정보를 모으거나 보내지 않는다.
+- 로그에서 사용자 이름, 폴더 경로, IP 주소, 이메일은 가린다. 창 제목과 아이콘 이름은 읽거나 적지 않는다.
+- 출처 링크를 누르면 허용된 `https` 주소만 기본 브라우저로 연다.
+
+## 자료와 라이선스
+
+표면 지도의 출처와 라이선스는 [ASSETS_ATTRIBUTION.md](docs/ASSETS_ATTRIBUTION.md)에 있다. 실측 영상이 없는 천체는 무늬를 만들어 그리고 "상상도"라고 적는다. 출처를 찾지 못한 수치는 비워 둔다.
+
+## 문서
+
+| 문서 | 내용 |
+|---|---|
+| [개발 안내](docs/DEVELOPMENT.md) | 빌드, 테스트, 명령줄, 프리뷰, 카탈로그 |
+| [배포 점검표](docs/RELEASE_CHECKLIST.md) | 배포본 만들기, 성능과 클릭 측정, 병합 전 점검, 알려진 제한 |
+| [구현 계획서](docs/IMPLEMENTATION_PLAN.md) | 전체 설계 |
+| 단계별 결과 | [0단계](docs/PHASE0_RESULTS.md), [2·4단계](docs/PHASE2_4_RESULTS.md), [5단계](docs/PHASE5_RESULTS.md) |
