@@ -42,8 +42,8 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 ```powershell
 $try = "$env:TEMP\orcus-try"
-Expand-Archive artifacts\publish\OrcusSolarSystemWallpaperMachine-0.1.0-win-x64.zip $try
-$dir = "$try\OrcusSolarSystemWallpaperMachine-0.1.0-win-x64"
+Expand-Archive artifacts\publish\OrcusSolarSystemWallpaperMachine-0.1.1-win-x64.zip $try
+$dir = "$try\OrcusSolarSystemWallpaperMachine-0.1.1-win-x64"
 & "$dir\OrcusSolarSystemWallpaperMachine.App.exe"          # 실행. 끝내기는 트레이에서
 & "$dir\Restore-Desktop.cmd"                               # 끝내고 바탕화면 되돌리기
 & "$dir\Remove-OrcusSolarSystemWallpaperMachine.cmd" -WhatIf -RemoveAutostart -RemoveData   # 무엇을 지울지만 표시
@@ -65,7 +65,7 @@ reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v OrcusSolarSystem
 .\scripts\build-installer.ps1
 ```
 
-`artifacts\publish`에 `OrcusSolarSystemWallpaperMachine-0.1.0-win-x64-Setup.exe`가 생기고 `SHA256SUMS.txt`에 한 줄이 더해진다.
+`artifacts\publish`에 `OrcusSolarSystemWallpaperMachine-0.1.1-win-x64-Setup.exe`가 생기고 `SHA256SUMS.txt`에 한 줄이 더해진다.
 
 | 옵션 | 뜻 |
 |---|---|
@@ -85,13 +85,15 @@ reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v OrcusSolarSystem
 
 ### 설치 프로그램 시험
 
-2026-12-27에 Windows 11 25H2에서 커밋 `c3bbcc8`의 Setup.exe로 1~8을 확인했다. 9는 PENDING_MANUAL이다.
+2026-12-27에 Windows 11 25H2에서 0.1.0(커밋 `c3bbcc8`)의 Setup.exe로 1~8을 확인했다. 9는 PENDING_MANUAL이다.
 
 - 1과 7, 8은 설치와 제거 창을 넘기며, 5와 6은 `/SILENT`와 `/VERYSILENT`로 확인했다.
 - 4는 로그아웃 대신 PC를 다시 켜서 확인했다. Windows는 모든 사용자용 시작 프로그램을 하나씩 먼저 실행하므로 우리 앱의 차례가 늦을 수 있다. 이때는 Explorer가 뜬 지 1분 48초 뒤에 실행됐다. 바로 보이지 않아도 2~3분은 기다려 본다.
 - 5에서는 설정 창 대신 `Run` 값을 지워 자동 시작을 껐다. 앱은 다음에 시작할 때 설정을 끔으로 맞췄다.
 - 바탕화면의 상태는 `--diag poc-inspect`로 창 계층을 읽어 판정했다. 결합하면 레이어 창이 아이콘 바로 뒤에 있고, 복원하면 실행하기 전과 같다.
 - 전체 화면 앱이 떠 있으면 앱은 쉬면서 바탕화면에 붙지 않는다. 시험할 때는 전체 화면 앱을 먼저 닫는다.
+
+같은 날 0.1.1(커밋 `28c1037`)의 Setup.exe로는 판을 올리는 것만 확인했다. 0.1.0을 켜 둔 채 `/SILENT`로 설치하니 10초 만에 끝났고, 설정과 자동 시작이 그대로 남았으며, 시작 메뉴로 실행하면 바탕화면에 붙었다. 설치 스크립트는 0.1.0과 같아 나머지는 되풀이하지 않았다.
 
 이미 `%LOCALAPPDATA%\OrcusSolarSystemWallpaperMachine`에 자료가 있으면 설치본이 이어서 쓴다. 포터블이 실행 중이면 먼저 끝낸다.
 
@@ -110,7 +112,7 @@ reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v OrcusSolarSystem
 | 9 | WebView2가 없는 PC(가상 머신)에서 실행 | 안내가 나오고, "예"를 누르면 내려받는 페이지가 열리며, 설치하지 않고 끝남 |
 
 ```powershell
-$setup = '.\artifacts\publish\OrcusSolarSystemWallpaperMachine-0.1.0-win-x64-Setup.exe'
+$setup = '.\artifacts\publish\OrcusSolarSystemWallpaperMachine-0.1.1-win-x64-Setup.exe'
 & $setup "/LOG=$env:TEMP\orcus-setup.log"             # 설치와 업그레이드. 기록을 남긴다. 창을 닫은 뒤 아래로 넘어간다
 $app = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{F9D7CE7F-EBC5-460C-A897-E451B001D543}_is1').InstallLocation.TrimEnd('\')   # 고른 위치
 Test-Path "$app\portable.flag"                        # False
@@ -147,7 +149,7 @@ if ($LASTEXITCODE -ne 0) { throw '서명 실패' }
 
 ### 시드 DB
 
-v0.1.0 배포본에는 넣지 않는다. 배포본이 약 13MB 커지고, 만들 때 JPL Horizons에 요청 150건을 보내야 하기 때문이다. `CatalogBuilder build-seed`와 `-IncludeSeed`는 필요한 사람이 쓰는 선택 도구로 남긴다. 절차는 [seed/README.md](../seed/README.md)에 있다.
+v0.1.0과 v0.1.1 배포본에는 넣지 않는다. 배포본이 약 13MB 커지고, 만들 때 JPL Horizons에 요청 150건을 보내야 하기 때문이다. `CatalogBuilder build-seed`와 `-IncludeSeed`는 필요한 사람이 쓰는 선택 도구로 남긴다. 절차는 [seed/README.md](../seed/README.md)에 있다.
 
 시드가 없을 때 위치를 구하는 방법은 다음과 같다.
 
@@ -181,29 +183,29 @@ $app = '.\src\OrcusSolarSystemWallpaperMachine.App\bin\Release\net10.0-windows\O
 .\.dotnet\dotnet.exe list OrcusSolarSystemWallpaperMachine.sln package --vulnerable --include-transitive
 ```
 
-2026-12-27의 결과다.
+2026-12-27에 0.1.1로 확인한 결과다.
 
 | 확인 | 결과 |
 |---|---|
 | Release 빌드 | 경고 0, 오류 0 |
-| 단위 시험 | 1,278개 통과, 실패 0, 건너뜀 0 |
-| 상주 앱 자체 점검 | WebGL2 71/71, Canvas 2D 71/71. 아래 배포본으로 돌린 결과 |
+| 단위 시험 | 1,279개 통과, 실패 0, 건너뜀 0 |
+| 상주 앱 자체 점검 | WebGL2 72/72, Canvas 2D 72/72. 가만히 있을 때 시계를 다시 쓰지 않는지 보는 항목이 늘었다 |
 | 프리뷰 자체 점검 | WebGL2 37/37, Canvas 2D 35/35 |
-| 배포본 자체 점검(.NET을 찾지 못하게 하고 저장소 밖에서 실행) | 71/71. ZIP을 따로 풀어 2D로 돌려도 71/71 |
-| 배포본 크기 | 파일 342개, 141MB, ZIP 60MB. v0.1.0의 목표는 150MB 이하([이유](#크기-목표)) |
+| 배포본 자체 점검(.NET을 찾지 못하게 하고 저장소 밖에서 실행) | 72/72. ZIP을 따로 풀어 2D로 돌려도 72/72 |
+| 배포본 크기 | 파일 342개, 141MB, ZIP 60MB. 목표는 150MB 이하([이유](#크기-목표)) |
 | 설치 프로그램 | Inno Setup 7.1.1로 컴파일, 경고 0, 오류 0. 파일 338개, 47MB |
-| 설치할 파일만으로 자체 점검 | 71/71. 프로그램 폴더의 파일은 늘거나 바뀌지 않음 |
+| 설치할 파일만으로 자체 점검 | 0.1.0에서 71/71. 프로그램 폴더의 파일은 늘거나 바뀌지 않음. 0.1.1에서는 되풀이하지 않음 |
 | 설치 스크립트의 판단 부분 | 이름을 바꾸기 전에, 설치하기 전에 반드시 멈추는 시험용 컴파일본으로 확인: WebView2 확인, 포터블 폴더와 자료 폴더 거부, 앱에 보내는 명령이 대화 상자로 막히지 않음, 자동 시작의 기본값 |
 | 취약한 패키지 | 0건 |
 
-커밋 `c3bbcc8`에서 만든 파일이다. 문서만 고친 뒤에는 다시 만들지 않는다. 다시 만들면 해시가 달라진다.
+커밋 `28c1037`에서 만든 파일이다. 0.1.0의 값은 [0.1.0 릴리스 노트](RELEASE_NOTES_v0.1.0.md#설치와-실행)에 있다. 문서만 고친 뒤에는 다시 만들지 않는다. 다시 만들면 해시가 달라진다.
 
 | 파일 | 바이트 | SHA-256 |
 |---|---|---|
-| `OrcusSolarSystemWallpaperMachine-0.1.0-win-x64-Setup.exe` | 49,688,205 | `3f7adb49cb809e52594ec73cd5701c209c91a951ed0578e38e57a4a3997b1329` |
-| `OrcusSolarSystemWallpaperMachine-0.1.0-win-x64.zip` | 63,248,591 | `f5439a1b2c3445a89be473a85bafa8cd2d794fc5335f07d007e56f0bbd33fdcd` |
+| `OrcusSolarSystemWallpaperMachine-0.1.1-win-x64-Setup.exe` | 49,680,399 | `53b6153c8dbe4e7b9bb495df5c42b58c43dc511132ec45ca8fdedc9343d738b9` |
+| `OrcusSolarSystemWallpaperMachine-0.1.1-win-x64.zip` | 63,250,827 | `0dc6f3c6be42023462b318fde5e1461c2d49dfdae79b8ade6a0a4c3dbda399f4` |
 
-자체 점검은 화면이 멈춘 시간도 재므로 다른 무거운 일과 함께 돌리지 않는다. 시험과 동시에 돌렸을 때 시작할 때의 멈춤이 기준 1,000ms를 3ms 넘었고, 배포본을 막 빌드한 직후에 시작 뒤의 멈춤이 기준 500ms를 넘어 695ms로 실패한 적이 한 번 있다. 곧바로 다시 돌리면 89~93ms였다. 실패하면 배포본 스크립트를 한 번 더 실행한다. 같은 항목이 거듭 실패하면 결과에 적힌 자리("… 다음")부터 살핀다.
+자체 점검은 화면이 멈춘 시간도 재므로 다른 무거운 일과 함께 돌리지 않는다. 시험과 동시에 돌렸을 때 시작할 때의 멈춤이 기준 1,000ms를 3ms 넘었고, 배포본을 막 빌드한 직후에 시작 뒤의 멈춤이 기준 500ms를 넘어 695ms로 실패한 적이 한 번 있다. 곧바로 다시 돌리면 89~93ms였다. 0.1.1에서도 두 개를 나란히 돌리거나 설치 프로그램을 컴파일하면서 돌리면 한 항목씩 실패했고, 따로 돌리면 모두 통과했다. 실패하면 배포본 스크립트를 한 번 더 실행한다. 같은 항목이 거듭 실패하면 결과에 적힌 자리("… 다음")부터 살핀다.
 
 ### 배포본에서만 난 문제
 
@@ -290,11 +292,11 @@ Start-Sleep 12
 
 | 조건 | 화면 쪽 CPU |
 |---|---|
-| 지금 그대로 | 0.110% |
+| 0.1.0 그대로 | 0.110% |
 | 초 표시만 끔 | 0.107% |
 | 초 표시를 끄고, 글자가 같으면 다시 쓰지 않도록 고친 사본 | 0.004% |
 
-`stage.js`의 `updateTime`이 글자가 그대로여도 매초 다시 써넣어 화면을 새로 그리게 한다. 그래서 **지금 판에서는 초 표시를 꺼도 CPU가 줄지 않는다.** 같은 글자를 다시 쓰지 않게 고치고 초 표시도 꺼야 줄어든다. 아직 고치지 않았다. 자체 점검은 시작할 때 설정을 초기화하므로, 설정에 따른 차이는 이 방법으로 잴 때 화면 코드에 직접 넣어야 한다.
+0.1.0은 `stage.js`의 `updateTime`이 글자가 그대로여도 매초 다시 써넣어 화면을 새로 그리게 했다. 그래서 초 표시를 꺼도 CPU가 줄지 않았다. **0.1.1에서 둘 다 고쳤다.** 글자가 바뀔 때만 쓰고, 초 표시는 기본으로 끈다. 초 표시를 켜면 매초 글자가 바뀌므로 줄어든 만큼 다시 쓴다. 자체 점검은 시작할 때 설정을 초기화하므로, 설정에 따른 차이는 이 방법으로 잴 때 화면 코드에 직접 넣어야 한다.
 
 **USER 핸들은 새는 것이 아니라 기본으로 필요한 수가 처음 목표(30)보다 많았다.** 45개를 종류와 스레드별로 모두 나눴다.
 
@@ -416,15 +418,14 @@ v0.1.0을 기준으로 끝낸 것에 표시했다.
 - [x] `git log --oneline`에 의도하지 않은 커밋이 없음
 - [x] 비밀 값, 개인 경로, 데이터 파일이 커밋에 없음(`git ls-files`)
 
-`refactor/rebrand-orcus`가 앞선 단계의 브랜치를 모두 포함하므로 `main`은 빨리 감기로 맞춘다. 병합 커밋은 생기지 않는다.
+v0.1.1부터는 `main`에서 바로 작업한다. 새 판을 낼 때는 문서까지 커밋한 뒤 태그를 붙여 함께 올린다.
 
 ```powershell
-git switch main
-git merge --ff-only refactor/rebrand-orcus
-git tag -a v0.1.0 -m "Orcus SolarSystem WallpaperMachine v0.1.0"
+git tag -a v0.1.1 -m "Orcus SolarSystem WallpaperMachine v0.1.1"
+git push origin main v0.1.1
 ```
 
-`v0.1.0` 태그가 앞선 커밋에 이미 있으면 마지막 명령 전에 `git tag -d v0.1.0`으로 지운다. 아직 밖으로 내보내지 않은 태그일 때만 이렇게 한다.
+이미 올린 태그는 옮기지 않는다. 고칠 것이 있으면 판 번호를 올린다.
 
 공개 배포에는 다음이 더 필요하다.
 

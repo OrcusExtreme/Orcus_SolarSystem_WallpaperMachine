@@ -8,7 +8,7 @@ A live Windows 11 desktop wallpaper that renders the real-time positions of our 
 
 > **Current Version**: `0.1.1` (source; latest git tag: `v0.1.0`) · **Platform**: Windows 11 (x64) · **Languages**: English & Korean
 >
-> Release binaries are **unsigned**. See the [v0.1.0 Release Notes](docs/RELEASE_NOTES_v0.1.0.md) *(Korean)* for full release details and the [Release Checklist](docs/RELEASE_CHECKLIST.md) *(Korean)* for build verification, measurements, and items pending manual verification.
+> Release binaries are **unsigned**. See the [v0.1.1 Release Notes](docs/RELEASE_NOTES_v0.1.1.md) *(Korean)* for what changed and SHA-256 hashes, the [v0.1.0 Release Notes](docs/RELEASE_NOTES_v0.1.0.md) *(Korean)* for full release details, and the [Release Checklist](docs/RELEASE_CHECKLIST.md) *(Korean)* for build verification, measurements, and items pending manual verification.
 
 ---
 
@@ -384,6 +384,7 @@ Full per-file URLs, modifications, and license details are documented in [ASSETS
 
 | Document | Description |
 |---|---|
+| [v0.1.1 Release Notes](docs/RELEASE_NOTES_v0.1.1.md) *(Korean)* | Idle CPU fix, how to upgrade, and SHA-256 hashes |
 | [v0.1.0 Release Notes](docs/RELEASE_NOTES_v0.1.0.md) *(Korean)* | Features, support matrix, SHA-256 hashes, and known limitations |
 | [Development Guide](docs/DEVELOPMENT.md) *(Korean)* | Build, tests, CLI flags, standalone preview, catalog & seed workflow |
 | [Release Checklist](docs/RELEASE_CHECKLIST.md) *(Korean)* | Packaging, installer testing, performance benchmarks, and manual checks |

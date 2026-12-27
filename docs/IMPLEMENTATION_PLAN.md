@@ -3,7 +3,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 1.0.11 |
+| 문서 버전 | 1.0.12 |
 | 기준일 | 2026-12-26 (KST) |
 | 상태 | 구현 착수 승인본 — Phase 0부터 순서대로 실행 |
 | 코드네임 / 제품명 | ORCUS / **Orcus SolarSystem WallpaperMachine** |
@@ -333,7 +333,7 @@
 ### ADR-014 — 유휴 렌더링: 이벤트 구동(온디맨드), 연속 루프 금지
 
 - **상태**: 확정 (세부 §8.2)
-- **결정**: 실시간 모드에서 씬은 60초마다 1프레임, HUD 시계는 DOM 텍스트만 1Hz 갱신. `requestAnimationFrame`은 전환 애니메이션·타임 스크럽 동안에만 요청한다.
+- **결정**: 실시간 모드에서 씬은 60초마다 1프레임, HUD 시계는 1초마다 확인하되 DOM 텍스트는 글자가 바뀔 때만 갱신(초 표시를 끄면 1분에 한 번). `requestAnimationFrame`은 전환 애니메이션·타임 스크럽 동안에만 요청한다.
 - **근거**: 실시간 속도에서 가장 빠른 수성도 1080p 표준 프리셋에서 시간당 0.3px 미만 이동한다. 연속 렌더는 전력 낭비.
 
 ### ADR-015 — 시간계: UTC → TT → TDB, 표 기반 ΔAT
@@ -2130,7 +2130,7 @@ RenderScheduler
 | 보기 | 뷰 프리셋 `view.preset`, 시점 `view.mode`, 틸트 고도 `view.tiltElevationDeg`, 스케일 법칙 `view.scaleLaw`, 행성 크기 `view.bodySize`, 테마 `render.theme`, 밝기 `render.brightness`(40~100%), **아이콘 가독성 딤** `render.iconDim`(아이콘 띠 뒤 배경을 0~60% 어둡게), 중심 오프셋 `layout.centerOffset`, 배치 크기 `layout.scale`, 대상 모니터 `layout.monitors` | planets8, topdown, 30°, linear, 100, deepSpace, 85%, 25%, (0,0), 1.0, primary |
 | 천체·레이어 | 왜소행성 `layers.dwarfPlanets`, 후보 `layers.candidates`, 소행성대 `layers.asteroidBelt`, 카이퍼 벨트 `layers.kuiperBelt`, 궤도선 `layers.orbits`, 라벨 `layers.labels`, 위성 `layers.moons`(off/selected/always), 격자 `layers.grid`, HUD `layers.hud`, 천체별 표시 체크리스트 | on, on, on, on, on, auto, selected, off, on |
 | 상호작용 | 사용 `interaction.enabled`, 호버 지연 `interaction.hoverDelayMs`, 바탕화면 활성 시에만 호버 `interaction.hoverRequiresDesktopForeground`, 수정자 키 `interaction.modifierKey`(none/alt/ctrl), 아이콘 가드 전략 `interaction.iconGuard`, 패널 형태 `panel.mode` | on, 90, off, none, folderView, card |
-| 시간 | 표시 시간대 `display.timeZone`(auto/KST/UTC/목록), 24시간제 `display.clockFormat`, 초 표시 `display.showSeconds`, **타임 머신**(§7.3.3), 창 닫을 때 현재로 복귀 `time.simAutoReturn` | auto, 24h, on, on |
+| 시간 | 표시 시간대 `display.timeZone`(auto/KST/UTC/목록), 24시간제 `display.clockFormat`, 초 표시 `display.showSeconds`, **타임 머신**(§7.3.3), 창 닫을 때 현재로 복귀 `time.simAutoReturn` | auto, 24h, off, on |
 | 성능·전원 | FPS 상한 `render.fpsCap`(30/60/주사율), 품질 `render.quality`, 앰비언트 모션 `render.ambient`(off/low), 전체화면 시 중지 `policy.fullscreenSuspend`, 딥슬립 `policy.deepSleepMinutes`, 배터리 FPS `policy.batteryFpsCap` | 60, auto, off, on, 5, 30 |
 | 데이터 | 온라인 갱신 `data.fetchEnabled`, 종량제 연결에서 갱신 `data.meteredFetch`, 마지막 갱신·소스 현황 표, "지금 갱신", "캐시 비우기" | on, off |
 | 접근성 | 텍스트 배율 `a11y.textScale`(90~150%), 고대비 `a11y.highContrast`(auto/on/off), 색맹 친화 팔레트 `render.palette`, 모션 줄이기 `a11y.reducedMotion`(auto/on/off) | 100%, auto, default, auto |
@@ -4609,7 +4609,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 | D-02 | 다중 모니터 기본 모드 | `primary`(주 모니터만) | 설정 기본값 1개 |
 | D-03 | 코드 서명 | 개인 사용 v1.0은 미서명 + SHA-256 공개. **공개 배포 전에는 서명 필수**(SmartScreen·AV 오탐 완화) | 빌드 스크립트 서명 단계 |
 | D-04 | 앰비언트 모션 기본값 | `off`(완전 정지 화면, 전력 우선) | 설정 기본값 |
-| D-05 | HUD 초 표시 | 켬(1Hz DOM 갱신, 유휴 예산에 포함) | 설정 기본값 |
+| D-05 | HUD 초 표시 | 끔(1.0.12). 켜면 매초 화면을 새로 그려 유휴 CPU 목표를 넘기 쉽다 | 설정 기본값 |
 | D-06 | 자동 시작 | 설치 프로그램 체크박스 기본 선택, 포터블은 끔 | 설치 스크립트 |
 | D-07 | 텍스처 출처 | NASA 공개 영상을 가공해 자체 아틀라스 제작. 실측 영상이 없는 천체는 절차적 표현 + 고지. 제3자 라이선스 텍스처는 `LICENSES.md` 고지 후에만 | 에셋 파이프라인 |
 | D-08 | JPL 데이터 동봉(시드 DB) | **v0.1.0은 동봉하지 않음**(1.0.8). 첫 실행 뒤 현재 주변의 구간을 수신하고 그 전과 그 밖은 케플러. `build-seed`는 선택 도구로 유지한다. 뒤의 판에서 동봉하려면 JPL 데이터 이용 정책을 먼저 확인한다 | 설치본 구성만 |
@@ -4681,6 +4681,7 @@ pwsh tools/perf/Measure-Idle.ps1 -Minutes 10 -Assert                   # K2 자�
 | 1.0.9 | 2026-12-27 | v0.1.0에 설치 프로그램 추가(ADR-013, §10.7). v1.1로 미뤘던 항목을 당겼다. Inno Setup 7, 현재 사용자에게만 설치. 제거할 때 자료를 남기는 것이 기본이며, 자동 시작은 설치할 때 기본으로 켜고 다시 설치할 때는 지금 상태를 따른다. 실제 설치와 제거는 사용자 확인으로 남아 있다 |
 | 1.0.10 | 2026-12-27 | 제품 이름을 Orcus SolarSystem WallpaperMachine(구 SystemBG)으로 확정하고 코드, 실행 파일, 자료와 설치 폴더, 자동 시작 값, 설치 프로그램, 문서를 모두 바꿈(D-01). 설치 프로그램의 `AppId`도 새로 발급했으므로 앞선 이름의 설치본과 이어지지 않는다. 설정과 자료도 옮기지 않는다. 새 설치 프로그램의 실제 설치, 업그레이드, 제거를 확인했다 |
 | 1.0.11 | 2026-12-27 | 실제 바탕화면의 10분 측정을 반영해 Host의 USER 핸들 목표를 30에서 60으로 올림(§8.1). 실측은 45~47개이며 대부분 WebView2, .NET, Windows가 만든다. 24시간 증가 0은 그대로 둔다 |
+| 1.0.12 | 2026-12-27 | v0.1.1 반영. HUD 시계는 글자가 바뀔 때만 다시 쓰고(ADR-014), 초 표시의 기본값을 끔으로 바꿈(D-05, §7.3). 0.1.0은 글자가 그대로여도 매초 다시 써서 화면을 새로 그렸고, 이것이 유휴 CPU의 가장 큰 몫이었다 |
 
 Phase 0 결과로 `[V-nn]` 가정이 바뀌면 해당 절을 고치고 1.0.x로 올린다. Phase 종료 게이트마다 예산표(§8.1)의 "목표"를 실측값과 나란히 기록한다.
 
