@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://app.systembg.example/contracts/ipc/ui.command.schema.json",
-  "title": "사용자 명령. 지금은 시간 제어만 받는다",
+  "title": "사용자 명령. time.*은 미리보기, panel.*은 상세 패널에서만 받는다",
   "oneOf": [
-    { "$ref": "#/$defs/set" }, { "$ref": "#/$defs/play" }, { "$ref": "#/$defs/plain" }, { "$ref": "#/$defs/step" }
+    { "$ref": "#/$defs/set" }, { "$ref": "#/$defs/play" }, { "$ref": "#/$defs/plain" }, { "$ref": "#/$defs/step" }, { "$ref": "#/$defs/select" }
   ],
   "$defs": {
     "set": {
@@ -28,7 +28,14 @@
     },
     "plain": {
       "type": "object", "additionalProperties": false, "required": ["name", "args"],
-      "properties": { "name": { "enum": ["time.pause", "time.reset"] }, "args": { "type": "object", "maxProperties": 0 } }
+      "properties": { "name": { "enum": ["time.pause", "time.reset", "panel.close"] }, "args": { "type": "object", "maxProperties": 0 } }
+    },
+    "select": {
+      "type": "object", "additionalProperties": false, "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "panel.selectBody" },
+        "args": { "type": "object", "additionalProperties": false, "required": ["bodyId"], "properties": { "bodyId": { "type": "string" } } }
+      }
     },
     "step": {
       "type": "object", "additionalProperties": false, "required": ["name", "args"],

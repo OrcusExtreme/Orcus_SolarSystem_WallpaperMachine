@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.layout.sync.schema.json",
+  "title": "바탕화면 배치. 레이어의 왼쪽 위에서 잰 물리 픽셀",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["monitorId", "safeZonePx", "workAreaPx", "iconRectsPx"],
+  "properties": {
+    "monitorId": { "type": "string" },
+    "safeZonePx": { "$ref": "#/$defs/rect", "description": "태양계를 맞출 영역. 작업 표시줄과 아이콘 띠를 뺐다" },
+    "workAreaPx": { "$ref": "#/$defs/rect", "description": "이름과 툴팁을 둘 수 있는 영역" },
+    "iconRectsPx": { "type": "array", "items": { "$ref": "#/$defs/rect" }, "description": "가리지 않을 아이콘 자리" }
+  },
+  "$defs": {
+    "rect": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y", "w", "h"],
+      "properties": { "x": { "type": "integer" }, "y": { "type": "integer" }, "w": { "type": "integer", "minimum": 0 }, "h": { "type": "integer", "minimum": 0 } }
+    }
+  }
+}

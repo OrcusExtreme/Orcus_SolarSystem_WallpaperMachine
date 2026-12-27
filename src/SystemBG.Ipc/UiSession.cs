@@ -18,9 +18,13 @@ public sealed record UiSources(
 /// 화면 하나와의 대화. 화면이 (다시) 준비되면 전체 상태를 보내고, 그 뒤에는 바뀐 것만 보낸다.
 /// 창을 가진 UI 스레드에서만 부른다. 네트워크 요청은 하지 않는다.
 /// </summary>
-/// <param name="post">JSON 한 건을 화면으로 보낸다.</param>
-public sealed class UiSession(UiSources sources, Action<string> post, TimeProvider time, string version)
+/// <param name="post">JSON 한 건을 화면으로 보낸다. 쉬는 동안에는 부르지 않는다.</param>
+/// <param name="role">이 WebView의 역할. 역할에 없는 메시지는 거부한다.</param>
+public sealed class UiSession(UiSources sources, Action<string> post, TimeProvider time, string version, UiRole role = UiRole.Preview)
 {
+    /// <summary>겹친 천체 목록에 넣는 최대 수.</summary>
+    public const int MaxCandidates = 12;
+
     /// <summary>세그먼트 하나의 최대 표본 수(base64로 약 256KB). 넘으면 현재 시각 주변으로 좁힌다.</summary>
     public const int MaxSamples = 4000;
 
@@ -30,8 +34,12 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
 
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
+    private readonly HashSet<string> _staleSegments = [];
     private long _seq;
-    private bool _ready;
+    private bool _ready, _suspended, _needsAll;
+    private UiLayout? _layout;
+    private string? _selected;
+    private object? _panel; // 패널에 마지막으로 띄운 내용
     private SimClockState? _sent;
     private long _sentAt, _tokensAt = time.GetTimestamp();
     private double _tokens = MessageBurst;
@@ -43,8 +51,17 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
 
     public event Action<UiFirstFrame>? FirstFrame;
 
+    /// <summary>천체 위치가 바뀌었다(<see cref="HitRegions"/>).</summary>
+    public event Action? RegionsChanged;
+
+    /// <summary>상세 패널의 부탁. 없는 천체를 고른 것은 걸러진다.</summary>
+    public event Action<PanelRequest>? PanelRequested;
+
     /// <summary>화면이 마지막으로 알린 천체 위치.</summary>
     public UiHitRegions? HitRegions { get; private set; }
+
+    /// <summary>화면이 메시지를 받을 수 있다.</summary>
+    public bool IsReady => _ready && !_suspended;
 
     public void Receive(string source, string json)
     {
@@ -54,7 +71,7 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
             return;
         }
 
-        Result<UiMessage> parsed = UiMessageParser.Parse(source, json);
+        Result<UiMessage> parsed = UiMessageParser.Parse(source, json, role);
         if (!parsed.IsOk)
         {
             Rejected?.Invoke(parsed.Error.Code);
@@ -64,13 +81,24 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
         switch (parsed.Value)
         {
             case UiReady:
-                SendAll();
+                _ready = true;
+                if (_suspended)
+                    _needsAll = true;
+                else
+                    SendAll();
                 break;
             case UiFirstFrame frame:
                 FirstFrame?.Invoke(frame);
                 break;
             case UiHitRegions regions:
                 HitRegions = regions;
+                RegionsChanged?.Invoke();
+                break;
+            case PanelSelectBody select when sources.Bodies.Find(select.BodyId) is null:
+                Rejected?.Invoke("range");
+                break;
+            case PanelRequest request:
+                PanelRequested?.Invoke(request);
                 break;
             case UiErrorReport report:
                 ErrorReported?.Invoke(report);
@@ -91,22 +119,122 @@ public sealed class UiSession(UiSources sources, Action<string> post, TimeProvid
     /// <summary>1초마다 부른다. 재생이 범위 끝에서 멈췄거나 60초가 지났으면 시각을 다시 맞춘다.</summary>
     public void Tick()
     {
-        if (!_ready)
+        if (!IsReady)
             return;
         SimClockState now = sources.Clock.Read();
         if (_sent is null || now.IsLive != _sent.IsLive || now.Rate != _sent.Rate || time.GetElapsedTime(_sentAt) >= SyncInterval)
             SendTime(discontinuity: false);
     }
 
+    /// <summary>다른 곳에서 설정이 바뀌었다.</summary>
+    public void SyncSettings() => WhenReady(SendSettings);
+
+    /// <summary>시스템 시계가 바뀌었거나 절전에서 깨어났다.</summary>
+    public void SyncTime() => WhenReady(() => SendTime(discontinuity: true));
+
+    /// <summary>위치 자료가 새로 들어왔다. 쉬는 중이면 깨어날 때 보낸다.</summary>
+    public void SyncSegments(IEnumerable<string> bodies)
+    {
+        if (IsReady)
+            SendCurrentSegments(bodies);
+        else
+            _staleSegments.UnionWith(bodies);
+    }
+
+    public void SetLayout(UiLayout layout)
+    {
+        _layout = layout;
+        WhenReady(SendLayout);
+    }
+
+    public void SetSelection(string? bodyId)
+    {
+        _selected = bodyId;
+        WhenReady(SendSelection);
+    }
+
+    /// <param name="bodyId">떠났을 때는 null.</param>
+    /// <param name="clusterCount">커서 밑에 겹친 천체 수.</param>
+    public void SendPointer(UiPointerKind kind, string? bodyId, int clusterCount) => WhenReady(() =>
+        Send("host.pointer.event", new { kind = kind.ToString().ToLowerInvariant(), bodyId, clusterCount }));
+
+    /// <summary>패널에 천체 하나를 띄운다.</summary>
+    public void OpenDetail(string bodyId) => OpenPanel(new { mode = "detail", bodyId, candidates = Array.Empty<string>() });
+
+    /// <summary>패널에 겹친 천체의 목록을 띄운다.</summary>
+    public void OpenPicker(IEnumerable<string> candidates) =>
+        OpenPanel(new { mode = "picker", bodyId = (string?)null, candidates = candidates.Take(MaxCandidates) });
+
+    /// <summary>화면을 쉬게 한다. 이 뒤로는 <see cref="Resume"/>할 때까지 아무것도 보내지 않는다.</summary>
+    /// <param name="releaseGpu">그래픽 메모리도 돌려준다.</param>
+    public void Suspend(bool releaseGpu)
+    {
+        WhenReady(() => Send("host.lifecycle", new { phase = "suspend", releaseGpu }));
+        _suspended = true;
+    }
+
+    /// <summary>화면이 다시 돌기 시작한 뒤에 부른다. 쉬는 동안 바뀐 것을 한꺼번에 맞춘다.</summary>
+    public void Resume()
+    {
+        if (!_suspended)
+            return;
+        _suspended = false;
+        if (!_ready)
+            return;
+        Send("host.lifecycle", new { phase = "resume", releaseGpu = false });
+        if (_needsAll)
+        {
+            SendAll();
+            return;
+        }
+
+        SendSettings();
+        if (_layout is not null)
+            SendLayout();
+        if (role == UiRole.Layer)
+            SendSelection();
+        SendTime(discontinuity: true);
+        SendCurrentSegments(_staleSegments);
+        _staleSegments.Clear();
+    }
+
     private void SendAll()
     {
-        _ready = true;
-        Send("host.hello", new { protocol = UiMessageParser.Protocol, app = new { version }, role = "preview", locale = "ko" });
+        _needsAll = false;
+        _staleSegments.Clear();
+        Send("host.hello", new { protocol = UiMessageParser.Protocol, app = new { version }, role = UiMessageParser.NameOf(role), locale = "ko" });
         SendSettings();
         SendCatalog();
+        if (_layout is not null)
+            SendLayout();
+        if (role == UiRole.Layer)
+            SendSelection();
         SendTime(discontinuity: false);
+        SendCurrentSegments(sources.Bodies.Bodies.Select(b => b.Id));
+        if (_panel is not null)
+            Send("host.panel.open", _panel);
+    }
+
+    private void OpenPanel(object content)
+    {
+        _panel = content;
+        WhenReady(() => Send("host.panel.open", content));
+    }
+
+    private void WhenReady(Action send)
+    {
+        if (IsReady)
+            send();
+    }
+
+    private void SendLayout() => Send("host.layout.sync", _layout!);
+
+    private void SendSelection() => Send("host.selection.sync", new { bodyId = _selected });
+
+    private void SendCurrentSegments(IEnumerable<string> bodies)
+    {
         double jd = sources.Clock.Read().JdTdb;
-        SendSegments(sources.Bodies.Bodies.Where(b => b.Kind != "star").Select(b => b.Id), jd - PastDays, jd + FutureDays);
+        SendSegments(bodies.Where(b => sources.Bodies.Find(b) is { Kind: not "star" }), jd - PastDays, jd + FutureDays);
     }
 
     private void SendSettings() => Send("host.settings.sync", new { settings = sources.Settings.Snapshot() });

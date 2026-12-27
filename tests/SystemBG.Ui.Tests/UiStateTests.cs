@@ -216,10 +216,15 @@ public partial class UiStateTests
         Assert.DoesNotMatch(@"\bfetch\(|XMLHttpRequest|WebSocket|EventSource|https?://|file://|import\(", code);
     }
 
-    [Fact]
-    public void Page_has_a_strict_policy_and_no_inline_code()
+    /// <summary>페이지와 그 진입점.</summary>
+    public static TheoryData<string, string> Pages => new() { { "preview.html", "main.js" }, { "layer.html", "layer.js" }, { "panel.html", "panel.js" } };
+
+    [Theory]
+    [MemberData(nameof(Pages))]
+    public void Page_has_a_strict_policy_and_no_inline_code(string page, string script)
     {
-        string html = File.ReadAllText(Repo.PathOf("src", "ui", "preview.html"));
+        string html = File.ReadAllText(Repo.PathOf("src", "ui", page));
+        Assert.Contains($"src=\"js/{script}\"", html);
         string policy = Regex.Match(html, "Content-Security-Policy\" content=\"([^\"]+)\"").Groups[1].Value;
 
         foreach (string rule in new[] { "default-src 'none'", "script-src 'self'", "style-src 'self'", "connect-src 'none'", "object-src 'none'", "frame-src 'none'", "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", "trusted-types 'none'" })
@@ -229,14 +234,21 @@ public partial class UiStateTests
         Assert.DoesNotMatch("(src|href)=\"(?:https?:|file:|//)", html);
     }
 
-    [Fact]
-    public void Every_element_the_scripts_look_up_exists()
+    [Theory]
+    [MemberData(nameof(Pages))]
+    public void Every_element_the_scripts_look_up_exists(string page, string script)
     {
-        string html = File.ReadAllText(Repo.PathOf("src", "ui", "preview.html"));
+        string html = File.ReadAllText(Repo.PathOf("src", "ui", page));
         HashSet<string> ids = [.. Regex.Matches(html, "\\sid=\"([^\"]+)\"").Select(m => m.Groups[1].Value)];
-        IEnumerable<string> used = Directory.GetFiles(Js.Root, "*.js", SearchOption.AllDirectories)
-            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"byId\('([^']+)'\)").Select(m => m.Groups[1].Value));
+        // 페이지마다 쓰는 모듈만 본다. overlays.js는 함수마다 다른 요소를 찾으므로 실제로 부르는 함수만 넣는다.
+        string code = File.ReadAllText(Path.Combine(Js.Root, script));
+        foreach (string module in new[] { "stage", "controls" }.Where(m => code.Contains($"view/{m}.js", StringComparison.Ordinal)))
+            code += File.ReadAllText(Path.Combine(Js.Root, "view", module + ".js"));
+        code += string.Concat(File.ReadAllText(Path.Combine(Js.Root, "view", "overlays.js")).Split("export function ").Skip(1)
+            .Where(f => code.Contains(f[..f.IndexOf('(')], StringComparison.Ordinal)));
 
+        string[] used = [.. Regex.Matches(code, @"byId\('([^']+)'\)").Select(m => m.Groups[1].Value)];
+        Assert.NotEmpty(used);
         Assert.Empty(used.Except(ids));
     }
 

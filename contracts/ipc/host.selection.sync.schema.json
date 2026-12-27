@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.selection.sync.schema.json",
+  "title": "상세 패널에 열린 천체. 없으면 null",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bodyId"],
+  "properties": { "bodyId": { "type": ["string", "null"] } }
+}

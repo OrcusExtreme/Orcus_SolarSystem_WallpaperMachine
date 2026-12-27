@@ -59,6 +59,8 @@ export function createBodyRenderer(changed, report) {
   if (!gl) return null;
 
   let program = null, at = null, blank = null, lost = false;
+  let released = false, byUs = false; // 그래픽 메모리를 돌려준 상태인가, 우리가 버린 컨텍스트인가
+  const loser = gl.getExtension('WEBGL_lose_context');
 
   function setup() {
     program = link(gl);
@@ -108,12 +110,14 @@ export function createBodyRenderer(changed, report) {
     event.preventDefault();
     lost = true;
     library.reset();
+    // 버린 것을 알기도 전에 다시 쓰라는 요청이 왔으면 이제 되살린다.
+    if (byUs && !released) setTimeout(() => loser.restoreContext());
     changed();
   });
   canvas.addEventListener('webglcontextrestored', () => {
     try {
       setup();
-      lost = false;
+      lost = byUs = false;
     } catch (error) {
       report(error.message);
     }
@@ -170,6 +174,17 @@ export function createBodyRenderer(changed, report) {
     get available() { return !lost; },
     maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
     stats: library.stats,
+
+    release() {
+      if (!loser || released) return;
+      released = byUs = true;
+      loser.loseContext();
+    },
+    restore() {
+      if (!released) return;
+      released = false;
+      if (lost) loser.restoreContext();
+    },
 
     /** @param items 그릴 순서대로 {body, x, y, rendered, light}. 좌표는 CSS px */
     render(view, items, jd, elevationDeg) {

@@ -26,13 +26,15 @@ internal sealed class UiFixture : IDisposable
 
     private readonly TempData _data = new();
     private readonly SystemDatabase _db;
+    private readonly string _role;
     private long _seq;
 
     /// <summary>Host가 화면에 보내는 카탈로그. 읽기만 한다.</summary>
     public static JsonObject Catalog => SharedCatalog.Value;
 
-    public UiFixture()
+    public UiFixture(UiRole role = UiRole.Preview)
     {
+        _role = role.ToString().ToLowerInvariant();
         _db = _data.Open(Time);
         new CatalogImporter(_db).Import(TempData.CoreCatalog);
         new MissionImporter(_db).Import(Repo.PathOf("catalog", "missions.json"));
@@ -46,7 +48,7 @@ internal sealed class UiFixture : IDisposable
             Bodies, new BodyDetailRepository(_db), new MissionRepository(_db),
             ConstellationCatalog.Load(Repo.PathOf("catalog", "constellations_b1875.json")),
             ScalePresetCatalog.Load(Repo.PathOf("catalog", "scale_presets.json")), Settings, Ephemeris, Clock, TimeScales);
-        Session = new UiSession(sources, json => Sent.Add(JsonNode.Parse(json)!.AsObject()), Time, "test");
+        Session = new UiSession(sources, json => Sent.Add(JsonNode.Parse(json)!.AsObject()), Time, "test", role);
         Session.Rejected += Rejected.Add;
     }
 
@@ -70,9 +72,11 @@ internal sealed class UiFixture : IDisposable
 
     public double Now => TimeScales.UtcToTdb(Time.GetUtcNow());
 
-    public static JsonObject ReadyPayload => new()
+    public static JsonObject ReadyPayload => ReadyAs("preview");
+
+    public static JsonObject ReadyAs(string role) => new()
     {
-        ["protocol"] = 1, ["role"] = "preview", ["webgl2"] = false, ["maxTextureSize"] = 0, ["dpr"] = 1,
+        ["protocol"] = 1, ["role"] = role, ["webgl2"] = false, ["maxTextureSize"] = 0, ["dpr"] = 1,
         ["viewport"] = new JsonObject { ["w"] = 1280, ["h"] = 740 }, ["uiBuild"] = "test",
     };
 
@@ -87,7 +91,7 @@ internal sealed class UiFixture : IDisposable
     public IReadOnlyList<JsonObject> Ready()
     {
         Sent.Clear();
-        Receive("ui.ready", ReadyPayload);
+        Receive("ui.ready", ReadyAs(_role));
         return [.. Sent];
     }
 

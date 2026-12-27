@@ -4,6 +4,7 @@ export const PROTOCOL = 1;
 
 const HOST_TYPES = new Set([
   'host.hello', 'host.settings.sync', 'host.catalog.sync', 'host.time.sync', 'host.ephem.segment', 'host.toast',
+  'host.layout.sync', 'host.pointer.event', 'host.selection.sync', 'host.panel.open', 'host.lifecycle',
 ]);
 
 /** @returns {ok: true, type, payload} 또는 {ok: false, reason} */

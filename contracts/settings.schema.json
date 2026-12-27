@@ -54,6 +54,7 @@
     "interaction.hoverRequiresDesktopForeground": { "type": "boolean", "default": false },
     "interaction.modifierKey": { "enum": ["none", "alt", "ctrl"], "default": "none" },
     "interaction.iconGuard": { "enum": ["folderView", "uia", "lvmHitTest", "modifierOnly"], "default": "folderView" },
+    "interaction.inputBackend": { "enum": ["rawInput", "llhook"], "default": "rawInput", "description": "llhook은 Raw Input을 쓸 수 없는 환경을 위한 예비. 자동으로 바뀌지 않는다" },
     "panel.mode": { "enum": ["card", "drawer"], "default": "card" },
 
     "display.timeZone": { "type": "string", "pattern": "^[A-Za-z0-9_+/-]{1,64}$", "default": "auto", "description": "auto 또는 IANA 시간대 ID(예: Asia/Seoul, UTC)" },

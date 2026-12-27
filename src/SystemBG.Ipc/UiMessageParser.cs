@@ -17,7 +17,7 @@ public static class UiMessageParser
     public const string Host = "app.systembg.example";
     public const int MaxBytes = 256 * 1024;
 
-    private const int MaxBodies = 128, MaxRegions = 256, MaxSteps = 1000, MaxErrorLength = 500;
+    private const int MaxBodies = 128, MaxRegions = 256, MaxSteps = 1000, MaxErrorLength = 500, MaxPanelHeight = 100_000;
     private static readonly double MinJd = 2440587.5 + (SimClock.MinUtc - DateTimeOffset.UnixEpoch).TotalDays;
     private static readonly double MaxJd = 2440587.5 + (SimClock.MaxUtc - DateTimeOffset.UnixEpoch).TotalDays;
 
@@ -46,8 +46,30 @@ public static class UiMessageParser
 
     private sealed record StepArgs(string Unit, int Count);
 
+    private sealed record BodyArgs(string BodyId);
+
     /// <param name="source">메시지를 보낸 문서의 주소(WebMessageReceived의 Source).</param>
-    public static Result<UiMessage> Parse(string source, string json)
+    /// <param name="role">이 WebView에 정해 둔 역할.</param>
+    public static Result<UiMessage> Parse(string source, string json, UiRole role = UiRole.Preview)
+    {
+        Result<UiMessage> message = Parse(source, json);
+        return message.IsOk && !Allowed(role, message.Value) ? Reject("role") : message;
+    }
+
+    /// <summary>화면이 스스로 밝힌 역할은 믿지 않고, Host가 정한 역할과 같은지만 본다.</summary>
+    private static bool Allowed(UiRole role, UiMessage message) => message switch
+    {
+        UiReady ready => ready.Role == NameOf(role),
+        UiFirstFrame or UiHitRegions or UiRequestRange => role != UiRole.Panel,
+        UiSettingsPatch or TimeCommand => role == UiRole.Preview,
+        PanelRequest => role == UiRole.Panel,
+        UiErrorReport => true,
+        _ => false,
+    };
+
+    internal static string NameOf(UiRole role) => role switch { UiRole.Layer => "layer", UiRole.Panel => "panel", _ => "preview" };
+
+    private static Result<UiMessage> Parse(string source, string json)
     {
         if (!Uri.TryCreate(source, UriKind.Absolute, out Uri? uri) || uri.Scheme != Uri.UriSchemeHttps || uri.Authority != Host || uri.UserInfo.Length > 0)
             return Reject("origin");
@@ -62,7 +84,7 @@ public static class UiMessageParser
             JsonObject payload = envelope.Payload;
             return envelope.Type switch
             {
-                "ui.ready" => Checked<UiReady>(payload, m => m is { Dpr: > 0 and <= 16, Role: "preview", Viewport: { W: >= 0, H: >= 0 } }),
+                "ui.ready" => Checked<UiReady>(payload, m => m is { Dpr: > 0 and <= 16, Role: "preview" or "layer" or "panel", Viewport: { W: >= 0, H: >= 0 } }),
                 "ui.firstFrame" => Checked<UiFirstFrame>(payload, m => m.MsSinceNavigation >= 0),
                 "ui.hitRegions.sync" => Checked<UiHitRegions>(payload, m => m.Regions.Count <= MaxRegions && m.Regions.All(r => r.R > 0)),
                 "ui.settings.patch" => Checked<UiSettingsPatch>(payload, m => m.Patch.Count > 0),
@@ -70,6 +92,7 @@ public static class UiMessageParser
                     m.Bodies.Count is > 0 and <= MaxBodies && m.JdFrom <= m.JdTo && m.Priority is "interactive" or "background"
                     && m.JdFrom >= MinJd - RangeMarginDays && m.JdTo <= MaxJd + RangeMarginDays),
                 "ui.error.report" => Checked<UiErrorReport>(payload, m => m.Message.Length <= MaxErrorLength && m.Code.Length <= 64),
+                "ui.panel.resize" => Checked<PanelResize>(payload, m => m.HeightCssPx is >= 0 and <= MaxPanelHeight),
                 "ui.command" => ParseCommand(payload.Deserialize<Command>(Strict)!),
                 _ => Reject("type"),
             };
@@ -115,6 +138,11 @@ public static class UiMessageParser
                     _ => null,
                 };
                 return unit is { } u && Math.Abs((long)step.Count) <= MaxSteps ? new TimeStep(u, step.Count) : Reject("range");
+            case "panel.close":
+                command.Args.Deserialize<NoArgs>(Strict);
+                return new PanelClose();
+            case "panel.selectBody":
+                return new PanelSelectBody(command.Args.Deserialize<BodyArgs>(Strict)!.BodyId);
             default:
                 return Reject("command");
         }

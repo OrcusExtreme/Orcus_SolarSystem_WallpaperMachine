@@ -333,6 +333,9 @@ export function createScene(canvas, changed, report) {
   return {
     draw,
     drawLoupe,
+    /** 표면 그림의 그래픽 메모리를 돌려주고, 다시 쓸 때 새로 올린다. */
+    releaseGpu: () => gl?.release(),
+    restoreGpu: () => gl?.restore(),
     get renderer() { return useGl() ? 'webgl2' : 'canvas2d'; },
     maxTextureSize: gl?.maxTextureSize ?? 0,
     stats: () => ({ background: background.draws, belts: belts.draws, orbits: orbitLayer.draws, textures: useGl() ? gl.stats() : null }),

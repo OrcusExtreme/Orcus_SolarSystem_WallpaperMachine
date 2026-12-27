@@ -30,7 +30,12 @@ public class IpcTests
 {
     private static JsonObject Object(string json) => JsonNode.Parse(json)!.AsObject();
 
-    private static string Code(string source, string json) => UiMessageParser.Parse(source, json) is { IsOk: false } r ? r.Error.Code : "ok";
+    private static string Code(string source, string json, UiRole role = UiRole.Preview) =>
+        UiMessageParser.Parse(source, json, role) is { IsOk: false } r ? r.Error.Code : "ok";
+
+    /// <summary>계약 검사에서 쓸 역할. 상세 패널만 보내는 메시지는 패널로 보낸다.</summary>
+    private static UiRole RoleOf(string type, string payload) =>
+        type == "ui.panel.resize" || payload.Contains("panel.", StringComparison.Ordinal) ? UiRole.Panel : UiRole.Preview;
 
     [Fact]
     public void Ready_sends_the_whole_state_in_order_and_every_message_matches_the_contract()
@@ -119,6 +124,9 @@ public class IpcTests
         { "ui.command", """{"name":"time.play","args":{"rate":-2629800}}""" },
         { "ui.command", """{"name":"time.pause","args":{}}""" },
         { "ui.command", """{"name":"time.step","args":{"unit":"month","count":-1}}""" },
+        { "ui.command", """{"name":"panel.close","args":{}}""" },
+        { "ui.command", """{"name":"panel.selectBody","args":{"bodyId":"mars"}}""" },
+        { "ui.panel.resize", """{"heightCssPx":612.5}""" },
     };
 
     [Theory]
@@ -127,7 +135,7 @@ public class IpcTests
     {
         using var ui = new UiFixture();
 
-        Assert.Equal("ok", Code(UiFixture.Source, ui.Message(type, Object(payload))));
+        Assert.Equal("ok", Code(UiFixture.Source, ui.Message(type, Object(payload)), RoleOf(type, payload)));
         SchemaFiles.AssertValid($"ipc/{type}", Object(payload));
     }
 
@@ -149,6 +157,12 @@ public class IpcTests
         { "ui.command", """{"name":"time.pause","args":{"rate":1}}""", "payload" },
         { "ui.command", """{"name":"time.step","args":{"unit":"day","count":-2147483648}}""", "range" },
         { "ui.command", """{"name":"app.quit","args":{}}""", "command" },
+        { "ui.command", """{"name":"panel.close","args":{"bodyId":"mars"}}""", "payload" },
+        { "ui.command", """{"name":"panel.selectBody","args":{}}""", "payload" },
+        { "ui.command", """{"name":"panel.selectBody","args":{"bodyId":null}}""", "payload" },
+        { "ui.panel.resize", """{"heightCssPx":-1}""", "range" },
+        { "ui.panel.resize", """{"heightCssPx":100001}""", "range" },
+        { "ui.panel.resize", """{"heightCssPx":10,"widthCssPx":10}""", "payload" },
     };
 
     [Theory]
@@ -157,7 +171,7 @@ public class IpcTests
     {
         using var ui = new UiFixture();
 
-        Assert.Equal(code, Code(UiFixture.Source, ui.Message(type, Object(payload))));
+        Assert.Equal(code, Code(UiFixture.Source, ui.Message(type, Object(payload)), RoleOf(type, payload)));
         Assert.False(SchemaFiles.IsValid($"ipc/{type}", Object(payload)));
     }
 

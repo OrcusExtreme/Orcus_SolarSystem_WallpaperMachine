@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.panel.open.schema.json",
+  "title": "상세 패널의 내용",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mode", "bodyId", "candidates"],
+  "properties": {
+    "mode": { "enum": ["detail", "picker"] },
+    "bodyId": { "type": ["string", "null"] },
+    "candidates": { "type": "array", "maxItems": 12, "items": { "type": "string" }, "description": "picker에서 고를 천체. 가까운 순서" }
+  },
+  "oneOf": [
+    { "properties": { "mode": { "const": "detail" }, "bodyId": { "type": "string" }, "candidates": { "maxItems": 0 } } },
+    { "properties": { "mode": { "const": "picker" }, "bodyId": { "type": "null" }, "candidates": { "minItems": 2 } } }
+  ]
+}

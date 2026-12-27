@@ -17,8 +17,11 @@ export function createTooltip() {
     hide() {
       root.hidden = true;
     },
-    /** @param textured 표면 그림을 쓰는 화면인가 */
-    show(region, telemetry, segment, clusterCount, bounds, textured) {
+    /**
+     * @param textured 표면 그림을 쓰는 화면인가
+     * @param avoid 가리지 않을 사각형
+     */
+    show(region, telemetry, segment, clusterCount, bounds, textured, avoid) {
       const m = tooltipModel(region.body, telemetry, segment, clusterCount), size = Math.round(LOUPE_PX * (window.devicePixelRatio || 1));
       if (canvas.width !== size) canvas.width = canvas.height = size;
       root.replaceChildren(
@@ -31,7 +34,7 @@ export function createTooltip() {
         m.badges ? element('div', { className: 'note', textContent: m.badges }) : null,
         m.overlap ? element('div', { className: 'overlap', textContent: m.overlap }) : element('div', { className: 'note', textContent: '클릭하면 상세 정보' }));
       root.hidden = false;
-      const at = placeTooltip({ x: region.x, y: region.y, r: region.rendered }, { w: root.offsetWidth, h: root.offsetHeight }, bounds);
+      const at = placeTooltip({ x: region.x, y: region.y, r: region.rendered }, { w: root.offsetWidth, h: root.offsetHeight }, bounds, avoid);
       moveTo(root, at.x, at.y);
     },
   };
@@ -57,9 +60,7 @@ export function createPanel(onSelect) {
   const link = (id, name, detail) => element('button', { type: 'button', className: 'link', on: { click: () => onSelect(id) } },
     element('span', { textContent: name }), element('span', { textContent: detail }));
 
-  function open(side, bottom) {
-    root.className = side;
-    root.style.maxHeight = `${Math.max(160, bottom - 32)}px`;
+  function open() {
     root.scrollTop = 0;
     root.hidden = false;
   }
@@ -70,7 +71,12 @@ export function createPanel(onSelect) {
       root.hidden = true;
       live = null;
     },
-    showBody(body, telemetry, segment, catalog, side, bottom) {
+    /** 태양계 화면 위에 띄울 때의 자리. 따로 창을 쓰면 부르지 않는다. @param side left, right */
+    place(side, bottom) {
+      root.className = side;
+      root.style.maxHeight = `${Math.max(160, bottom - 32)}px`;
+    },
+    showBody(body, telemetry, segment, catalog) {
       const m = panelModel(body, telemetry, segment, catalog);
       root.replaceChildren(
         header(m.nameKo, m.nameEn, m.color),
@@ -82,17 +88,17 @@ export function createPanel(onSelect) {
           return element('section', {}, element('h3', { textContent: s.title }),
             s.links ? element('div', {}, ...s.links.map(l => link(l.id, l.name, l.detail))) : list);
         }));
-      open(side, bottom);
+      open();
     },
     /** 1초마다 위치 값만 바꾼다. 스크롤과 포커스는 그대로 둔다. */
     updateLive(rows) {
       live?.replaceChildren(...rowNodes(rows));
     },
     /** 겹친 천체 중에서 고르는 목록 */
-    showPicker(choices, side, bottom) {
+    showPicker(choices) {
       live = null;
       root.replaceChildren(header('겹친 천체', null, null), ...choices.map(c => link(c.id, `${c.nameKo} (${c.nameEn})`, c.classLabel)));
-      open(side, bottom);
+      open();
       root.querySelector('.link')?.focus();
     },
   };
@@ -110,13 +116,13 @@ export function createLabels() {
   const rank = { star: 1, planet: 2, dwarf_planet: 3, dwarf_candidate: 4, moon: 5 };
 
   return {
-    update(regions, mode, selectedId, hoveredId, bounds) {
+    update(regions, mode, selectedId, hoveredId, bounds, avoid) {
       const priority = r => (r.id === selectedId ? -2 : r.id === hoveredId ? -1 : rank[r.kind] ?? 6);
       const items = mode === 'none' ? [] : [...regions]
         .sort((a, b) => priority(a) - priority(b))
         .map(r => ({ id: r.id, x: r.x, y: r.y, r: r.extent, w: widthOf(r.body.nameKo), h: 18, region: r }));
       const byRegion = new Map(items.map(i => [i.id, i.region]));
-      const placed = placeLabels(items, bounds, slots, mode === 'all');
+      const placed = placeLabels(items, bounds, slots, mode === 'all', avoid);
       const shown = new Set(placed.map(p => p.id));
       for (const [id, node] of nodes) if (!shown.has(id)) {
         node.remove();

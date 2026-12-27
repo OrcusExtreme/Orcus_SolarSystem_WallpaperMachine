@@ -11,6 +11,16 @@ public static class SettingKeys
     public const string Preset = "view.preset";
     public const string FetchEnabled = "data.fetchEnabled";
     public const string MeteredFetch = "data.meteredFetch";
+    public const string Monitors = "layout.monitors";
+    public const string IconAvoidance = "layout.iconAvoidance";
+    public const string Interaction = "interaction.enabled";
+    public const string HoverDelay = "interaction.hoverDelayMs";
+    public const string HoverNeedsDesktop = "interaction.hoverRequiresDesktopForeground";
+    public const string ModifierKey = "interaction.modifierKey";
+    public const string IconGuard = "interaction.iconGuard";
+    public const string InputBackend = "interaction.inputBackend";
+    public const string FullscreenSuspend = "policy.fullscreenSuspend";
+    public const string TextScale = "a11y.textScale";
 }
 
 /// <summary>값이 실제로 바뀐 설정 키.</summary>

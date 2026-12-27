@@ -21,6 +21,7 @@ internal static class Js
         import * as telemetry from './core/telemetry.js';
         import * as format from './core/format.js';
         import * as hit from './core/hit.js';
+        import * as desktop from './core/desktop.js';
         import * as ipc from './core/ipc.js';
         import * as model from './core/model.js';
         import * as panel from './core/panel-model.js';

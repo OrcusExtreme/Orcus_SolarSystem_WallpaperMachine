@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/ipc/host.lifecycle.schema.json",
+  "title": "화면의 일시 중단과 재개",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["phase", "releaseGpu"],
+  "properties": {
+    "phase": { "enum": ["suspend", "resume"] },
+    "releaseGpu": { "type": "boolean", "description": "표면 그림의 그래픽 메모리를 돌려준다. suspend에서만 쓴다" }
+  }
+}

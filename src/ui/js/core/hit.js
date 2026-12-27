@@ -38,6 +38,9 @@ export function hitTest(regions, x, y, selectedId = null) {
 }
 
 const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+/** 두 사각형이 겹친 넓이 */
+export const overlapArea = (a, b) =>
+  Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 const inside = (a, bounds) => a.x >= bounds.x && a.y >= bounds.y && a.x + a.w <= bounds.x + bounds.w && a.y + a.h <= bounds.y + bounds.h;
 
 /** 우, 우상, 우하, 좌, 좌상, 좌하, 상, 하 */
@@ -55,8 +58,9 @@ function labelSlots(item) {
  * @param items {id, x, y, r, w, h}[] 우선순위 순서
  * @param previous Map<id, slot> 지난 배치. 떨리지 않게 같은 자리를 먼저 시도하고, 새 배치로 갱신한다.
  * @param showAll 겹쳐도 숨기지 않는다(layers.labels = all)
+ * @param avoid 이름을 놓지 않을 사각형(바탕화면 아이콘)
  */
-export function placeLabels(items, bounds, previous, showAll = false) {
+export function placeLabels(items, bounds, previous, showAll = false, avoid = []) {
   const placed = [], result = [];
   const bodies = items.map(i => ({ id: i.id, x: i.x - i.r, y: i.y - i.r, w: i.r * 2, h: i.r * 2 }));
   const next = new Map();
@@ -67,6 +71,7 @@ export function placeLabels(items, bounds, previous, showAll = false) {
     if (last !== undefined) order.unshift(last);
     let slot = order.find(s =>
       inside(slots[s], bounds)
+      && !avoid.some(a => overlaps(a, slots[s]))
       && !placed.some(p => overlaps(p, slots[s]))
       && !bodies.some(b => b.id !== item.id && overlaps(b, slots[s])));
     if (slot === undefined && showAll) slot = last ?? 0;
@@ -80,17 +85,24 @@ export function placeLabels(items, bounds, previous, showAll = false) {
   return result;
 }
 
-/** 천체 옆 툴팁 위치. 우상 → 우하 → 좌상 → 좌하 순서로 화면 안에 들어가는 첫 자리, 없으면 화면 안으로 민다. */
-export function placeTooltip(anchor, size, bounds) {
+/**
+ * 천체 옆 툴팁 위치. 우상 → 우하 → 좌상 → 좌하 → 상 → 하 가운데 영역 안에 들어가고 피할 곳과 겹치지 않는 첫 자리.
+ * 그런 자리가 없으면 영역 안으로 민 것 가운데 피할 곳을 가장 적게 가리는 자리를 쓴다.
+ * @param avoid 가리지 않을 사각형(바탕화면 아이콘)
+ */
+export function placeTooltip(anchor, size, bounds, avoid = []) {
   const g = anchor.r + 12;
   const options = [
     { x: anchor.x + g, y: anchor.y - size.h - 4 }, { x: anchor.x + g, y: anchor.y + 4 },
     { x: anchor.x - g - size.w, y: anchor.y - size.h - 4 }, { x: anchor.x - g - size.w, y: anchor.y + 4 },
+    { x: anchor.x - size.w / 2, y: anchor.y - g - size.h }, { x: anchor.x - size.w / 2, y: anchor.y + g },
   ];
-  const fit = options.find(o => inside({ ...o, ...size }, bounds));
+  const covered = o => avoid.reduce((sum, a) => sum + overlapArea({ ...o, ...size }, a), 0);
+  const fit = options.find(o => inside({ ...o, ...size }, bounds) && covered(o) === 0);
   if (fit) return fit;
-  return {
-    x: clamp(options[0].x, bounds.x, Math.max(bounds.x, bounds.x + bounds.w - size.w)),
-    y: clamp(options[0].y, bounds.y, Math.max(bounds.y, bounds.y + bounds.h - size.h)),
-  };
+  const pushed = options.map(o => ({
+    x: clamp(o.x, bounds.x, Math.max(bounds.x, bounds.x + bounds.w - size.w)),
+    y: clamp(o.y, bounds.y, Math.max(bounds.y, bounds.y + bounds.h - size.h)),
+  }));
+  return pushed.reduce((best, o) => (covered(o) < covered(best) ? o : best));
 }
