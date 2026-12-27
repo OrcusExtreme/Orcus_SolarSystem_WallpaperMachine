@@ -184,6 +184,33 @@ public class FallbackAccuracyTests
         Assert.True(failures.Count == 0, bodyId + "\n" + string.Join('\n', failures));
     }
 
+    /// <summary>
+    /// 시드를 넣지 않은 배포본은 사다리가 없어 카탈로그의 요소 한 벌(2025~2029년 에포크)로 1900~2100년을 모두 계산한다.
+    /// 세레스는 목성의 영향이 커서 100년 떨어진 시각에 약 3.3° 어긋난다. 사다리가 있으면 0.05° 이내다.
+    /// </summary>
+    [Theory]
+    [InlineData("ceres", 3.5)]
+    [InlineData("pluto", 0.02)]
+    [InlineData("haumea", 0.02)]
+    [InlineData("makemake", 0.02)]
+    [InlineData("eris", 0.02)]
+    [InlineData("orcus", 0.02)]
+    [InlineData("quaoar", 0.02)]
+    [InlineData("gonggong", 0.02)]
+    [InlineData("sedna", 0.02)]
+    public void Single_epoch_elements_cover_two_centuries_without_the_seed(string bodyId, double maxDeg)
+    {
+        double epoch = ElementLadder.NearestEpoch(bodyId, 2461400.5); // 카탈로그를 만들 때와 같은 에포크
+        OrbitalElements el = Repo.Elements("ladder_" + bodyId).Rows.Single(r => Math.Abs(r.EpochJdTdb - epoch) < 1e-6);
+
+        foreach (VectorRow golden in Golden(bodyId))
+        {
+            StateVector s = TwoBody.Propagate(el, golden.JdTdb) - (el.Center == ElementCenter.Ssb ? SunBarycenter.Approximate(golden.JdTdb) : default);
+            Assert.InRange(Geometry.AngleDeg(s, golden.State), 0, maxDeg);
+            Assert.InRange(Math.Abs(s.Radius - golden.State.Radius), 0, 0.02);
+        }
+    }
+
     [Fact]
     public void Approximate_sun_offset_matches_horizons()
     {

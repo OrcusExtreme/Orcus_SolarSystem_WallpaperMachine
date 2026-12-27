@@ -8,8 +8,8 @@
   결과 폴더. 기본 artifacts\publish.
 .PARAMETER SignScript
   서명할 파일 경로 배열을 -Files로 받는 스크립트. 준 경우 모든 파일의 서명이 유효해야 성공한다.
-.PARAMETER RequireSeed
-  전체 시드 DB가 없으면 실패한다. 없어도 앱은 동작하므로 기본은 경고만 한다.
+.PARAMETER IncludeSeed
+  1900~2100년 전체 시드 DB(seed\README.md)를 함께 넣는다. 없거나 온전하지 않으면 실패한다. 기본은 넣지 않는다.
 .PARAMETER SelfTest
   만든 배포본을 저장소 밖의 임시 폴더에 복사해 화면 밖 자체 점검을 돌린다(약 40초). 실제 바탕화면과 입력은 쓰지 않는다.
 .PARAMETER NoZip
@@ -18,11 +18,12 @@
   .\scripts\publish-portable.ps1 -SelfTest
 #>
 [CmdletBinding()]
-param([string]$OutDir, [string]$SignScript, [switch]$RequireSeed, [switch]$SelfTest, [switch]$NoZip)
+param([string]$OutDir, [string]$SignScript, [switch]$IncludeSeed, [switch]$SelfTest, [switch]$NoZip)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 if (-not $OutDir) { $OutDir = Join-Path $repo 'artifacts\publish' }
 $OutDir = [IO.Path]::GetFullPath([IO.Path]::Combine((Get-Location).Path, $OutDir))
+if ("$repo$OutDir" -match '[\[\]]') { throw '저장소와 결과 폴더의 이름에는 [ ]를 쓸 수 없습니다. PowerShell이 와일드카드로 읽습니다.' }
 $version = ([xml](Get-Content (Join-Path $repo 'Directory.Build.props') -Raw -Encoding UTF8)).Project.PropertyGroup.Version
 $name = "SystemBG-$version-win-x64"
 $package = Join-Path $OutDir $name
@@ -77,20 +78,17 @@ $list = foreach ($id in ($used.Keys | Sort-Object)) {
 Set-Content (Join-Path $licenses 'PACKAGES.txt') (@('이 배포본에 든 외부 구성 요소', '') + $list) -Encoding UTF8
 
 '3/6 시드 DB'
-$seed = Join-Path $repo 'seed\seed.db'; $about = Join-Path $repo 'seed\seed.json'; $problem = $null
-if (-not (Test-Path $seed) -or -not (Test-Path $about)) { $problem = '전체 시드 DB가 없습니다(seed\README.md).' }
-else {
+if ($IncludeSeed) {
+  $seed = Join-Path $repo 'seed\seed.db'; $about = Join-Path $repo 'seed\seed.json'
+  if (-not (Test-Path $seed) -or -not (Test-Path $about)) { throw '전체 시드 DB가 없습니다(seed\README.md).' }
   $manifest = Get-Content $about -Raw -Encoding UTF8 | ConvertFrom-Json
-  if ($manifest.scope -ne 'full') { $problem = '일부 천체만 든 시드라 넣지 않습니다.' }
-  elseif ((Get-FileHash $seed -Algorithm SHA256).Hash -ne $manifest.sha256) { $problem = 'seed.db가 seed.json의 해시와 다릅니다.' }
-}
-if (-not $problem) {
+  if ($manifest.scope -ne 'full') { throw '일부 천체만 든 시드라 넣지 않습니다.' }
+  if ((Get-FileHash $seed -Algorithm SHA256).Hash -ne $manifest.sha256) { throw 'seed.db가 seed.json의 해시와 다릅니다.' }
   New-Item -ItemType Directory -Force (Join-Path $package 'seed') | Out-Null
   Copy-Item $seed, $about (Join-Path $package 'seed')
   '    넣음'
 }
-elseif ($RequireSeed) { throw $problem }
-else { "    $problem 시드 없이 만듭니다. 받아 둔 구간 밖의 시각은 근사 위치로 표시됩니다." }
+else { '    넣지 않음. 받아 둔 구간 밖의 시각은 근사 위치로 표시됩니다.' }
 
 '4/6 서명'
 if ($SignScript) {
