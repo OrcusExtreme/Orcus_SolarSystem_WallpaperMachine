@@ -15,8 +15,11 @@ const string usage = """
       build-catalog      sources/와 픽스처로 catalog/*.json 생성
       shared-fixtures    C#·TS 공용 Hermite 픽스처 생성
       seed-sample        캡처한 픽스처만으로 작은 표본 시드 DB 생성(네트워크 사용 안 함)
-
-    1900~2100 전체 시드 생성은 대량 조회가 필요하므로 이 도구에 아직 넣지 않았다.
+      build-seed         1900~2100년 시드 DB 생성. JPL Horizons에 요청 약 150건을 보냄(--build-seed도 같음)
+        --dry-run          요청을 보내지 않고 행 수, 요청 수, 용량만 표시
+        --bodies <id,...>  일부 천체만. 결과는 배포에 넣지 않는 partial.db
+        --work <폴더>      받은 응답을 두는 곳(기본 artifacts\seed). 다시 실행하면 이어서 받음
+        --output <파일>    결과 파일(기본 seed\seed.db)
     """;
 
 Console.OutputEncoding = Encoding.UTF8;
@@ -55,6 +58,24 @@ switch (args.FirstOrDefault())
         WriteSeedSample(path);
         Console.WriteLine($"{path} ({new FileInfo(path).Length / 1024}KB)");
         return 0;
+    }
+
+    case "build-seed" or "--build-seed":
+    {
+        if (SeedOptions.Parse(args[1..]) is not { } options)
+        {
+            Console.Error.WriteLine(usage);
+            return SeedCommand.BadUsage;
+        }
+
+        using var stop = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) =>
+        {
+            e.Cancel = true; // 저장하던 파일을 마치고 끝낸다
+            stop.Cancel();
+        };
+        using HttpClient http = HorizonsClient.CreateHttpClient();
+        return await SeedCommand.RunAsync(options, root, http, TimeProvider.System, Console.Out, stop.Token);
     }
 
     default:

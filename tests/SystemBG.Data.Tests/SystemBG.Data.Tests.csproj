@@ -3,4 +3,7 @@
     <ProjectReference Include="..\..\src\SystemBG.Data\SystemBG.Data.csproj" />
     <PackageReference Include="JsonSchema.Net" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\tools\CatalogBuilder\Seed*.cs" LinkBase="Shared" />
+  </ItemGroup>
 </Project>
