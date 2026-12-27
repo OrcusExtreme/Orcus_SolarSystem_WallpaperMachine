@@ -84,9 +84,9 @@ internal sealed class SelfTest
 
     private async Task StepsAsync()
     {
-        using var delay = new UiDelay();
+        using var delay = new UiDelay(() => _checks.LastOrDefault()?.Name ?? "시작");
         await BindAsync();
-        double starting = delay.Take();
+        (double starting, _) = delay.Take();
         await LayoutAsync();
         await IconReaderAsync();
         await HoverAsync();
@@ -109,8 +109,8 @@ internal sealed class SelfTest
         await StaticAsync();
         await ResizeAsync();
         // 레이어는 Explorer 창의 자식이라 이 스레드가 오래 멈추면 바탕화면 조작도 늦어질 수 있다.
-        double running = delay.Take();
-        Add("UI 스레드가 오래 멈추지 않음", starting < 1000 && running < 500, $"가장 긴 멈춤: 시작할 때 {starting:0}ms, 그 뒤 {running:0}ms");
+        (double running, string after) = delay.Take();
+        Add("UI 스레드가 오래 멈추지 않음", starting < 1000 && running < 500, $"가장 긴 멈춤: 시작할 때 {starting:0}ms, 그 뒤 {running:0}ms(\"{after}\" 다음)");
         Quit();
     }
 
@@ -232,19 +232,30 @@ internal sealed class SelfTest
     {
         private readonly SynchronizationContext _ui = SynchronizationContext.Current!;
         private readonly System.Threading.Timer _timer;
-        private double _longest;
+        private readonly Func<string> _step;
+        private (double Ms, string After) _longest = (0, "");
 
-        public UiDelay() => _timer = new System.Threading.Timer(_ => Send(), null, 0, 20);
+        /// <param name="step">마지막으로 끝난 점검의 이름. 멈춘 자리를 찾는 데 쓴다.</param>
+        public UiDelay(Func<string> step)
+        {
+            _step = step;
+            _timer = new System.Threading.Timer(_ => Send(), null, 0, 20);
+        }
 
-        /// <summary>지난번에 물은 뒤의 가장 긴 멈춤 [ms]. UI 스레드에서만 부른다.</summary>
-        public double Take() => (_longest, _longest = 0).Item1;
+        /// <summary>지난번에 물은 뒤의 가장 긴 멈춤 [ms]과 그 자리. UI 스레드에서만 부른다.</summary>
+        public (double Ms, string After) Take() => (_longest, _longest = (0, "")).Item1;
 
         public void Dispose() => _timer.Dispose();
 
         private void Send()
         {
             long sent = Stopwatch.GetTimestamp();
-            _ui.Post(_ => _longest = Math.Max(_longest, Stopwatch.GetElapsedTime(sent).TotalMilliseconds), null);
+            _ui.Post(_ =>
+            {
+                double ms = Stopwatch.GetElapsedTime(sent).TotalMilliseconds;
+                if (ms > _longest.Ms)
+                    _longest = (ms, _step());
+            }, null);
         }
     }
 
