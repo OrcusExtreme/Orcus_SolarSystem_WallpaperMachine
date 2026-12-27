@@ -2,6 +2,7 @@
   <!-- 바탕화면에 결합하지 않는 독립 창 미리보기. 전역 입력, 레지스트리, 네트워크 갱신을 쓰지 않는다. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <AssemblyTitle>Orcus SolarSystem WallpaperMachine Preview</AssemblyTitle>
     <TargetFramework>net10.0-windows</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
     <UseWindowsForms>true</UseWindowsForms>
