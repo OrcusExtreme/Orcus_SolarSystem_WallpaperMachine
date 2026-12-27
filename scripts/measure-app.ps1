@@ -11,7 +11,7 @@
 .PARAMETER ProcessId
   SystemBG.App의 프로세스 ID. 하나만 실행 중이면 생략한다.
 .PARAMETER Csv
-  표본을 저장할 파일.
+  표본을 저장할 파일. 잴 때마다 한 줄씩 더하므로, 오래 재다가 끊겨도 그때까지의 값이 남는다. 이미 있으면 새로 쓴다.
 .EXAMPLE
   .\scripts\measure-app.ps1 -Minutes 10
 .EXAMPLE
@@ -26,6 +26,13 @@ if ($apps.Count -ne 1) { throw "SystemBG.App이 $($apps.Count)개 실행 중입�
 $app = $apps[0]
 $native = Add-Type -PassThru -Name Gui -Namespace SystemBGMeasure -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetGuiResources(System.IntPtr process, uint kind);'
 $cores = [Environment]::ProcessorCount
+$save = $null; $missed = $false
+if ($Csv) {
+  $Csv = [IO.Path]::GetFullPath([IO.Path]::Combine((Get-Location).Path, $Csv))
+  [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($Csv))
+  if (Test-Path -LiteralPath $Csv) { Remove-Item -LiteralPath $Csv }
+  $save = @{ LiteralPath = $Csv; NoTypeInformation = $true; Encoding = 'UTF8' }
+}
 
 # 상주 프로그램이 띄운 프로세스를 모두 찾는다. 번호는 다시 쓰이므로 부모보다 먼저 시작한 것은 남이다.
 function Get-Family {
@@ -94,9 +101,12 @@ while ($clock.Elapsed.TotalMinutes -lt $Minutes) {
   $sample.Cpu = 100 * $used / ($now - $at) / $cores
   $spent += $used
   ($cpu, $at) = ($next, $now)
-  $samples.Add(($sample | Select-Object * -ExcludeProperty Family))
+  $row = $sample | Select-Object * -ExcludeProperty Family
+  $samples.Add($row)
+  # 다른 프로그램이 파일을 열어 둔 동안에는 쓰지 못한다. 재는 일은 계속하고 끝에서 모두 다시 쓴다.
+  if ($save) { try { $row | Export-Csv @save -Append } catch { $missed = $true } }
 }
-if ($Csv) { $samples | Export-Csv $Csv -NoTypeInformation -Encoding UTF8 }
+if ($missed) { try { $samples | Export-Csv @save } catch { Write-Warning "표본을 저장하지 못했습니다: $($_.Exception.Message)" } }
 
 function Get-Middle($values) { $sorted = @($values | Sort-Object); $sorted[[int][Math]::Floor(($sorted.Count - 1) / 2)] }
 function New-Row($item, $value, $unit, $limit) {

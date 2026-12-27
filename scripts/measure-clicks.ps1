@@ -21,7 +21,7 @@ $ErrorActionPreference = 'Stop'
 $apps = @(Get-Process SystemBG.App -ErrorAction SilentlyContinue)
 if (-not $LogDir -and $apps.Count -eq 1) {
   $folder = Split-Path $apps[0].Path
-  $LogDir = if (Test-Path (Join-Path $folder 'portable.flag')) { Join-Path $folder 'data\logs' } else { Join-Path $env:LOCALAPPDATA 'SystemBG\logs' }
+  $LogDir = if (Test-Path -LiteralPath (Join-Path $folder 'portable.flag')) { Join-Path $folder 'data\logs' } else { Join-Path $env:LOCALAPPDATA 'SystemBG\logs' }
 }
 
 if (-not $Interactive) {
@@ -30,7 +30,7 @@ if (-not $Interactive) {
   exit 2
 }
 if ($apps.Count -ne 1) { throw "SystemBG.App이 $($apps.Count)개 실행 중입니다. 하나만 실행한 뒤 다시 시작하십시오." }
-if (-not $LogDir -or -not (Test-Path $LogDir)) { throw '기록 폴더를 찾지 못했습니다. -LogDir로 지정하십시오.' }
+if (-not $LogDir -or -not (Test-Path -LiteralPath $LogDir)) { throw '기록 폴더를 찾지 못했습니다. -LogDir로 지정하십시오.' }
 
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase
 $native = Add-Type -PassThru -Name Mouse -Namespace SystemBGClicks -UsingNamespace System.Text -MemberDefinition @"
@@ -55,7 +55,7 @@ public static bool Button(bool down) {
 
 # 프로그램이 쓰고 있는 파일이므로 함께 읽는 방식으로 연다.
 function Read-InputEvents {
-  foreach ($file in Get-ChildItem $LogDir -Filter 'systembg-*.log' | Sort-Object LastWriteTime | Select-Object -Last 2) {
+  foreach ($file in Get-ChildItem -LiteralPath $LogDir -Filter 'systembg-*.log' | Sort-Object LastWriteTime | Select-Object -Last 2) {
     $reader = New-Object IO.StreamReader((New-Object IO.FileStream($file.FullName, 'Open', 'Read', 'ReadWrite')))
     try { $lines = $reader.ReadToEnd() -split "`n" } finally { $reader.Dispose() }
     $lines | Where-Object { $_ -match '"evt":"input\.(on|off)"' } | ForEach-Object { $_ | ConvertFrom-Json }

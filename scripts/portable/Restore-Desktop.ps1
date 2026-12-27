@@ -15,7 +15,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $App) { $App = Join-Path $PSScriptRoot 'SystemBG.App.exe' }
 
 $restored = $false
-if (Test-Path $App) {
+if (Test-Path -LiteralPath $App) { # 폴더 이름의 [ ]를 와일드카드로 읽지 않게 한다
   $arguments = @('--restore') + @(if ($ReapplyWallpaper) { '--reapply-wallpaper' })
   if (-not $PSCmdlet.ShouldProcess("$App $arguments", '실행')) { return }
   & $App @arguments | Out-Host
