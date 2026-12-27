@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "description": "화면이 열 수 있는 외부 링크. 화면은 linkId만 보내고, 주소는 Host가 이 표와 앱의 카탈로그에서 찾아 다시 검사한다. hosts는 그 이름과 하위 도메인을 뜻한다.",
+  "hosts": [
+    "nasa.gov",
+    "esa.int",
+    "iau.org",
+    "minorplanetcenter.net",
+    "kasi.re.kr",
+    "wikipedia.org"
+  ],
+  "links": {
+    "source.horizons": "https://ssd.jpl.nasa.gov/horizons/",
+    "source.ssd": "https://ssd.jpl.nasa.gov/",
+    "source.nasaScience": "https://science.nasa.gov/solar-system/"
+  }
+}

@@ -8,7 +8,11 @@ namespace SystemBG.Data.Settings;
 /// <summary>코드가 직접 읽는 설정 키. 전체 목록은 <c>contracts/settings.schema.json</c>에 있다.</summary>
 public static class SettingKeys
 {
+    public const string Language = "general.language";
+    public const string Autostart = "general.autostart";
     public const string Preset = "view.preset";
+    public const string Camera = "view.camera";
+    public const string ScaleLaw = "view.scaleLaw";
     public const string FetchEnabled = "data.fetchEnabled";
     public const string MeteredFetch = "data.meteredFetch";
     public const string Monitors = "layout.monitors";
@@ -19,7 +23,13 @@ public static class SettingKeys
     public const string ModifierKey = "interaction.modifierKey";
     public const string IconGuard = "interaction.iconGuard";
     public const string InputBackend = "interaction.inputBackend";
+    public const string DesktopZoom = "interaction.desktopZoom";
+    public const string ViewAdjust = "interaction.viewAdjust";
+    public const string AdjustHotkey = "interaction.adjustHotkey";
+    public const string SimAutoReturn = "time.simAutoReturn";
     public const string FullscreenSuspend = "policy.fullscreenSuspend";
+    public const string DeepSleepMinutes = "policy.deepSleepMinutes";
+    public const string BatteryFpsCap = "policy.batteryFpsCap";
     public const string TextScale = "a11y.textScale";
 }
 

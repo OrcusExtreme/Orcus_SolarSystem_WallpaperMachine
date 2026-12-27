@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app.systembg.example/contracts/link_allowlist.schema.json",
+  "title": "외부 링크 허용 목록",
+  "type": "object",
+  "required": ["schemaVersion", "hosts", "links"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "description": { "type": "string" },
+    "hosts": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$" }
+    },
+    "links": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-zA-Z0-9_.]{1,64}$" },
+      "additionalProperties": { "type": "string", "pattern": "^https://[^@\\s]+$" }
+    }
+  }
+}

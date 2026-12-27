@@ -33,6 +33,7 @@ internal sealed class EphemerisRuntime : IAsyncDisposable
         IEventBus bus = Bus = new EventBus(ex => log.Event(LogEventLevel.Error, "bus.handler.fail", ex));
         TimeScales = new TimeScales(LeapSecondTable.Parse(File.ReadAllText(Path.Combine(paths.CatalogDir, "leap_seconds.json"))));
         Constellations = ConstellationCatalog.Load(Path.Combine(paths.CatalogDir, "constellations_b1875.json"));
+        Links = LinkAllowlist.Load(Path.Combine(paths.CatalogDir, "link_allowlist.json"));
         _db = SystemDatabase.Open(paths.AppDb, paths.CacheDb, seedDb ?? paths.SeedDb);
         try
         {
@@ -84,6 +85,8 @@ internal sealed class EphemerisRuntime : IAsyncDisposable
     public TimeScales TimeScales { get; }
 
     public ConstellationCatalog Constellations { get; }
+
+    public LinkAllowlist Links { get; }
 
     public BodyRepository Bodies { get; }
 

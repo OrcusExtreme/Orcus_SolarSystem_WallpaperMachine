@@ -15,6 +15,19 @@
     "view.scaleLaw": { "enum": ["linear", "piecewise", "log", "power"], "default": "linear", "description": "linear = 실제 선형(1 AU의 길이가 어디서나 같음), piecewise = 가독성 압축" },
     "view.bodySize": { "enum": ["true", 50, 100, 150, 200, 300], "default": 100, "description": "천체 크기 배율. 상호 비율은 항상 유지한다. true = 거리와 같은 축척(1배, 점), 숫자 = 자동 크기에 대한 %" },
 
+    "view.camera": {
+      "type": "object",
+      "properties": {
+        "zoom": { "type": "number", "minimum": 0.5, "maximum": 1000 },
+        "x": { "type": "number", "minimum": -2000, "maximum": 2000 },
+        "y": { "type": "number", "minimum": -2000, "maximum": 2000 }
+      },
+      "required": ["zoom", "x", "y"],
+      "additionalProperties": false,
+      "default": { "zoom": 1, "x": 0, "y": 0 },
+      "description": "바탕화면의 시점. x와 y는 프리셋 전체를 맞춘 반지름에 대한 비율이라 해상도가 바뀌어도 같은 곳을 본다"
+    },
+
     "render.theme": { "enum": ["deepSpace"], "default": "deepSpace", "description": "두 번째 테마는 화면 단계에서 추가한다" },
     "render.brightness": { "type": "integer", "minimum": 40, "maximum": 100, "default": 85 },
     "render.iconDim": { "type": "integer", "minimum": 0, "maximum": 60, "default": 25 },
@@ -55,6 +68,9 @@
     "interaction.modifierKey": { "enum": ["none", "alt", "ctrl"], "default": "none" },
     "interaction.iconGuard": { "enum": ["folderView", "uia", "lvmHitTest", "modifierOnly"], "default": "folderView" },
     "interaction.inputBackend": { "enum": ["rawInput", "llhook"], "default": "rawInput", "description": "llhook은 Raw Input을 쓸 수 없는 환경을 위한 예비. 자동으로 바뀌지 않는다" },
+    "interaction.desktopZoom": { "type": "boolean", "default": true, "description": "바탕화면을 고정한 채 빈 곳에서 Shift+휠과 가운데 단추 끌기로 시점을 바꾼다. Explorer가 빈 바탕화면에서 쓰지 않는 조작이고 입력을 가로채지도 않으므로 기본으로 켠다" },
+    "interaction.viewAdjust": { "type": "boolean", "default": false, "description": "시점 조절 모드가 켜져 있는가" },
+    "interaction.adjustHotkey": { "enum": ["none", "ctrl+alt+z", "ctrl+alt+v", "ctrl+alt+f9"], "default": "ctrl+alt+z", "description": "시점 조절 모드를 켜고 끄는 전역 단축키" },
     "panel.mode": { "enum": ["card", "drawer"], "default": "card" },
 
     "display.timeZone": { "type": "string", "pattern": "^[A-Za-z0-9_+/-]{1,64}$", "default": "auto", "description": "auto 또는 IANA 시간대 ID(예: Asia/Seoul, UTC)" },

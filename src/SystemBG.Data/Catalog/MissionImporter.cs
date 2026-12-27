@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Data.Sqlite;
+using SystemBG.Data.Repositories;
 
 namespace SystemBG.Data.Catalog;
 
@@ -10,6 +11,9 @@ namespace SystemBG.Data.Catalog;
 public sealed class MissionImporter(SystemDatabase db, TimeProvider? time = null)
 {
     private const string HashKey = "catalog.missions.sha256";
+
+    /// <summary>같은 파일에서 다른 내용을 뽑게 됐을 때 올린다. 이미 임포트한 사용자도 다시 읽는다.</summary>
+    private const int Revision = 2;
     private static readonly string[] DateFormats = ["yyyy", "yyyy-MM", "yyyy-MM-dd"];
 
     private sealed record MissionEvent(string? Body, string? Event, string? Date, string? Source);
@@ -29,7 +33,7 @@ public sealed class MissionImporter(SystemDatabase db, TimeProvider? time = null
 
         // 천체가 지워졌다 돌아오면 사건도 연쇄 삭제되므로 코어 카탈로그가 바뀌었을 때도 다시 넣는다.
         string? core = Setting(CatalogImporter.CoreKey)?.Trim('"');
-        string stamp = $"\"{Convert.ToHexStringLower(SHA256.HashData(bytes))}:{core}\"";
+        string stamp = $"\"{Convert.ToHexStringLower(SHA256.HashData(bytes))}:{core}:{Revision}\"";
         if (Setting(HashKey) == stamp)
             return new CatalogImportResult(name, CatalogImportStatus.Unchanged, []);
 
@@ -62,13 +66,16 @@ public sealed class MissionImporter(SystemDatabase db, TimeProvider? time = null
         var meta = new JsonObject { ["sources"] = JsonSerializer.SerializeToNode(m.Sources) };
         if (Date(m.EndDate) is { } end)
             meta["endDate"] = end;
+        // 방문 사건의 출처가 그 임무의 소개 쪽이다. 없으면 임무 전체의 출처를 쓴다.
+        string? link = m.Events?.Select(e => e.Source).FirstOrDefault(s => s is not null) ?? m.Sources?.FirstOrDefault();
+        meta["link"] = link;
         c.Execute(
             """
-            INSERT INTO missions(mission_id, name_en, name_ko, agency, launch_date, status, meta_json)
-            VALUES ($id, $en, $ko, $agency, $launch, $status, $meta)
+            INSERT INTO missions(mission_id, name_en, name_ko, agency, launch_date, status, link_id, meta_json)
+            VALUES ($id, $en, $ko, $agency, $launch, $status, $link, $meta)
             """,
             ("$id", m.Id), ("$en", m.Name?.En), ("$ko", m.Name?.Ko), ("$agency", m.Agency), ("$launch", Date(m.LaunchDate)),
-            ("$status", m.Status), ("$meta", meta.ToJsonString()));
+            ("$status", m.Status), ("$link", link is null ? null : MissionLinks.Prefix + m.Id), ("$meta", meta.ToJsonString()));
         foreach (MissionEvent e in m.Events ?? [])
         {
             c.Execute(

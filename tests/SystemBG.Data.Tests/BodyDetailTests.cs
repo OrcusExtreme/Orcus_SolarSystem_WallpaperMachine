@@ -29,6 +29,8 @@ public sealed class BodyDetailTests : IDisposable
         Assert.NotNull(all["jupiter"].Physical.RadiusKm);
         Assert.Equal("orcus", all["vanth"].ParentId);
         Assert.Contains("kuiper", all["eris"].Presets);
+        Assert.Equal(("암석 행성", "Terrestrial planet"), (all["mars"].ClassLabel, all["mars"].En.ClassLabel));
+        Assert.All(all.Values, b => Assert.Equal(b.Badges.Count, b.En.Badges.Count));
     }
 
     [Fact]
