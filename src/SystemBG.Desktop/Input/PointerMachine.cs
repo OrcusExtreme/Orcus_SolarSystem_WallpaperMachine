@@ -33,21 +33,22 @@ internal interface IPointerWorld
 /// <summary>상태 머신이 알리는 일.</summary>
 internal abstract record PointerAction;
 
+/// <param name="At">커서의 화면 좌표. 어느 모니터의 레이어인지 찾을 때 쓴다.</param>
 /// <param name="Tooltip">false면 고리만, true면 툴팁까지.</param>
-internal sealed record HoverBody(string Id, int ClusterCount, bool Tooltip) : PointerAction;
+internal sealed record HoverBody(string Id, PixelPoint At, int ClusterCount, bool Tooltip) : PointerAction;
 
 internal sealed record HoverEnded : PointerAction;
 
 /// <summary>누르는 동안 툴팁을 숨긴다.</summary>
 internal sealed record PressedBody(string Id) : PointerAction;
 
-internal sealed record ClickedBody(string Id) : PointerAction;
+internal sealed record ClickedBody(string Id, PixelPoint At) : PointerAction;
 
 /// <summary>겹친 천체를 눌렀다. 목록에서 고르게 한다.</summary>
-internal sealed record ClickedCluster(IReadOnlyList<string> Candidates) : PointerAction;
+internal sealed record ClickedCluster(IReadOnlyList<string> Candidates, PixelPoint At) : PointerAction;
 
-/// <summary>빈 바탕화면을 눌렀다. 고정하지 않은 패널을 닫는다.</summary>
-internal sealed record ClickedEmpty : PointerAction;
+/// <summary>천체가 아닌 곳을 눌렀다(빈 바탕화면, 아이콘, 다른 창). 패널 밖이면 패널을 닫는다.</summary>
+internal sealed record PressedOutside(PixelPoint At) : PointerAction;
 
 /// <summary>아이콘이 움직였을 수 있다. 위치 지도를 다시 읽는다.</summary>
 internal sealed record IconsMayHaveMoved : PointerAction;
@@ -84,7 +85,7 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
     private BodyHit _hit = BodyHit.None;
     private long _pressedTime;
     private long? _tooltipAt, _leaveAt, _rehoverAt;
-    private bool _emptyPress, _iconPress, _moved;
+    private bool _iconPress, _moved;
 
     public PointerTimings Timings { get; set; } = timings;
 
@@ -131,7 +132,7 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
         {
             _tooltipAt = null;
             _state = State.Hovering;
-            _actions.Add(new HoverBody(_hit.Body!, Cluster(_hit), Tooltip: true));
+            _actions.Add(new HoverBody(_hit.Body!, _last, Cluster(_hit), Tooltip: true));
         }
 
         return _actions;
@@ -170,7 +171,7 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
             case State.Pressed when Far(e.At):
                 // 천체 위에서 시작한 범위 선택이다. 클릭으로 보지 않는다.
                 Leave();
-                (_state, _emptyPress, _iconPress, _moved) = (State.PassThrough, false, false, true);
+                (_state, _iconPress, _moved) = (State.PassThrough, false, true);
                 break;
             case State.PassThrough:
                 _moved |= Far(e.At);
@@ -192,17 +193,17 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
         {
             // 왼쪽을 누른 채 다른 단추를 더 눌렀다.
             Leave();
-            (_state, _emptyPress) = (State.PassThrough, false);
+            _state = State.PassThrough;
             return;
         }
 
         PointerTarget target = world.Probe(e.At, _hit.Body);
-        (_pressedAt, _pressedTime, _moved, _iconPress, _emptyPress) = (e.At, e.Time, false, target.Surface == PointerSurface.Icon, false);
+        (_pressedAt, _pressedTime, _moved, _iconPress) = (e.At, e.Time, false, target.Surface == PointerSurface.Icon);
         if (e.Button == PointerButtons.Left && target is { Surface: PointerSurface.Open, Hit.Body: { } body })
         {
             _tooltipAt = null;
             if (_hit.Body != body)
-                _actions.Add(new HoverBody(body, Cluster(target.Hit), Tooltip: false));
+                _actions.Add(new HoverBody(body, e.At, Cluster(target.Hit), Tooltip: false));
             (_state, _hit) = (State.Pressed, target.Hit);
             _actions.Add(new PressedBody(body));
             return;
@@ -210,7 +211,7 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
 
         Leave();
         _state = State.PassThrough;
-        _emptyPress = e.Button == PointerButtons.Left && target.Surface == PointerSurface.Open;
+        _actions.Add(new PressedOutside(e.At));
         // 우클릭 메뉴에서 정렬이나 새로 고침을 고르면 아이콘이 움직인다.
         _iconPress |= e.Button == PointerButtons.Right && target.Surface != PointerSurface.Foreign;
     }
@@ -227,7 +228,7 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
             {
                 // 뗄 때 바로 확정한다. 두 번 누르면 같은 천체를 다시 고르는 것이라 달라지는 것이 없다.
                 _state = State.Hovering;
-                _actions.Add(pressed.Ambiguous ? new ClickedCluster(pressed.Candidates) : new ClickedBody(pressed.Body!));
+                _actions.Add(pressed.Ambiguous ? new ClickedCluster(pressed.Candidates, _pressedAt) : new ClickedBody(pressed.Body!, _pressedAt));
             }
             else
             {
@@ -240,8 +241,7 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
         if (_state != State.PassThrough || _held != PointerButtons.None)
             return;
         (_state, _rehoverAt) = (State.Idle, e.Time + PointerTimings.RehoverMs);
-        if (_emptyPress && !_moved)
-            _actions.Add(new ClickedEmpty());
+
         if (_iconPress || _moved)
             _actions.Add(new IconsMayHaveMoved());
     }
@@ -273,7 +273,7 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
         }
 
         (_state, _hit, _tooltipAt) = (State.Pending, target.Hit, now + (long)Timings.HoverDelay.TotalMilliseconds);
-        _actions.Add(new HoverBody(body, Cluster(target.Hit), Tooltip: false));
+        _actions.Add(new HoverBody(body, _last, Cluster(target.Hit), Tooltip: false));
     }
 
     private void Leave()

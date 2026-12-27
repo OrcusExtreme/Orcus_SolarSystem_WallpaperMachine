@@ -52,7 +52,7 @@ public class PointerMachineTests
         PressedBody p => $"press {p.Id}",
         ClickedBody c => $"click {c.Id}",
         ClickedCluster c => $"pick {string.Join(',', c.Candidates)}",
-        ClickedEmpty => "empty",
+        PressedOutside => "outside",
         _ => "icons",
     }));
 
@@ -207,30 +207,40 @@ public class PointerMachineTests
         Move(Mars); // 아이콘을 천체 위로 끈다
         Move(Empty);
         Up(Empty);
-        Expect("icons");
+        Expect("outside", "icons");
         Wait(1000);
         Expect();
     }
 
     [Fact]
-    public void Clicking_the_empty_desktop_closes_the_panel_but_dragging_does_not()
+    public void A_selection_box_on_the_empty_desktop_may_have_moved_icons()
     {
         Down(Empty);
         Up(Empty);
-        Expect("empty");
+        Expect("outside");
 
         Down(Empty);
         Move(Empty + 30);
         Up(Empty + 30);
-        Expect("icons");
+        Expect("outside", "icons");
     }
 
     [Fact]
-    public void Clicks_in_other_windows_are_ignored()
+    public void Presses_in_other_windows_select_nothing()
     {
         Down(Foreign);
         Up(Foreign);
-        Expect();
+        Expect("outside");
+    }
+
+    [Fact]
+    public void Actions_say_where_they_happened()
+    {
+        IReadOnlyList<PointerAction> pressed = [.. _machine.Handle(new PointerEvent(PointerEventKind.Down, PointerButtons.Left, new PixelPoint(Cluster, 7), _now))];
+        IReadOnlyList<PointerAction> clicked = [.. _machine.Handle(new PointerEvent(PointerEventKind.Up, PointerButtons.Left, new PixelPoint(Cluster + 1, 7), _now))];
+
+        Assert.Equal(new PixelPoint(Cluster, 7), Assert.IsType<HoverBody>(pressed[0]).At);
+        Assert.Equal(new PixelPoint(Cluster, 7), Assert.IsType<ClickedCluster>(clicked[0]).At);
     }
 
     [Fact]
@@ -242,7 +252,7 @@ public class PointerMachineTests
 
         Down(Mars, PointerButtons.Right);
         Up(Mars, PointerButtons.Right);
-        Expect("leave", "icons"); // 메뉴에서 정렬을 고를 수 있다
+        Expect("leave", "outside", "icons"); // 메뉴에서 정렬을 고를 수 있다
     }
 
     [Fact]
@@ -273,7 +283,7 @@ public class PointerMachineTests
         Down(Empty);
         Move(Mars);
         Up(Mars);
-        Expect("icons");
+        Expect("outside", "icons");
         Move(Mars + 1);
         Expect(); // 놓은 직후에는 잠깐 기다린다
         Wait(100);
@@ -524,14 +534,14 @@ public class DesktopPointerWorldTests
 
         _cursor.Key = 0x12;
         Assert.Equal("mars", _world.Probe(OnBody, null).Hit.Body);
-        _world.Rules = PointerRules.From("ctrl", "iconMap", false);
+        _world.Rules = PointerRules.From("ctrl", "folderView", false);
         Assert.Null(_world.Probe(OnBody, null).Hit.Body);
     }
 
     [Fact]
     public void The_desktop_can_be_required_to_be_active()
     {
-        _world.Rules = PointerRules.From("none", "iconMap", requiresForeground: true);
+        _world.Rules = PointerRules.From("none", "folderView", requiresForeground: true);
         Assert.Equal(PointerTarget.Foreign, _world.Probe(OnBody, null));
 
         _cursor.Active = Progman;
@@ -539,7 +549,7 @@ public class DesktopPointerWorldTests
     }
 
     [Theory]
-    [InlineData("iconMap", false)]
+    [InlineData("folderView", false)]
     [InlineData("uia", true)]
     [InlineData("lvmHitTest", true)] // Explorer의 메모리를 다뤄야 해서 쓰지 않고 대신 묻는다
     public void The_icon_guard_setting_chooses_who_is_asked(string guard, bool asks)

@@ -25,7 +25,7 @@ internal sealed record PolicySignals(
 /// <param name="Fetch">위치 자료를 받아도 된다.</param>
 /// <param name="KeepImage">쉬는 동안에도 바탕화면이 보일 수 있어 마지막 화면을 남긴다.</param>
 /// <param name="ReleaseGpu">게임이 쓸 수 있게 그래픽 메모리를 돌려준다.</param>
-internal sealed record PolicyDecision(PolicyState State, bool Input, bool Render, bool Fetch, bool KeepImage, bool ReleaseGpu, bool ReducedMotion);
+internal sealed record PolicyDecision(PolicyState State, bool Input, bool Render, bool Fetch, bool KeepImage, bool ReleaseGpu);
 
 /// <summary>신호를 모아 지금 할 일을 정한다. 쉴 때는 바로 쉬고, 깨어날 때는 전체 화면이 잠깐 풀린 것인지 3초 지켜본다.</summary>
 internal sealed class PolicyEngine
@@ -74,8 +74,7 @@ internal sealed class PolicyEngine
             state, Input: active, Render: active,
             Fetch: !signals.EnergySaver && state is PolicyState.Active or PolicyState.DisplayOff or PolicyState.SessionLocked or PolicyState.RemoteSession,
             KeepImage: state is PolicyState.UserPaused or PolicyState.RemoteSession,
-            ReleaseGpu: state == PolicyState.Fullscreen,
-            ReducedMotion: signals.EnergySaver);
+            ReleaseGpu: state == PolicyState.Fullscreen);
     }
 }
 

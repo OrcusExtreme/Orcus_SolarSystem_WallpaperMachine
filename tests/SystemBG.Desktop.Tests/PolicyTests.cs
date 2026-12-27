@@ -21,7 +21,7 @@ public class PolicyEngineTests
         var engine = new PolicyEngine();
 
         Assert.False(engine.Update(new PolicySignals(), At(0)));
-        Assert.Equal(new PolicyDecision(PolicyState.Active, true, true, true, false, false, false), engine.Current);
+        Assert.Equal(new PolicyDecision(PolicyState.Active, true, true, true, false, false), engine.Current);
     }
 
     public static TheoryData<int, bool, bool, bool> Reasons => new()
@@ -51,7 +51,7 @@ public class PolicyEngineTests
     {
         var state = (PolicyState)value;
 
-        Assert.Equal(new PolicyDecision(state, false, false, fetch, keepImage, releaseGpu, false), After(For(state)));
+        Assert.Equal(new PolicyDecision(state, false, false, fetch, keepImage, releaseGpu), After(For(state)));
     }
 
     [Fact]
@@ -77,11 +77,11 @@ public class PolicyEngineTests
     }
 
     [Fact]
-    public void Energy_saver_keeps_drawing_but_calms_everything_else()
+    public void Energy_saver_keeps_drawing_but_downloads_nothing()
     {
         PolicyDecision saver = After(new(EnergySaver: true));
 
-        Assert.True(saver is { State: PolicyState.Active, Input: true, Render: true, Fetch: false, ReducedMotion: true });
+        Assert.True(saver is { State: PolicyState.Active, Input: true, Render: true, Fetch: false });
     }
 }
 

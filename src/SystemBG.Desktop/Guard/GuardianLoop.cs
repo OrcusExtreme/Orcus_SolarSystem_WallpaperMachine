@@ -6,7 +6,7 @@ internal enum GuardianVerdict
     Finished,
     Restart,
 
-    /// <summary>짧은 시간에 여러 번 죽었다. 입력 감지와 WebGL을 끈 채로 다시 시작한다.</summary>
+    /// <summary>짧은 시간에 여러 번 죽었다. 바탕화면에 결합하지 않고 트레이만 띄운다.</summary>
     RestartSafely,
 
     /// <summary>안전 모드에서도 죽었다. 더 시도하지 않는다.</summary>
