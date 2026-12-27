@@ -95,6 +95,7 @@ internal sealed class DesktopPointerWorld(ICursorProbe cursor, IconTracker icons
 
     public string? Selected
     {
+        get => _selected;
         set => _selected = value;
     }
 

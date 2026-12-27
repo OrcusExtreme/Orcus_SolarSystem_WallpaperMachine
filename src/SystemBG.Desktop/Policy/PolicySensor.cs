@@ -75,14 +75,19 @@ internal sealed class PolicySensor : IPolicySensor
         }
     }
 
-    public PolicySignals Read(bool fullscreenMatters) => new(
-        _suspended, _locked, _displayOff,
-        fullscreenMatters && FullscreenDetector.IsFullscreen(
-            NativeMethods.SHQueryUserNotificationState(out int state) >= 0 ? state : null, ReadForeground(),
-            [.. DesktopInspector.ReadMonitors().Select(m => m.Bounds)]),
-        UserPaused,
-        NativeMethods.GetSystemMetrics(DesktopNative.SmRemoteSession) != 0,
-        NativeMethods.GetSystemPowerStatus(out NativeMethods.SystemPowerStatus power) && power.SystemStatusFlag == 1);
+    public PolicySignals Read(bool fullscreenMatters)
+    {
+        bool known = NativeMethods.GetSystemPowerStatus(out NativeMethods.SystemPowerStatus power);
+        return new PolicySignals(
+            _suspended, _locked, _displayOff,
+            fullscreenMatters && FullscreenDetector.IsFullscreen(
+                NativeMethods.SHQueryUserNotificationState(out int state) >= 0 ? state : null, ReadForeground(),
+                [.. DesktopInspector.ReadMonitors().Select(m => m.Bounds)]),
+            UserPaused,
+            NativeMethods.GetSystemMetrics(DesktopNative.SmRemoteSession) != 0,
+            EnergySaver: known && power.SystemStatusFlag == 1,
+            OnBattery: known && power.AcLineStatus == 0); // 1 = 전원, 255 = 알 수 없음
+    }
 
     private static ForegroundWindow? ReadForeground()
     {

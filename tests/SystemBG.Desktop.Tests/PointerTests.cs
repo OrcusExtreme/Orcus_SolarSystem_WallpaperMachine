@@ -361,7 +361,7 @@ public class PointerMachineTests
         Move(Empty + 10, 4);
         Move(Foreign, 4); // 끄는 동안에는 다른 창 위로 가도 이어진다
         Up(Foreign, PointerButtons.Middle);
-        Expect("pan 350 10,4", "pan 350 140,0");
+        Expect("pan 350 10,4", "pan 350 140,0", "pan 350 0,-4"); // 뗀 자리까지 옮긴다
         Move(Empty);
         Wait(1000);
         Expect();
@@ -388,9 +388,24 @@ public class PointerMachineTests
         _world.Buttons = PointerButtons.None;
         _log.Clear();
 
-        Move(Empty + 40);
+        Move(Empty + 40); // 뗐다는 알림이 아직 줄에 있을 수 있다
+        Expect("pan 350 20,0");
+        Wait(121);
         Move(Empty + 60);
+        Move(Empty + 80);
         Expect();
+    }
+
+    /// <summary>처리 스레드가 늦으면 밀린 이동을 볼 때 단추는 이미 올라가 있다.</summary>
+    [Fact]
+    public void A_quick_release_keeps_the_whole_middle_drag()
+    {
+        _world.View = true;
+        Down(Empty, PointerButtons.Middle);
+        _world.Buttons = PointerButtons.None;
+        Move(Empty + 20);
+        Up(Empty + 30, PointerButtons.Middle);
+        Expect("outside", "pan 350 20,0", "pan 350 10,0");
     }
 
     [Fact]

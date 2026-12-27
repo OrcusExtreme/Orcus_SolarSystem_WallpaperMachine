@@ -83,6 +83,43 @@ public class PolicyEngineTests
 
         Assert.True(saver is { State: PolicyState.Active, Input: true, Render: true, Fetch: false });
     }
+
+    [Fact]
+    public void A_long_rest_ends_the_view_even_when_the_reason_changes()
+    {
+        var engine = new PolicyEngine();
+        TimeSpan after = TimeSpan.FromMinutes(5);
+        engine.Update(new(DisplayOff: true), At(100), after);
+        Assert.False(engine.Current.DeepSleep);
+        engine.Update(new(SessionLocked: true), At(300), after); // 잠금 화면으로 바뀌어도 이어서 잰다
+        Assert.False(engine.Update(new(SessionLocked: true), At(399), after));
+
+        Assert.True(engine.Update(new(SessionLocked: true), At(400), after));
+        Assert.True(engine.Current is { DeepSleep: true, Render: false, State: PolicyState.SessionLocked });
+
+        Assert.True(engine.Update(new(), At(401), after));
+        Assert.False(engine.Current.DeepSleep);
+        engine.Update(new(UserPaused: true), At(402), after); // 다음 쉼은 처음부터 잰다
+        Assert.False(engine.Current.DeepSleep);
+    }
+
+    [Fact]
+    public void Deep_sleep_can_be_turned_off()
+    {
+        var engine = new PolicyEngine();
+        engine.Update(new(UserPaused: true), At(0));
+
+        Assert.False(engine.Update(new(UserPaused: true), At(100000)));
+        Assert.False(engine.Current.DeepSleep);
+    }
+
+    [Fact]
+    public void The_frame_rate_is_capped_only_away_from_the_mains()
+    {
+        Assert.Null(new PolicySignals().FpsCap(30));
+        Assert.Equal(30, new PolicySignals(OnBattery: true).FpsCap(30));
+        Assert.Equal(15, new PolicySignals(EnergySaver: true, OnBattery: true).FpsCap(60));
+    }
 }
 
 public class FullscreenDetectorTests

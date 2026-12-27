@@ -69,7 +69,7 @@ internal sealed record PanView(PixelPoint From, int Dx, int Dy) : PointerAction;
 /// <param name="DragDistance">이보다 움직이면 클릭이 아니라 끌기다 [물리 px].</param>
 internal sealed record PointerTimings(TimeSpan HoverDelay, int DragDistance)
 {
-    public static readonly long LeaveGraceMs = 60, MaxClickMs = 1000, RehoverMs = 100, ResumeMs = 150;
+    public static readonly long LeaveGraceMs = 60, MaxClickMs = 1000, RehoverMs = 100, ResumeMs = 150, ReleaseGraceMs = 120;
 }
 
 /// <summary>
@@ -99,7 +99,7 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
     private PixelPoint _last, _pressedAt, _pannedTo;
     private BodyHit _hit = BodyHit.None;
     private long _pressedTime;
-    private long? _tooltipAt, _leaveAt, _rehoverAt;
+    private long? _tooltipAt, _leaveAt, _rehoverAt, _unheldAt;
     private bool _iconPress, _moved;
 
     public PointerTimings Timings { get; set; } = timings;
@@ -197,14 +197,13 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
             case State.PassThrough:
                 _moved |= Far(e.At);
                 break;
-            case State.Panning when !world.Held().HasFlag(PointerButtons.Middle):
-                // 볼 수 없는 곳에서 뗐다. 단추 없이 따라다니지 않게 끝낸다.
-                (_state, _held, _rehoverAt) = (State.Idle, PointerButtons.None, e.Time + PointerTimings.RehoverMs);
-                break;
-            case State.Panning when _moved || Far(e.At):
-                _moved = true;
-                _actions.Add(new PanView(_pressedAt, e.At.X - _pannedTo.X, e.At.Y - _pannedTo.Y));
-                _pannedTo = e.At;
+            case State.Panning:
+                // 빠르게 떼면 밀린 이동을 처리할 때 단추는 이미 올라가 있다. 뗐다는 알림이 곧 오지 않으면 볼 수 없는 곳에서 뗀 것이므로 끝낸다.
+                _unheldAt = world.Held().HasFlag(PointerButtons.Middle) ? null : _unheldAt ?? e.Time;
+                if (e.Time - _unheldAt > PointerTimings.ReleaseGraceMs)
+                    (_state, _held, _rehoverAt) = (State.Idle, PointerButtons.None, e.Time + PointerTimings.RehoverMs);
+                else
+                    Pan(e.At);
                 break;
             case State.Idle or State.Pending or State.Hovering when _rehoverAt is null:
                 Evaluate(e.Time);
@@ -241,7 +240,7 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
 
         Leave();
         _state = e.Button == PointerButtons.Middle && world.AllowsView(e.At, wheel: false) ? State.Panning : State.PassThrough;
-        _pannedTo = e.At;
+        (_pannedTo, _unheldAt) = (e.At, null);
         _actions.Add(new PressedOutside(e.At));
         // 우클릭 메뉴에서 정렬이나 새로 고침을 고르면 아이콘이 움직인다.
         _iconPress |= e.Button == PointerButtons.Right && target.Surface != PointerSurface.Foreign;
@@ -272,6 +271,8 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
         if (_state is not (State.PassThrough or State.Panning) || _held != PointerButtons.None)
             return;
         bool panned = _state == State.Panning;
+        if (panned)
+            Pan(e.At);
         (_state, _rehoverAt) = (State.Idle, e.Time + PointerTimings.RehoverMs);
 
         if (!panned && (_iconPress || _moved))
@@ -306,6 +307,15 @@ internal sealed class PointerMachine(IPointerWorld world, PointerTimings timings
 
         (_state, _hit, _tooltipAt) = (State.Pending, target.Hit, now + (long)Timings.HoverDelay.TotalMilliseconds);
         _actions.Add(new HoverBody(body, _last, Cluster(target.Hit), Tooltip: false));
+    }
+
+    private void Pan(PixelPoint to)
+    {
+        if (to == _pannedTo || !(_moved || Far(to)))
+            return;
+        _moved = true;
+        _actions.Add(new PanView(_pressedAt, to.X - _pannedTo.X, to.Y - _pannedTo.Y));
+        _pannedTo = to;
     }
 
     private void Leave()

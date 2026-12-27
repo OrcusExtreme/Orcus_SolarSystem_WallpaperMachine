@@ -71,17 +71,17 @@ internal sealed class DesktopRestorer(IDesktopShell shell, RunFiles files, IRunn
 /// <summary>상주 프로그램은 한 번에 하나만 실행한다. 이름은 로그인 세션 안에서만 통한다.</summary>
 internal sealed class AppInstance : IRunningApp, IDisposable
 {
-    private readonly string _mutexName, _quitName;
+    private readonly string _mutexName, _quitName, _showName;
+    private readonly List<(EventWaitHandle Event, RegisteredWaitHandle Wait)> _requests = [];
     private Mutex? _mutex;
-    private EventWaitHandle? _quit;
-    private RegisteredWaitHandle? _waiting;
 
     /// <param name="name">시험에서는 다른 이름을 써서 실제 상주 프로그램과 섞이지 않게 한다.</param>
-    public AppInstance(string name = "SystemBG.App") => (_mutexName, _quitName) = ($@"Local\{name}", $@"Local\{name}.Quit");
+    public AppInstance(string name = "SystemBG.App") => (_mutexName, _quitName, _showName) = ($@"Local\{name}", $@"Local\{name}.Quit", $@"Local\{name}.Show");
 
     /// <summary>상주 프로그램이 부른다. 이미 실행 중이면 false.</summary>
     /// <param name="onQuit">다른 프로세스가 종료를 요청했을 때. 스레드 풀에서 부른다.</param>
-    public bool TryClaim(Action onQuit)
+    /// <param name="onShow">다른 프로세스가 설정 창을 열라고 했을 때. 스레드 풀에서 여러 번 부를 수 있다.</param>
+    public bool TryClaim(Action onQuit, Action? onShow = null)
     {
         // 소유권이 아니라 이름이 있는지만 본다. 소유권은 스레드에 묶여 해제하는 스레드가 달라지면 예외가 난다.
         _mutex = new Mutex(false, _mutexName, out bool created);
@@ -92,19 +92,23 @@ internal sealed class AppInstance : IRunningApp, IDisposable
             return false;
         }
 
-        _quit = new EventWaitHandle(false, EventResetMode.AutoReset, _quitName);
-        _waiting = ThreadPool.RegisterWaitForSingleObject(_quit, (_, _) => onQuit(), null, Timeout.Infinite, executeOnlyOnce: true);
+        Listen(_quitName, onQuit, once: true);
+        if (onShow is not null)
+            Listen(_showName, onShow, once: false);
         return true;
+
+        void Listen(string name, Action act, bool once)
+        {
+            var request = new EventWaitHandle(false, EventResetMode.AutoReset, name);
+            _requests.Add((request, ThreadPool.RegisterWaitForSingleObject(request, (_, _) => act(), null, Timeout.Infinite, once)));
+        }
     }
 
-    public bool RequestQuit()
-    {
-        if (!EventWaitHandle.TryOpenExisting(_quitName, out EventWaitHandle? quit))
-            return false;
-        using (quit)
-            quit.Set();
-        return true;
-    }
+    public bool RequestQuit() => Signal(_quitName);
+
+    /// <summary>실행 중인 프로그램에 설정 창을 열라고 한다.</summary>
+    /// <returns>실행 중이면 true.</returns>
+    public bool RequestShow() => Signal(_showName);
 
     public bool WaitForExit(TimeSpan timeout)
     {
@@ -131,8 +135,22 @@ internal sealed class AppInstance : IRunningApp, IDisposable
 
     public void Dispose()
     {
-        _waiting?.Unregister(null);
-        _quit?.Dispose();
+        foreach ((EventWaitHandle request, RegisteredWaitHandle wait) in _requests)
+        {
+            wait.Unregister(null);
+            request.Dispose();
+        }
+
+        _requests.Clear();
         _mutex?.Dispose();
+    }
+
+    private static bool Signal(string name)
+    {
+        if (!EventWaitHandle.TryOpenExisting(name, out EventWaitHandle? request))
+            return false;
+        using (request)
+            request.Set();
+        return true;
     }
 }

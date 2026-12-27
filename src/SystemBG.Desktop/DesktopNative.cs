@@ -9,6 +9,10 @@ internal static class DesktopNative
     internal const uint WsPopup = 0x80000000, WsChild = 0x40000000, WsDisabled = 0x08000000, WsClipChildren = 0x02000000;
     internal const uint WsExLayered = 0x00080000, WsExNoActivate = 0x08000000, WsExToolWindow = 0x00000080, WsExTopmost = 0x00000008;
     internal const uint SwpNoSize = 0x1, SwpNoMove = 0x2, SwpNoZOrder = 0x4, SwpNoActivate = 0x10, SwpShowWindow = 0x40, SwpHideWindow = 0x80;
+    /// <summary>SetWindowPos의 순서 자리. 바탕화면(Progman)은 셸 창이라 이보다도 아래에 있다.</summary>
+    internal const nint HwndBottom = 1, HwndTopmost = -1;
+    internal const uint LwaAlpha = 0x2;
+    internal const int WmHotkey = 0x312;
     internal const uint RdwInvalidate = 0x1, RdwErase = 0x4, RdwAllChildren = 0x80, RdwUpdateNow = 0x100;
     internal const uint RidevRemove = 0x1, RidevInputSink = 0x100;
     internal const int WmInput = 0xFF, WhMouseLl = 14;
@@ -115,6 +119,26 @@ internal static class DesktopNative
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool SetForegroundWindow(nint window);
+
+    /// <summary>다른 프로세스가 창을 앞으로 가져와도 되게 한다. 사용자가 방금 실행한 프로세스만 허락할 수 있다.</summary>
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool AllowSetForegroundWindow(int process);
+
+    [DllImport("user32.dll")]
+    internal static extern nint SetCapture(nint window);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool ReleaseCapture();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool RegisterHotKey(nint window, int id, uint modifiers, uint key);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool UnregisterHotKey(nint window, int id);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "RegisterWindowMessageW")]
     internal static extern uint RegisterWindowMessage(string name);
