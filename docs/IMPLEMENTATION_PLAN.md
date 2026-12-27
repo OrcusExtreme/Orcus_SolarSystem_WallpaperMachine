@@ -3,7 +3,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 문서 버전 | 1.0.3 |
+| 문서 버전 | 1.0.4 |
 | 기준일 | 2026-12-26 (KST) |
 | 상태 | 구현 착수 승인본 — Phase 0부터 순서대로 실행 |
 | 코드네임 / 제품 가칭 | ORCUS / **System BG** |
@@ -70,7 +70,7 @@
 | ID | 요구사항 | 목표(기준 하드웨어, §8.1 상세) |
 |---|---|---|
 | NFR-01 | CPU/GPU 사용률 | 유휴 CPU ≤ 0.3%, 호버 ≤ 4%, 타임 스크럽 ≤ 10%; 유휴 GPU ≤ 1% |
-| NFR-02 | 메모리/VRAM | 전체 프로세스 합 Private WS ≤ 320MB(유휴), VRAM ≤ 160MB @1080p |
+| NFR-02 | 메모리/VRAM | 전체 프로세스 합 Private WS ≤ 320MB(유휴), VRAM 유휴 ≤ 320MB · 활성 ≤ 384MB @1080p(WebView2 기본 비용 포함, §8.1) |
 | NFR-03 | 입력 경로 안전성 | 입력 콜백 p99 ≤ 50µs, 시스템 입력 지연 유발 0건 |
 | NFR-04 | 천문 정확도 | Horizons 소스 ≤ 5×10⁻⁶ AU, 폴백 화면 오차 ≤ 2px(§11.1) |
 | NFR-05 | OS 호환성 | Windows 11 23H2(레거시 계층) + 24H2/25H2 이후(신규 계층) |
@@ -222,7 +222,7 @@
 | 유휴 비용(이벤트 구동) | 0에 수렴 | 0에 수렴(온디맨드 렌더) | 0에 수렴 |
 | 상호작용 60FPS GPU 부하 @1080p (Est.) | 6~12% (전면 재그리기 시 래스터 비용↑) | 5~12% | 3~8% |
 | 4K 확장성 | 낮음(픽셀 4배 → 전면 재그리기 비용 급증) | 높음(필레이트 여유, 렌더 스케일 조절 가능) | 높음 |
-| VRAM @1080p (Est.) | 60~100MB(컴포지터 타일 중심) | 110~160MB(백버퍼·RT·텍스처) | 40~80MB |
+| VRAM @1080p (Est.) | 60~100MB(컴포지터 타일 중심) | 110~160MB(백버퍼·RT·텍스처)로 추정했으나 실측은 225~313MB. 브라우저 GPU 프로세스의 기본 비용이 대부분 `[V-16]` | 40~80MB |
 | 전력 효율 | 좋음 | 좋음(온디맨드 전제) | 최상 |
 | 한글 폰트 가독성 | 캔버스 텍스트는 서브픽셀/힌팅 열세, SVG/DOM 병용 시 양호 | **DOM 오버레이로 DirectWrite 품질 그대로** | DirectWrite 최상(직접 레이아웃) |
 | 3D 궤도 경사각 | 투영을 직접 계산하면 가능하나 깊이·차폐는 수작업 | 정사영 카메라 + 깊이 정렬/버퍼 | 수작업(또는 D3D11 전환) |
@@ -448,7 +448,7 @@ Desktop (#32769)
 └─ Progman  (WS_EX_NOREDIRECTIONBITMAP)
    ├─ SHELLDLL_DefView                      ← 아이콘 (최상위 자식)
    │  └─ SysListView32 "FolderView"
-   ├─ [ SystemBG.Layer 창 (모니터별) ]       ★ 이 사이에 삽입: WS_CHILD | WS_EX_LAYERED
+   ├─ [ SystemBG.Layer 창 (모니터별) ]       ★ 이 사이에 삽입: WS_CHILD | WS_EX_LAYERED(SetParent 뒤에 적용)
    └─ WorkerW                               ← 정적 배경 (최하위 자식)
 ```
 
@@ -460,7 +460,7 @@ Desktop (#32769)
 | 배경용 `WorkerW` | top-level | `Progman`의 자식 |
 | 레이어 창의 부모 | `WorkerW (B)` | `Progman` |
 | Z-order 요구 | 부모 안에서 단독 | `DefView` 바로 아래, 자식 `WorkerW` 바로 위 |
-| 레이어 창 확장 스타일 | 불필요 | `WS_EX_LAYERED` + `SetLayeredWindowAttributes(…, 255, LWA_ALPHA)` 필요 `[V-02]` |
+| 레이어 창 확장 스타일 | 불필요 | **`SetParent`가 끝난 뒤** `WS_EX_LAYERED` + `SetLayeredWindowAttributes(…, 255, LWA_ALPHA)` 필요 `[V-01]` 확인. 앞에 적용하면 창 표면에는 그려져도 화면에 합성되지 않는다(§3.3) |
 | 근거 | — | `Progman`이 리디렉션 비트맵 없이 합성되므로 자식이 자체 표면을 가져야 그려진다 |
 
 ## 3.2 탐지·바인딩 알고리즘
@@ -549,7 +549,8 @@ function Detect(progman) -> DesktopBinding
 | 항목 | 값 | 이유 |
 |---|---|---|
 | 창 클래스 | `SystemBG.Layer` (`CS_OWNDC` 없음, 배경 브러시 = 기준색 `#05060A`) | WebView 미표시 순간에도 흰 깜박임 없음 |
-| 생성 절차 | ① `WS_POPUP` 숨김으로 생성 → ② 스타일을 `WS_CHILD`로 교체 → ③ (Raised) `WS_EX_LAYERED` 설정 + `SetLayeredWindowAttributes(0, 255, LWA_ALPHA)` → ④ `SetParent` → ⑤ `SetWindowPos`(위치·Z-order) → ⑥ 표시 | `SetParent`로 top-level을 자식으로 바꿀 때의 문서화된 스타일 전환 순서 |
+| 생성 절차 | ① `WS_POPUP` 숨김으로 생성 → ② 스타일을 `WS_CHILD`로 교체 → ③ `SetParent` → ④ (Raised) `WS_EX_LAYERED` 설정 + `SetLayeredWindowAttributes(0, 255, LWA_ALPHA)` → ⑤ `SetWindowPos`(위치·Z-order) → ⑥ 표시 → ⑦ `RedrawWindow(RDW_INVALIDATE\|RDW_ERASE\|RDW_ALLCHILDREN\|RDW_UPDATENOW)`로 배경까지 다시 그리기 | `SetParent`로 top-level을 자식으로 바꿀 때의 문서화된 스타일 전환 순서. **③과 ④의 순서는 바꿀 수 없다.** 25H2 실측에서 ④를 먼저 하면 화면 픽셀 0/16(합성 누락), ③ 뒤에 하면 16/16이었다. 이미 앞에서 적용했다면 다시 그리거나 같은 스타일을 다시 넣어도 낫지 않고, 스타일을 뗐다가 다시 붙여야 한다. 스타일이 바뀌면 표면이 새로 생기므로 ⑦이 없으면 빈 창이 남는다 |
+| `app.manifest` | 레이어 창을 만드는 실행 파일마다 `supportedOS`(Windows 10/11 GUID `{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}`) 선언 **필수** | 선언이 없으면 자식 창의 `WS_EX_LAYERED`가 받아들여지지 않고 `SetLayeredWindowAttributes`가 오류 87로 실패한다 |
 | `WS_DISABLED` | 항상 설정 | 비활성 창은 히트테스트에서 제외되어 마우스 입력이 부모(=바탕화면)로 간다. 레이어가 실제 입력을 받는 일이 없게 하는 이중 안전장치(INV-1) `[V-03]` |
 | 좌표 | `MapWindowPoints(HWND_DESKTOP, parent, &monitorRect, 2)` | 가상 화면 원점이 음수인 배치(주 모니터 왼쪽/위에 보조 모니터)에서도 정확 |
 | WebView 컨트롤러 | 부모 = 레이어 창, `Bounds = (0,0,w,h)` 물리 픽셀, `BoundsMode = UseRawPixels`, `ShouldDetectMonitorScaleChanges = true` | 혼합 DPI 대응 |
@@ -628,7 +629,7 @@ function Detect(progman) -> DesktopBinding
 
 ### 3.5.1 DPI 인식
 
-- 매니페스트: `<dpiAwareness>PerMonitorV2</dpiAwareness>`, `<dpiAware>true/pm</dpiAware>`(하위 호환), `longPathAware`, `supportedOS`(Win10/11 GUID).
+- 매니페스트: `<dpiAwareness>PerMonitorV2</dpiAwareness>`, `<dpiAware>true/pm</dpiAware>`(하위 호환), `longPathAware`, `supportedOS`(Win10/11 GUID). `supportedOS`는 Raised 구조에서 레이어 자식 창을 쓰기 위한 필수 조건이다(§3.3). WinForms를 쓰는 실행 파일은 DPI 항목을 매니페스트가 아니라 `ApplicationHighDpiMode`로 선언한다(경고 WFO0003).
 - 교차 프로세스 부모-자식의 DPI 컨텍스트: `GetWindowDpiAwarenessContext(progman)`을 기동 시 로그로 남긴다. Explorer가 PMv2면 가상화 없음 `[V-04]`. 다르면 레이어 스레드에서 `SetThreadDpiHostingBehavior(DPI_HOSTING_BEHAVIOR_MIXED)` 적용 후 자식 생성.
 - Host↔UI 좌표 규약: **모든 IPC 좌표는 모니터 레이어 창 클라이언트 기준 물리 픽셀**. 배율(`scale`)은 별도 필드로 전달. UI 내부 계산은 CSS px(= 물리 px / scale).
 
@@ -941,7 +942,12 @@ function BuildIconOccupancyMap() -> IconMap
     return IconMap(rects, gridHash(cellSize = spacing), bands = DetectIconBands(rects))
 ```
 
-- **보정(`calib`)** `[V-08]`: `GetItemPosition`이 돌려주는 점과 실제 "아이콘+라벨" 경계의 오프셋은 뷰 모드·아이콘 크기에 따라 다르다. 기동 시와 아이콘 크기 변경 시, 처음 3개 아이콘에 대해 UIA `BoundingRectangle`을 읽어 `(dx, dy, w, h)`를 산출한다. UIA를 쓸 수 없으면 기본값 = "셀 전체 + 4px"(보수적).
+- **보정(`calib`)** `[V-08]`: `GetItemPosition`이 돌려주는 점과 실제 "아이콘+라벨" 경계의 오프셋은 뷰 모드·아이콘 크기에 따라 다르다. 상수로 적어 두지 않고 매번 재서 맞춘다.
+  - 시점: 첫 구축, 그리고 아이콘 크기·보기 모드·격자 간격·DPI가 바뀐 뒤의 첫 구축.
+  - 방법: 같은 순간의 `IFolderView` 위치(점)와 UIA `BoundingRectangle`(경계)을 짝지어 `dx`, `dy`는 차이의 중앙값, `w`, `h`는 경계의 최댓값으로 구한다. 짝은 가장 가까운 것끼리 맺고 격자 간격의 절반보다 멀면 버린다.
+  - 실측 예(25H2, 48px 아이콘, 격자 76×100px, 100%): `dx = -14px`, `dy = +3px`, 보정 후 최대 오차 0.0px(기준 6px). 이 값은 예시이며 코드에 넣지 않는다.
+  - 검증: 보정 후 최대 오차가 6px을 넘으면 그 보정을 버린다. UIA를 쓸 수 없거나 보정을 버리면 기본값 = 셀 전체를 왼쪽으로 `(격자 폭 − 아이콘 크기) / 2`만큼 옮긴 사각형 + 8px(보수적). 위 실측 예에서는 이 식도 −14px이 된다.
+  - **UIA 핸들 규칙**: 아이콘 목록 요소는 `CacheRequest`(`AutomationElementMode.None`)를 켜기 **전에** `AutomationElement.FromHandle`로 얻는다. 켠 뒤에 얻으면 UI 핸들이 없는 요소가 돌아와 `FindAll`이 `ArgumentNullException(pHandle)`로 실패한다. 경계가 비었거나 핸들이 없는 항목은 건너뛰고 셀 사각형으로 회피한다.
 - **조회**: 격자 해시(셀 크기 = spacing)로 커서가 속한 셀과 이웃 8셀의 사각형만 검사. 자유 배치(격자 맞춤 끔)도 같은 구조로 처리.
 - **실패 처리**: COM 호출 실패·타임아웃(예산 500ms)이면 이전 맵 유지, 3회 연속 실패 시 전략 (d)로 강등하고 트레이 알림.
 
@@ -2217,7 +2223,7 @@ function ComputeLayout(monitor, taskbar, iconMap, s /*settings*/) -> Layout
 | ├ Guardian | ≤ 5MB | | | | |
 | └ WebView2(브라우저+GPU+레이어 렌더러+유틸리티) | ≤ 255MB | | | | |
 | 패널 열림 / 설정 열림 추가분 | +80MB / +80MB | | | | |
-| VRAM(전용) | ≤ 160MB @1080p High, ≤ 350MB @4K Medium | 동일 | 동일 | GPU 해제 후 ≤ 30MB | `\GPU Process Memory(*)\Dedicated Usage` |
+| VRAM(전용, WebView2 기본 비용 포함) | ≤ 320MB @1080p | ≤ 384MB @1080p | ≤ 384MB @1080p | GPU 해제 후 ≤ 30MB | `\GPU Process Memory(*)\Dedicated Usage` |
 | 디스크 쓰기 | 99% 이상의 분(minute)에서 0바이트 | 0 | 0 | 0 | Process Monitor |
 | 로그 | ≤ 1MB/일(Information 수준) | | | | |
 | DB 쓰기 | 통상 일 1회 배치(≤ 300KB) | | | | |
@@ -2292,7 +2298,7 @@ visibleFraction ← area(region) / area(m.rcWork)
 | JS 힙 | 레이어 ≤ 48MB. 프레임 루프 내 할당 금지(사전 할당 `Float32Array`/`Float64Array`, 객체 풀). 타임 머신 전 구간 데이터(약 11.5MB)는 실시간 복귀 10분 후 해제 |
 | 웹 저장소 | **사용하지 않음**(localStorage·IndexedDB·쿠키·서비스 워커 없음, INV-3). 따라서 사용자 데이터 폴더에는 HTTP/코드/GPU 셰이더 캐시만 생긴다 |
 | 디스크 캐시 | 브라우저 인자 `--disk-cache-size=10485760` `[V-15]`. 앱 버전이 바뀌면 `Profile.ClearBrowsingDataAsync(DiskCache)`. 기동 시 사용자 데이터 폴더가 60MB를 넘으면 캐시 정리 |
-| 텍스처 | 행성 아틀라스 1장(High/Medium 2048², Low 1024², 밉맵 포함 약 22MB/5.5MB), 고리·스프라이트 시트 512². 텍스처 총량 ≤ 32MB. 소스는 WebP → `createImageBitmap`. 사용자 텍스처는 ≤ 2048², 합계 ≤ 16MB |
+| 텍스처 | 행성 아틀라스 1장(High/Medium 2048², Low 1024², 밉맵 포함 약 22MB/5.5MB), 고리·스프라이트 시트 512². 텍스처 총량 ≤ 32MB. 소스는 WebP → `createImageBitmap`. **GPU에 올린 직후 `ImageBitmap.close()`로 디코딩 버퍼를 버리고** `<img>`의 `src`도 비운다(2K 지도 한 장의 디코딩 크기 8MB). 사용자 텍스처는 ≤ 2048², 합계 ≤ 16MB |
 | 렌더 타깃 | RT-A·RT-B 각 RGBA8 렌더 해상도(1080p에서 각 8.3MB). 4K Low에서는 0.75배 |
 | 렌더러 크래시 | `ProcessFailed` → 종류별 처리: 렌더러 종료 = 재로드, GPU 프로세스 종료 = 자동 복구 대기 후 전체 dirty, 브라우저 프로세스 종료 = 환경·컨트롤러 재생성. 5분 내 3회 반복 시 정적 폴백 화면 + 트레이 알림 |
 | 런타임 업데이트 | `NewBrowserVersionAvailable` → 다음 유휴·가림 시점에 환경 재생성 |
@@ -3689,8 +3695,8 @@ public interface IPowerPolicyMonitor : IDisposable
 | V-12 | 위성·TNO 위성·탐사선의 Horizons 제공 여부(301, 501~504, 606, 801, 901, Vanth, −31/−32/−98) | `HorizonsProbe --moons --spacecraft` | 제공 목록 확정 | 미제공 대상은 `kepler`/`schematic` 유지 |
 | V-13 | `ABN_FULLSCREENAPP`·`QUNS_*`가 독점/테두리 없는 전체화면, F11 브라우저, 동영상에서 발화 | `PolicyProbe`로 시나리오별 S1/S2/S3 타임라인 | 세 신호의 합집합이 모든 시나리오를 1초 내 감지 | S3(포그라운드 사각형) 폴링을 1초 주기로 강화 |
 | V-14 | Explorer 종료 시 레이어 창이 파괴되고 컨트롤러 재생성으로 복구 | `taskkill /f /im explorer.exe` 후 재시작 20회 | 20/20, ≤ 5초, 핸들 누수 없음 | 컨트롤러가 생존하면 `ParentWindow` 재지정 경로 사용 |
-| V-15 | `.example` 가상 호스트의 첫 로드 지연 없음, CSP 메타 + Trusted Types에서 Three.js·Preact 동작, 디스크 캐시 인자 유효 | `WebViewProbe`: 네비게이션 타이밍, 콘솔 CSP 위반 수 | 로드 ≤ 300ms, 위반 0 | `WebResourceRequested` 직접 서빙. Trusted Types를 위반하는 라이브러리는 교체 |
-| V-16 | GTX 1050에서 WebGL2 씬이 예산 내 | 프로토타입 씬(별 2,500, 궤도 20, 천체 34) 60FPS·유휴 측정 | §8.1 GPU·VRAM 목표의 80% 이내 | 기본 품질을 Medium으로, MSAA 끔 |
+| V-15 | `.example` 가상 호스트의 첫 로드 지연 없음, CSP 메타 + Trusted Types에서 Three.js·Preact 동작, 디스크 캐시 인자 유효 | `WebViewProbe`: 네비게이션 타이밍, 콘솔 CSP 위반 수 | 로드: 새 프로필 ≤ 600ms, 재실행 ≤ 400ms. 위반 0 | `WebResourceRequested` 직접 서빙. Trusted Types를 위반하는 라이브러리는 교체 |
+| V-16 | GTX 1050에서 WebGL2 씬이 예산 내 | 프로토타입 씬(별 2,500, 궤도 20, 천체 34) 60FPS·유휴 측정 | GPU는 §8.1 목표의 80% 이내, VRAM은 유휴 ≤ 320MB · 활성 ≤ 384MB(1080p, WebView2 GPU 프로세스 전체) | 기본 품질을 Medium으로, MSAA 끔 |
 | V-17 | 종료 후 잔상 제거에 `RedrawWindow`로 충분 | 토폴로지별 종료 20회, 픽셀 비교 | 잔상 0 | `SPI_SETDESKWALLPAPER(NULL)` 재적용을 기본 단계로 |
 | V-18 | 절전 모드(에너지 세이버) 상태 알림 GUID가 24H2+에서 유효 | 전원 설정 GUID 등록 후 토글 | 알림 수신 | `GetSystemPowerStatus().SystemStatusFlag` 30초 폴링 |
 | V-19 | 안티치트 게임과 동시 실행 시 경고·차단 없음(스모크) | 사용자 소유 계정으로 안티치트 계열별 1종, 창 모드·전체화면 각 30분 | 경고·강제 종료 없음(보증은 아님) | README·첫 실행 안내에 "게임 모드" 수동 토글 명시, 해당 PC에서 LL 훅 폴백 금지 설정 제공 |
@@ -3907,7 +3913,7 @@ pwsh tools/Restore-Desktop.ps1 -WhatIf
 - 2026-12-26 및 골든 에포크에서 화면상 천체 위치가 기준 투영 계산과 ≤ 1px 일치(T-REN-004의 자동 비교).
 - 4개 프리셋 전환·틸트 전환이 기준 하드웨어에서 60FPS(p95 프레임 시간 ≤ 16.7ms).
 - 유휴 10분: 씬 프레임 ≤ 11회(60초 틱), GPU ≤ 1%, CPU ≤ 0.3%.
-- VRAM ≤ 160MB, 레이어 렌더러 JS 힙 ≤ 48MB.
+- VRAM 유휴 ≤ 320MB · 활성 ≤ 384MB(§8.1), 레이어 렌더러 JS 힙 ≤ 48MB.
 - 렌더러 프로세스 강제 종료 후 5초 내 자동 복구, 상태 손실 없음.
 - 시각 스냅샷(프리셋 4 × 뷰 2 × 테마 2) 승인 및 기준 이미지 커밋.
 - CSP 위반 0건, 외부 네트워크 요청 0건.
@@ -4592,6 +4598,7 @@ dotnet list package --vulnerable --include-transitive ; npm --prefix src/ui audi
 | 1.0.1 | 2026-12-26 | Phase 1 검증 결과 반영. 근사 요소의 중심(토성·천왕성·해왕성 = SSB)과 사용 구간(표 1은 1800~2050년, 2051~2100년은 Horizons 격자 → 표 2a+2b), 격자 간격 5종 변경과 시드 용량 재산정, 보간 검증 표본 수, 위성 15개, TNO 위성 7개의 위치 없음과 후보 4개의 제원 공란(nullable), `moons` 스키마 |
 | 1.0.2 | 2026-12-26 | Phase 1 잔여 코어 구현 반영. 체크리스트 상태, 시계 추상화는 `TimeProvider`, 요청 간격·브레이커는 단조 시계, 조건에 막힌 갱신은 15분 뒤 재확인, 시계를 뒤로 돌린 경우의 갱신 조건과 일일 상한, 증분 정리의 전제 조건, 탐사 임무·별자리 데이터의 출처 규칙, 로그 이벤트 4종 추가. 계획에 범위가 없던 설정(`interaction.hoverDelayMs`, `layout.scale`, `policy.deepSleepMinutes`, `policy.batteryFpsCap`)은 `settings.schema.json`에 임시 범위를 두었고 해당 화면 단계에서 확정한다 |
 | 1.0.3 | 2026-12-27 | 거리 기본값을 실제 선형으로, 천체 크기를 실제 상호 비율로 변경(ADR-008, §6.1.2, §6.5.1, §6.5.2). 확대·이동, 확대 구체(§7.1), WebGL2 본체 렌더러와 표면 지도(§6.7) 추가. 설정 `view.bodySize`, `layers.sunTrueSize` 추가 |
+| 1.0.4 | 2026-12-27 | Phase 0 실측 반영. 레이어 창 생성 순서를 `SetParent` → `WS_EX_LAYERED`로 바로잡고 다시 그리기와 `supportedOS`를 필수로 명시(§3.1.2, §3.3, §3.5.1). 아이콘 위치의 자동 오프셋 보정과 UIA 핸들 규칙(§4.6.1). VRAM 목표를 WebView2 기본 비용을 포함한 유휴 320MB · 활성 384MB로, V-15 준비 시간을 새 프로필 600ms · 재실행 400ms로 조정(NFR-02, §8.1, V-15, V-16). 4K의 VRAM 목표는 실측 자료가 없어 삭제했고 재면서 정한다. GPU 업로드 뒤 디코딩 버퍼를 버리는 규칙(§8.3) |
 
 Phase 0 결과로 `[V-nn]` 가정이 바뀌면 해당 절을 고치고 1.0.x로 올린다. Phase 종료 게이트마다 예산표(§8.1)의 "목표"를 실측값과 나란히 기록한다.
 
