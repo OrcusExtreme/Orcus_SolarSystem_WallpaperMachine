@@ -17,6 +17,12 @@ internal static class GuardianMain
             return 2;
         bool portable = args.Contains("--portable");
         AppPaths paths = AppPaths.Resolve(AppContext.BaseDirectory, portable);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            // 상주 프로그램이 파일을 쓰고 있으면 옆에 새 파일을 만들어 적는다.
+            using Logger log = LogSetup.Create(paths.LogDir, PiiScrubber.ForCurrentUser());
+            log.Event(LogEventLevel.Fatal, "guardian.fail", e.ExceptionObject as Exception);
+        };
         var files = new RunFiles(paths.RunDir);
         string[] restart = portable ? ["--recovered", "--portable"] : ["--recovered"];
         var target = new WatchedProcess(Path.Combine(AppContext.BaseDirectory, "SystemBG.App.exe"), restart);

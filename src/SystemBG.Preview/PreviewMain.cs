@@ -39,6 +39,7 @@ internal static class PreviewMain
             ? AppPaths.Resolve(AppContext.BaseDirectory, portable)
             : new AppPaths(Path.Combine(outDir, "data"), AppContext.BaseDirectory);
         using Logger log = LogSetup.Create(paths.LogDir, PiiScrubber.ForCurrentUser());
+        using IDisposable crashes = CrashLog.Attach(log);
 
         try
         {

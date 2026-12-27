@@ -110,14 +110,28 @@ internal static class AppMain
         }
 
         using Logger log = LogSetup.Create(paths.LogDir, PiiScrubber.ForCurrentUser());
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => log.Event(LogEventLevel.Fatal, "app.crash", e.ExceptionObject as Exception);
+        using IDisposable crashes = CrashLog.Attach(log);
         string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0";
         log.Event(
             LogEventLevel.Information, "app.start",
             ("version", version), ("osBuild", Environment.OSVersion.Version.Build), ("recovered", options.Recovered), ("safeMode", options.SafeMode), ("selfTest", selfTest));
 
-        var files = new RunFiles(paths.RunDir);
-        var runtime = new EphemerisRuntime(paths, seedDb: null, keplerOnly: false, log);
+        RunFiles files;
+        EphemerisRuntime runtime;
+        try
+        {
+            files = new RunFiles(paths.RunDir);
+            runtime = new EphemerisRuntime(paths, seedDb: null, keplerOnly: false, log);
+        }
+        catch (Exception ex)
+        {
+            // 디스크가 가득 찼거나 파일이 빠졌다. 트레이가 뜨기 전이라 알리지 않으면 사용자는 아무 일도 없었다고 여긴다.
+            log.Event(LogEventLevel.Fatal, "app.start.fail", ex);
+            if (!selfTest && !options.Recovered)
+                Tell(text[$"시작하지 못했습니다. 기록을 확인하십시오.\n{paths.LogDir}", $"Could not start. See the log.\n{paths.LogDir}"], MessageBoxIcon.Error);
+            return 1;
+        }
+
         try
         {
             UiSources sources = Sources(runtime, paths);

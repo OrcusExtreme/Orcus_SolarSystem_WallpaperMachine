@@ -35,7 +35,7 @@ internal sealed class UiView : ISuspendableView, IDisposable
         controller.CoreWebView2.WebMessageReceived += (_, e) => Session.Receive(e.Source, e.WebMessageAsJson);
         controller.CoreWebView2.ProcessFailed += (_, e) =>
         {
-            log.Event(LogEventLevel.Error, "webview.fail", ("page", page), ("kind", e.ProcessFailedKind.ToString()));
+            log.Event(LogEventLevel.Error, "webview.fail", ("page", page), ("kind", e.ProcessFailedKind.ToString()), ("reason", e.Reason.ToString()), ("exitCode", e.ExitCode));
             // GPU나 보조 프로세스는 브라우저가 스스로 다시 띄운다.
             if (!_closed && e.ProcessFailedKind is CoreWebView2ProcessFailedKind.BrowserProcessExited or CoreWebView2ProcessFailedKind.RenderProcessExited
                 or CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
@@ -153,11 +153,15 @@ internal sealed class UiFactory(AppPaths paths, UiSources sources, string versio
     public async Task<UiView> CreateAsync(nint window, UiRole role, int width, int height)
     {
         string page = role switch { UiRole.Panel => "panel.html", UiRole.Settings => "settings.html", _ => "layer.html" };
+        bool starting = _environment is null;
         Task<CoreWebView2Environment> environment = _environment ??=
             UiWebView.CreateEnvironmentAsync(Path.Combine(paths.Root, "webview2", webGl ? "desktop" : "desktop-2d"), webGl);
         try
         {
-            CoreWebView2Controller controller = await UiWebView.CreateControllerAsync(await environment, window, Path.Combine(paths.InstallDir, "ui"), page);
+            CoreWebView2Environment browser = await environment;
+            if (starting)
+                _ = PruneDumpsAsync(browser.FailureReportFolderPath);
+            CoreWebView2Controller controller = await UiWebView.CreateControllerAsync(browser, window, Path.Combine(paths.InstallDir, "ui"), page);
             var view = new UiView(controller, page, role, sources, version, log);
             view.Fit(width, height);
             view.Reveal();
@@ -170,6 +174,12 @@ internal sealed class UiFactory(AppPaths paths, UiSources sources, string versio
             throw;
         }
     }
+
+    private Task PruneDumpsAsync(string folder) => Task.Run(() =>
+    {
+        if (DumpRetention.Prune(folder) is > 0 and int count)
+            log.Event(LogEventLevel.Information, "webview.dumps.pruned", ("count", count));
+    });
 
     /// <summary>브라우저 프로세스가 끝났거나 끝나게 하려고 화면을 모두 없앴다. 다음 화면은 새 환경에서 만든다.</summary>
     public void Reset() => _environment = null;

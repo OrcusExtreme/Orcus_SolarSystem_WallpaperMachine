@@ -11,7 +11,7 @@ public sealed class LoggingTests : IDisposable
     private readonly string _dir = Directory.CreateTempSubdirectory("systembg-log-").FullName;
 
     // 일부러 천체 id와 같은 사용자 이름을 쓴다.
-    private static readonly PiiScrubber Scrubber = new(@"C:\Users\Pluto Kim", @"C:\Users\Pluto Kim\AppData\Local", "Pluto Kim", "DESK-7");
+    private static readonly PiiScrubber Scrubber = new(@"C:\Users\Pluto Kim", @"C:\Users\Pluto Kim\AppData\Local", "Pluto Kim", "DESK-7", @"E:\Hong Gildong\SystemBG\");
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
@@ -22,6 +22,11 @@ public sealed class LoggingTests : IDisposable
     [InlineData("file:///C:/Users/Pluto Kim/x", "file:///%USERPROFILE%/x")]
     [InlineData(@"D:\Users\someone\x", @"%USERPROFILE%\x")]
     [InlineData("access denied for PLUTO KIM on DESK-7.", "access denied for <user> on <machine>.")]
+    [InlineData(@"E:\Hong Gildong\SystemBG\ui\layer.html", @"%APP%\ui\layer.html")]
+    [InlineData(@"cannot open \\nas-hong\photos\2026\a.png", @"cannot open \\<share>\2026\a.png")]
+    [InlineData("owner S-1-5-21-1004336348-1177238915-682003330-1001 denied", "owner <sid> denied")]
+    [InlineData("system S-1-5-18", "system S-1-5-18")]
+    [InlineData(@"D:\\data\\x and C:\\y\\z", @"D:\\data\\x and C:\\y\\z")]
     [InlineData("mail me@example.com now", "mail <email> now")]
     [InlineData("https://bob:secret@proxy.local:8080/", "https://<credentials>@proxy.local:8080/")]
     [InlineData("peer 192.168.0.12:443 closed", "peer <ip>:443 closed")]
