@@ -282,6 +282,8 @@ internal sealed class SelfTest
         await UntilAsync(() => _app.Icons.Calibration is not null, "아이콘 보정", 5);
         var calibration = _app.Icons.Calibration!.Value;
         Add("아이콘 보정", (calibration.Dx, calibration.Dy) == (SelfTestDesktop.IconDx, SelfTestDesktop.IconDy), $"dx {calibration.Dx}, dy {calibration.Dy}, 아이콘 {_app.Icons.Map!.Rects.Count}개");
+        // 천체의 위치는 하나씩 도착하고, 첫 화면은 태양 말고 하나만 있어도 나온다.
+        await UntilAsync(() => View.Session.HitRegions?.Regions.Any(r => r.Id == "neptune") == true, "해왕성의 위치", 5);
         await SettledAsync();
         int band = _app.Icons.Map.Rects.Max(r => r.Right) - _desktop.Screen.Left;
         JsonNode hud = JsonNode.Parse(await EvalAsync(View, "JSON.stringify(document.getElementById('hud').getBoundingClientRect())"))!;
