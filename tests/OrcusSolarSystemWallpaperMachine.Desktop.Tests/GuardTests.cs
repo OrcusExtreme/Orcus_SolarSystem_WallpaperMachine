@@ -6,7 +6,7 @@ namespace OrcusSolarSystemWallpaperMachine.Desktop.Tests;
 
 internal sealed class TempFolder : IDisposable
 {
-    public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sbg-desktop-" + Guid.NewGuid().ToString("N"));
+    public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "orcussolarsystemwallpapermachine-desktop-" + Guid.NewGuid().ToString("N"));
 
     public RunFiles Files => new(Path);
 
